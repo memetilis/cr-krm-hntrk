@@ -142,7 +142,7 @@ const specs={
  kahveci:{name:'Kahveci',icon:'🧑‍🍳',cost:7,hp:590,dmg:157,range:25,speed:32,rate:1.35,r:20,kind:'unit',coffeeSeller:true,deploy:.85},
  coffeeSpell:{name:'Kahve',icon:'☕',cost:5,kind:'spell',range:132,duration:2},
  coffeeSpirit:{name:'Kahve Ruhu',icon:'☕',cost:1,hp:75,dmg:0,range:40,speed:90,rate:.4,r:9,kind:'unit',spirit:'coffee',deploy:.18},
- ertugrul:{name:'ERTUĞRUL',icon:'🖕',cost:6,hp:316,dmg:270,range:26,speed:68,rate:.7,r:19,kind:'unit',deploy:3},
+ ertugrul:{name:'ERTUĞRUL',icon:'🖕',cost:6,hp:316,dmg:270,range:26,speed:35,rate:.7,r:19,kind:'unit',deploy:3},
  runner:{name:'Koşturucu',icon:'💨',cost:3,kind:'spell',range:33,duration:3,buffDuration:5},
 
 };
@@ -189,7 +189,7 @@ const cardInfoNotes={
  kahveci:'590 canı ve 157 yakın dövüş hasarı vardır. Kendi çevresindeki en fazla 3 dosta ve 3 düşmana Kafe ile aynı kahve etkisini birer kez, 5 saniyeliğine uygular.',
  coffeeSpell:'5 iksirlik büyüdür. Yere bırakıldığı noktada 2 saniye boyunca Kafe ile aynı kahve etkisini 6 karelik alanda uygular; kahve etkisi birliklerde 5 saniye sürer.',
  coffeeSpirit:'1 iksirlik ruhtur. En yakın birliğe sıçrar; dostsa hız ve saldırı desteği verir, düşmansa yavaşlatır ve verdiği hasarı artırır. Dost birliğe sıçrayabilen ilk ruhtur.',
- ertugrul:'İksir bedeli her maçta 5, 6 veya 7 olarak eşit olasılıkla belirlenir. 316 canı vardır; Mini P.E.K.K.A’nın 105 hasarlı 3 vuruşunda 1 canı kalır, 4. vuruşunda yok olur. 270 hasarı Mini P.E.K.K.A’nın 360 canını tek vuruşta %75 azaltır. Çok hızlıdır, 0,7 saniyede bir vurur; sahaya çıkması 3 saniye sürer.',
+ ertugrul:'İksir bedeli her maçta 5, 6 veya 7 olarak eşit olasılıkla belirlenir. 316 canı vardır; Mini P.E.K.K.A’nın 105 hasarlı 3 vuruşunda 1 canı kalır, 4. vuruşunda yok olur. 270 hasarı Mini P.E.K.K.A’nın 360 canını tek vuruşta %75 azaltır. Hareket hızı düşürülmüştür; 0,7 saniyede bir vurur ve sahaya çıkması 3 saniye sürer. Kahve etkilerinden muaftır.',
  runner:'3 iksirlik büyüdür. Yerde 3 saniye kalan ve çapı 3 kare olan alandaki dost birliklerin hareket hızını 5 saniyeliğine +%180 artırır.'
 };
 function formatCardInfoNumber(value){return Number.isInteger(value)?String(value):String(Number(value.toFixed(1))).replace('.',',');}
@@ -493,7 +493,7 @@ function getUnitTarget(u){
  return null;
 }
 function applyCoffeeEffect(target,ownerTeam,duration=5){
- if(!target||target.hp<=0)return;
+ if(!target||target.hp<=0||target.k==='ertugrul')return;
  const friendly=target.team===ownerTeam;
  target.coffeeStatus={time:duration,speedMult:friendly?2:.1,attackSpeed:friendly?2.5:.6,damageDealt:friendly?.9:1.55,damageTaken:1};
 }
@@ -568,7 +568,7 @@ function updateUnits(dt){
     for(const side of ['p','e']){
      const key=side==='p'?'coffeeServedP':'coffeeServedE';u[key]=u[key]||[];
      const remaining=3-u[key].length;
-     if(remaining>0){const targets=units.filter(v=>v!==u&&v.team===side&&v.hp>0&&!specs[v.k].building&&!u[key].includes(v)&&Math.hypot(v.x-u.x,v.y-u.y)<=144).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,remaining);
+     if(remaining>0){const targets=units.filter(v=>v!==u&&v.team===side&&v.hp>0&&!specs[v.k].building&&v.k!=='ertugrul'&&!u[key].includes(v)&&Math.hypot(v.x-u.x,v.y-u.y)<=144).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,remaining);
       targets.forEach(v=>{u[key].push(v);applyCoffeeEffect(v,u.team,5);effects.push({x:v.x,y:v.y,life:.55,spell:'coffeeBurst'});});}
     }
     u.coffeeCd=.22;
@@ -648,8 +648,13 @@ function updateUnits(dt){
     }else if(s.ranged||s.flying||s.range>65){
      projectiles.push({x:u.x,y:u.y,target:info.target,team:u.team,damage:unitDamage(u),speed:s.flying?290:380,splash:s.flying?43:u.k==='princess'?32:0,kind:u.k});playSound('attack');
     }else{
-     applyDamage(info.target,unitDamage(u));
+     const hitDamage=unitDamage(u);
+     applyDamage(info.target,hitDamage);
      effects.push({x:info.target.x,y:info.target.y,life:.18,spell:'hit'});
+     if(u.k==='ertugrul'&&!info.isTower){
+      const chainTarget=units.filter(v=>v!==info.target&&v.team!==u.team&&v.hp>0&&!specs[v.k].building&&Math.hypot(v.x-info.target.x,v.y-info.target.y)<=CELL).sort((a,b)=>Math.hypot(a.x-info.target.x,a.y-info.target.y)-Math.hypot(b.x-info.target.x,b.y-info.target.y))[0];
+      if(chainTarget){applyDamage(chainTarget,hitDamage);effects.push({x:info.target.x,y:info.target.y,tx:chainTarget.x,ty:chainTarget.y,life:.3,spell:'chain'});}
+     }
     }
    }
   }else moveUnit(u,info,dt);
@@ -978,6 +983,7 @@ function draw(){
   else if(e.spell==='logStart'){g.fillStyle='#a16207';g.fillRect(e.x-18,e.y-7,36,14)}
   else if(e.spell==='logHit'){g.strokeStyle='#d6d3d1';g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,8+(1-e.life/.32)*18,0,Math.PI*2);g.stroke()}
   else if(e.spell==='hook'){g.strokeStyle='#fef3c7';g.lineWidth=3;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.tx,e.ty);g.stroke();g.fillStyle='#f59e0b';g.beginPath();g.arc(e.tx,e.ty,6,0,Math.PI*2);g.fill()}
+  else if(e.spell==='chain'){g.strokeStyle='#facc15';g.lineWidth=4;g.beginPath();g.moveTo(e.x,e.y);g.lineTo((e.x+e.tx)/2+7,(e.y+e.ty)/2-8);g.lineTo(e.tx,e.ty);g.stroke()}
   else if(e.spell==='pump'){g.fillStyle='#c4b5fd';g.font='bold 16px Arial';g.textAlign='center';g.fillText('+1 💧',e.x,e.y-12)}
   else if(e.spell==='freeze'){g.strokeStyle='#bae6fd';g.lineWidth=6;g.beginPath();g.arc(e.x,e.y,75*(1-e.life/1.1)+12,0,Math.PI*2);g.stroke()}
   else if(e.spell==='poison'||e.spell==='arrows'){g.fillStyle=e.spell==='poison'?'#a3e635':'#e2e8f0';g.globalAlpha=.4;g.beginPath();g.arc(e.x,e.y,82,0,Math.PI*2);g.fill();g.globalAlpha=1}
