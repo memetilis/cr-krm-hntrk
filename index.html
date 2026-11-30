@@ -185,10 +185,10 @@ const cardInfoNotes={
  royalGiant:'Yalnızca binaları ve kuleleri hedef alır; uzaktan top atışı yapar.',
  elixirPump:'Her 7 saniyede 1 iksir üretir. Binalar gibi zamanla aşınır.',
  golem:'Yalnızca binalara ve kulelere yönelir. Yok olduğunda iki Golemit’e ayrılır.',
- cafe:'9,3 iksirlik bir binadır. 6 karelik etki yarıçapındaki dostlara 5 saniyeliğine +%100 hareket hızı, +%150 vuruş hızı ve -%10 verdikleri hasar uygular. Düşmanların hareketini -%90, vuruş hızını -%40 düşürür ve aldıkları hasarı +%55 artırır. Etkileri alan içinde yenilenir.',
+ cafe:'9,3 iksirlik bir binadır. 6 karelik etki yarıçapındaki dostlara 5 saniyeliğine +%100 hareket hızı, +%150 vuruş hızı ve -%10 verdikleri hasar uygular. Düşmanların hareket hızını -%90, vuruş hızını -%40 düşürür ve verdikleri hasarı +%55 artırır. Etkileri alan içinde yenilenir.',
  kahveci:'590 canı ve 157 yakın dövüş hasarı vardır. Kendi çevresindeki en fazla 3 dosta ve 3 düşmana Kafe ile aynı kahve etkisini birer kez, 5 saniyeliğine uygular.',
  coffeeSpell:'5 iksirlik büyüdür. Yere bırakıldığı noktada 2 saniye boyunca Kafe ile aynı kahve etkisini 6 karelik alanda uygular; kahve etkisi birliklerde 5 saniye sürer.',
- coffeeSpirit:'1 iksirlik ruhtur. En yakın birliğe sıçrar; dostsa hız ve saldırı desteği verir, düşmansa yavaşlatıp daha fazla hasar almasını sağlar. Dost birliğe sıçrayabilen ilk ruhtur.',
+ coffeeSpirit:'1 iksirlik ruhtur. En yakın birliğe sıçrar; dostsa hız ve saldırı desteği verir, düşmansa yavaşlatır ve verdiği hasarı artırır. Dost birliğe sıçrayabilen ilk ruhtur.',
  ertugrul:'İksir bedeli her maçta 5, 6 veya 7 olarak eşit olasılıkla belirlenir. 316 canı vardır; Mini P.E.K.K.A’nın 105 hasarlı 3 vuruşunda 1 canı kalır, 4. vuruşunda yok olur. 270 hasarı Mini P.E.K.K.A’nın 360 canını tek vuruşta %75 azaltır. Çok hızlıdır, 0,7 saniyede bir vurur; sahaya çıkması 3 saniye sürer.',
  runner:'3 iksirlik büyüdür. Yerde 3 saniye kalan ve çapı 3 kare olan alandaki dost birliklerin hareket hızını 5 saniyeliğine +%180 artırır.'
 };
@@ -201,7 +201,8 @@ function showCardInfo(k){
  if(s.hp)rows.push(['Can',formatCardInfoNumber(s.hp*boost)]);
  if(s.dmg)rows.push(['Hasar',formatCardInfoNumber(s.dmg*boost)]);
  const range=s.attackRange||s.range;
- if(range>0)rows.push(['Menzil',Math.max(1,Math.round(range/CELL))+' kare']);
+ if(k==='runner')rows.push(['Etki alanı','3 kare çap']);
+ else if(range>0)rows.push(['Menzil',Math.max(1,Math.round(range/CELL))+' kare']);
  if(s.rate>0&&(s.dmg>0||s.pump||k==='furnace'))rows.push([s.pump?'İksir üretim aralığı':k==='furnace'?'Ruh çıkarma aralığı':'Saldırı aralığı',formatCardInfoNumber(s.rate)+' sn']);
  if(s.duration)rows.push(['Yerde kalma süresi',formatCardInfoNumber(s.duration)+' sn']);
  if(s.buffDuration)rows.push(['Hız etkisi süresi',formatCardInfoNumber(s.buffDuration)+' sn']);
@@ -494,7 +495,7 @@ function getUnitTarget(u){
 function applyCoffeeEffect(target,ownerTeam,duration=5){
  if(!target||target.hp<=0)return;
  const friendly=target.team===ownerTeam;
- target.coffeeStatus={time:duration,speedMult:friendly?2:.1,attackSpeed:friendly?2.5:.6,damageDealt:friendly?.9:1,damageTaken:friendly?1:1.55};
+ target.coffeeStatus={time:duration,speedMult:friendly?2:.1,attackSpeed:friendly?2.5:.6,damageDealt:friendly?.9:1.55,damageTaken:1};
 }
 function unitDamage(unit){
  const s=specs[unit.k];return (unit.dmg??s.dmg??0)*(unit.coffeeStatus?.time>0?(unit.coffeeStatus.damageDealt||1):1);
