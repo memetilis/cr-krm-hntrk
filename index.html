@@ -516,6 +516,17 @@ function applyCoffeeEffect(target,ownerTeam,duration=5){
 function unitDamage(unit){
  const s=specs[unit.k];return (unit.dmg??s.dmg??0)*(unit.coffeeStatus?.time>0?(unit.coffeeStatus.damageDealt||1):1);
 }
+function ertugrulChainStrike(attacker,primary,damage){
+ if(attacker.k!=='ertugrul'||!primary||primary.kind)return;
+ const target=units.filter(v=>
+  v!==attacker&&v!==primary&&v.team!==attacker.team&&v.hp>0&&
+  !specs[v.k].building&&
+  Math.abs(v.x-primary.x)<=CELL&&Math.abs(v.y-primary.y)<=CELL
+ ).sort((a,b)=>Math.hypot(a.x-primary.x,a.y-primary.y)-Math.hypot(b.x-primary.x,b.y-primary.y))[0];
+ if(!target)return;
+ applyDamage(target,damage);
+ effects.push({x:primary.x,y:primary.y,tx:target.x,ty:target.y,life:.42,spell:'chain'});
+}
 function updateCoffeeZones(dt){
  coffeeZones.forEach(z=>{
   z.life-=dt;z.tick-=dt;
@@ -667,10 +678,7 @@ function updateUnits(dt){
      const hitDamage=unitDamage(u);
      applyDamage(info.target,hitDamage);
      effects.push({x:info.target.x,y:info.target.y,life:.18,spell:'hit'});
-     if(u.k==='ertugrul'&&!info.isTower){
-      const chainTarget=units.filter(v=>v!==info.target&&v.team!==u.team&&v.hp>0&&!specs[v.k].building&&Math.hypot(v.x-info.target.x,v.y-info.target.y)<=CELL).sort((a,b)=>Math.hypot(a.x-info.target.x,a.y-info.target.y)-Math.hypot(b.x-info.target.x,b.y-info.target.y))[0];
-      if(chainTarget){applyDamage(chainTarget,hitDamage);effects.push({x:info.target.x,y:info.target.y,tx:chainTarget.x,ty:chainTarget.y,life:.3,spell:'chain'});}
-     }
+     ertugrulChainStrike(u,info.target,hitDamage);
     }
    }
   }else moveUnit(u,info,dt);
