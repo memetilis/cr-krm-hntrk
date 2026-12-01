@@ -8,7 +8,16 @@
 *{box-sizing:border-box}
 body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif}
 .app{width:min(100%,520px);margin:auto;padding:8px}
-h1{text-align:center;color:#facc15;margin:3px 0 7px;font-size:24px}
+.brandbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:34px;margin:3px 0 7px}
+h1{text-align:center;color:#facc15;margin:0;font-size:24px}
+.news-toggle{position:absolute;right:0;top:0;background:#334155;color:#fff;border:1px solid #64748b;border-radius:9px;padding:7px 9px;font-weight:bold;font-size:11px;cursor:pointer}
+.season-news{position:absolute;z-index:20;right:max(8px,calc((100vw - 504px)/2));top:43px;width:min(300px,calc(100vw - 24px));background:#172338;border:1px solid #facc15;border-radius:12px;padding:12px;box-shadow:0 12px 28px #0009;font-size:12px}
+.news-head{display:flex;align-items:center;justify-content:space-between;color:#fde68a;font-size:13px}
+.news-head button{background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 8px}
+.news-season{color:#93c5fd;font-weight:bold;margin-top:8px;font-size:10px;letter-spacing:.7px}
+.season-news ul{padding-left:18px;margin:8px 0 2px;line-height:1.5}
+.season-news li{margin:5px 0}
+.welcome-tip{background:#24364d;border-radius:8px;padding:8px;color:#fde68a;font-size:12px;line-height:1.4}
 .top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:6px 0}
 .pill{background:#263449;border:1px solid #526178;border-radius:9px;padding:6px 5px;font-size:12px;font-weight:bold;text-align:center;line-height:1.45}
 canvas{display:block;width:100%;height:auto;border:3px solid #94a3b8;border-radius:14px;background:#65a85e;touch-action:manipulation;box-shadow:0 12px 24px #0008}
@@ -66,7 +75,8 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 </head>
 <body>
 <div class="app" id="app">
-<h1>👑 ROYAL AI</h1>
+<div class="brandbar"><h1>👑 ROYAL AI</h1><button id="newsToggle" class="news-toggle" aria-expanded="false">📰 Haberler</button></div>
+<div id="seasonNews" class="season-news" style="display:none"><div class="news-head"><strong>📰 SEZON HABERLERİ</strong><button id="newsClose" aria-label="Kapat">✕</button></div><div class="news-season">ROYAL AI · BU SEZON</div><ul><li>🧊 Buz Ruhu artık alan hasarı veriyor ve 2 saniye donduruyor.</li><li>🧙‍♂️ Yeni kart: Buzcu. Şimdilik yalnızca deneme modlarında.</li><li>☕ Kafe ve kahve temalı kartlar deneme arenalarında kullanılabilir.</li><li>🛠️ Düzenleme modlarında kartları serbestçe deneyebilirsin.</li></ul></div>
 <div class="top">
  <div class="pill">🔵 <span id="pname">Oyuncu</span><br>👑 <span id="pcrowns">0</span>/3 taç</div>
  <div class="pill">⏱ <span id="clock">2:00</span><br>2 dakika + uzatma</div>
@@ -93,6 +103,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
   <div id="modeChoice">
    <h2>⚔️ ROYAL AI</h2>
    <p>Nasıl oynamak istersin?</p>
+   <p class="welcome-tip">💡 Kart açıklamalarına ulaşmak için telefonda basılı tut, bilgisayarda sağ tıkla.</p>
    <button class="start" id="chooseAI">🤖 YZ'ye Karşı</button>
    <button class="start" id="chooseOnline" style="margin-top:8px;background:#38bdf8">🌐 Online</button>
    <button class="action" id="openCode" style="margin-top:10px">🔐 Kod gir</button>
@@ -178,12 +189,14 @@ const specs={
  cafe:{name:'Kafe',icon:'☕',cost:9.3,hp:900,dmg:0,range:132,speed:0,rate:0,r:24,kind:'unit',building:true,coffeeAura:true,deploy:1.2},
  kahveci:{name:'Kahveci',icon:'🧑‍🍳',cost:7,hp:590,dmg:157,range:25,speed:32,rate:1.35,r:20,kind:'unit',coffeeSeller:true,deploy:.85},
  coffeeSpell:{name:'Kahve',icon:'☕',cost:5,kind:'spell',range:132,duration:2},
- coffeeSpirit:{name:'Kahve Ruhu',icon:'☕',cost:1,hp:75,dmg:0,range:40,speed:90,rate:.4,r:9,kind:'unit',spirit:'coffee',deploy:.18},
+ coffeeSpirit:{name:'Kahve Ruhu',icon:'☕',cost:1,hp:75,dmg:24,range:62,speed:90,rate:.4,r:9,kind:'unit',spirit:'coffee',deploy:.18},
+ iceWizard:{name:'Buzcu',icon:'🧙‍♂️',cost:4,hp:300,dmg:45,range:112,attackRange:112,speed:25,rate:1.4,r:14,kind:'unit',ranged:true,deploy:.6},
  ertugrul:{name:'ERTUĞRUL',icon:'🖕',cost:6,hp:316,dmg:270,range:26,speed:35,rate:.7,r:19,kind:'unit',deploy:3},
  runner:{name:'Koşturucu',icon:'💨',cost:3,kind:'spell',range:33,duration:3,buffDuration:5},
 
 };
-const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite'].includes(k));
+const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','iceWizard'].includes(k));
+const sandboxCards=[...allCards,'iceWizard'];
 const cardInfoNotes={
  knight:'Yakındaki düşman kara birliklerine kılıcıyla saldırır. Dengeli canı, hasarı ve hızı vardır.',
  archer:'Kara ve hava birliklerine uzaktan ok atar. Düşman yaklaşmadan destek verebilir.',
@@ -201,7 +214,8 @@ const cardInfoNotes={
  witch:'Uzaktan saldırır ve her 6 saniyede bir yanında iskeletler çağırır.',
  skeleton:'Tek vuruşta yok olabilen, düşük canlı ve ucuz bir yakın dövüş birliğidir.',
  fireSpirit:'Düşmanlara doğru sıçrayıp patlar ve küçük bir alana hasar verir.',
- iceSpirit:'Bir düşmana sıçrayarak patlar ve onu kısa süreliğine dondurur.',
+ iceSpirit:'Bir düşmana ve yakınındaki düşmanlara sıçrayarak alan hasarı verir; hedefleri 2 saniye dondurur.',
+ iceWizard:'Uzaktan buz parçaları fırlatır. Şimdilik yalnızca deneme arenalarında kullanılabilir.',
  electroSpirit:'Elektrik saldırısıyla birden fazla düşmana sıçrar ve onları kısa süre durdurur.',
  pekka:'Çok yüksek cana ve hasara sahip, yavaş ilerleyen ağır bir yakın dövüşçüdür.',
  princess:'Uzun menzilden ok atar; saldırıları küçük bir alandaki düşmanlara da ulaşır.',
@@ -341,7 +355,7 @@ function renderPicker(){
  const isSandboxFriends=deckPickerTarget==='sandboxFriends';
  const isSandboxEnemies=deckPickerTarget==='sandboxEnemies';
  grid.innerHTML='';
- allCards.forEach(k=>{
+ (isSandboxPick?sandboxCards:allCards).forEach(k=>{
   const s=specs[k],b=document.createElement('button');
   b.type='button';
   b.className='pick-card'+(activeDeck.includes(k)?' chosen':'');
@@ -754,7 +768,7 @@ function updateUnits(dt){
      const nearby=units.filter(v=>v.team!==u.team&&v.hp>0&&Math.hypot(v.x-u.x,v.y-u.y)<radius).slice(0,s.spirit==='electric'?3:5);
      nearby.forEach(v=>{
       applyDamage(v,unitDamage(u));
-      if(s.spirit==='ice')v.frozen=Math.max(v.frozen||0,1.7);
+      if(s.spirit==='ice')v.frozen=Math.max(v.frozen||0,2);
       if(s.spirit==='electric')v.frozen=Math.max(v.frozen||0,.75);
      });
      if(info.isTower)applyDamage(info.target,unitDamage(u)*.8);
@@ -795,6 +809,7 @@ function updateDeployAndProjectiles(dt){
   if(d<=p.speed*dt+6){
    applyDamage(p.target,p.damage);
    if(p.splash)units.filter(u=>u.team!==p.team&&u.hp>0&&u!==p.target&&Math.hypot(u.x-tx,u.y-ty)<p.splash).forEach(u=>applyDamage(u,p.damage*.55));
+   if(p.kind==='iceWizard')p.target.frozen=Math.max(p.target.frozen||0,.35);
    effects.push({x:tx,y:ty,life:.24,spell:'hit'});
   }else{
    p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt;remain.push(p);
@@ -1156,6 +1171,8 @@ function loop(t){
  const dt=Math.min(.04,(t-last)/1000||0);
  last=t;update(dt);draw();requestAnimationFrame(loop);
 }
+$('newsToggle').onclick=()=>{const open=$('seasonNews').style.display!=='block';$('seasonNews').style.display=open?'block':'none';$('newsToggle').setAttribute('aria-expanded',String(open));};
+$('newsClose').onclick=()=>{$('seasonNews').style.display='none';$('newsToggle').setAttribute('aria-expanded','false');};
 let gameMode='ai';
 $('chooseAI').onclick=()=>{gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];$('modeChoice').style.display='none';$('deckSetup').style.display='block';renderPicker();};
 $('chooseOnline').onclick=()=>{$('onlineNote').textContent="Online modu henüz hazır değil. Şimdilik YZ modunu seçebilirsin.";};
