@@ -74,7 +74,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 </div>
 <div class="record" id="record">🏆 0 kupa · ✅ 0 galibiyet · ❌ 0 mağlubiyet · 🪙 100 altın</div>
 <canvas id="arena" width="396" height="704"></canvas>
-<div class="battle-bottom"><div class="mana-box">🔵 Sen: <strong id="mana">5.0</strong>/10</div><div class="mana-box">🔴 YZ: <strong id="aimana">5.0</strong>/10</div></div>
+<div class="battle-bottom"><div class="mana-box"><span id="manaLabel">🔵 Sen:</span> <strong id="mana">5.0</strong><span id="manaCap">/10</span></div><div class="mana-box"><span id="aiManaLabel">🔴 YZ:</span> <strong id="aimana">5.0</strong><span id="aiManaCap">/10</span></div></div>
 <div id="sandboxControls" class="sandbox-controls" style="display:none">
  <div id="sandboxSides" class="sandbox-sides" style="display:none">
   <button class="sandbox-side active" id="sandboxFriend">🔵 Dostlar</button>
@@ -376,11 +376,14 @@ function renderPicker(){
 }
 function updateHud(){
  if(sandboxMode){
-  $('mana').textContent='∞';$('aimana').textContent='∞';
+  $('mana').textContent='∞';$('aimana').textContent='∞';$('manaCap').textContent='';$('aiManaCap').textContent='';
+  $('manaLabel').textContent=sandboxMode==='allEnemies'?'☕ Sınırsız:':'🔵 Dostlar:';
+  $('aiManaLabel').textContent=sandboxMode==='allEnemies'?'⚔️ Sınırsız:':'🔴 Düşmanlar:';
   $('clock').textContent='DÜZENLEME';$('pcrowns').textContent='—';$('acrowns').textContent='—';
   [...$('hand').children].forEach(b=>{b.disabled=false;b.classList.remove('unplayable');b.setAttribute('aria-disabled','false');});
   return;
  }
+ $('manaLabel').textContent='🔵 Sen:';$('aiManaLabel').textContent='🔴 YZ:';$('manaCap').textContent='/10';$('aiManaCap').textContent='/10';
  $('pname').textContent=pName;
  $('mana').textContent=mana.toFixed(1);
  $('aimana').textContent=aiMana.toFixed(1);
@@ -677,11 +680,17 @@ function updateUnits(dt){
   if(u.k==='kahveci'){
    u.coffeeCd=(u.coffeeCd??.12)-dt;
    if(u.coffeeCd<=0){
-    for(const side of ['p','e']){
-     const key=side==='p'?'coffeeServedP':'coffeeServedE';u[key]=u[key]||[];
-     const remaining=3-u[key].length;
-     if(remaining>0){const targets=units.filter(v=>v!==u&&v.team===side&&v.hp>0&&!specs[v.k].building&&v.k!=='ertugrul'&&!u[key].includes(v)&&Math.hypot(v.x-u.x,v.y-u.y)<=144).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,remaining);
-      targets.forEach(v=>{u[key].push(v);applyCoffeeEffect(v,u.team,5);effects.push({x:v.x,y:v.y,life:.55,spell:'coffeeBurst'});});}
+    if(sandboxMode==='allEnemies'){
+     const key='coffeeServedWild';u[key]=u[key]||[];
+     const targets=units.filter(v=>v!==u&&v.team!==u.team&&v.hp>0&&!specs[v.k].building&&v.k!=='ertugrul'&&!u[key].includes(v)&&Math.hypot(v.x-u.x,v.y-u.y)<=144).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,Math.max(0,3-u[key].length));
+     targets.forEach(v=>{u[key].push(v);applyCoffeeEffect(v,u.team,5);effects.push({x:v.x,y:v.y,life:.55,spell:'coffeeBurst'});});
+    }else{
+     for(const side of ['p','e']){
+      const key=side==='p'?'coffeeServedP':'coffeeServedE';u[key]=u[key]||[];
+      const remaining=3-u[key].length;
+      if(remaining>0){const targets=units.filter(v=>v!==u&&v.team===side&&v.hp>0&&!specs[v.k].building&&v.k!=='ertugrul'&&!u[key].includes(v)&&Math.hypot(v.x-u.x,v.y-u.y)<=144).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,remaining);
+       targets.forEach(v=>{u[key].push(v);applyCoffeeEffect(v,u.team,5);effects.push({x:v.x,y:v.y,life:.55,spell:'coffeeBurst'});});}
+     }
     }
     u.coffeeCd=.22;
    }
@@ -887,7 +896,7 @@ function startMatch(){
  aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);aiMana=5;graveyardZones=[];lastPlayedCard='';aiLastPlayedCard='';
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];mana=5;aiMana=5;matchTime=120;suddenDeath=false;
  makeTowers();over=false;matchResult='';aiTimer=2.7;last=0;
- $('welcome').style.display='none';
+ $('welcome').style.display='none';$('hint').textContent='8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
  $('msg').textContent='Savaş başladı! Üç kuleyi koru.';
  playSound('drop');renderHand();updateHud();
 }
@@ -1185,7 +1194,8 @@ $('backToModes').onclick=()=>{
  }
 };
 function continueDeckSelection(){
- if(pickedDeck.length!==8&&deckPickerTarget!=='sandboxEnemies')return;
+ const currentDeck=(deckPickerTarget==='opponent'||deckPickerTarget==='sandboxEnemies')?opponentPickedDeck:pickedDeck;
+ if(currentDeck.length!==8)return;
  if(deckPickerTarget==='sandboxSolo'){sandboxSoloDeck=pickedDeck.slice();startSandbox('allEnemies');return;}
  if(deckPickerTarget==='sandboxFriends'){
   sandboxFriendDeck=pickedDeck.slice();opponentPickedDeck=[];deckPickerTarget='sandboxEnemies';renderPicker();$('msg').textContent='Dost destesini seçtin. Şimdi düşman destesinden 8 kart seç.';return;
@@ -1222,7 +1232,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape')closeCardInfo();});
 $('soundToggle').onclick=()=>{soundsEnabled=!soundsEnabled;$('soundToggle').textContent=soundsEnabled?'🔊 Ses açık':'🔇 Ses kapalı';if(soundsEnabled)playSound('drop');};
 $('upgradeCard').onclick=()=>{if(!upgradeTarget)return;const lv=cardLevels[upgradeTarget]||1,cost=50*lv;if(lv>=5||coins<cost)return;coins-=cost;cardLevels[upgradeTarget]=lv+1;saveProfile();renderPicker();updateUpgradeUI();profileText();$('msg').textContent=specs[upgradeTarget].name+' seviye '+(lv+1)+' oldu!';};
 $('theme').onclick=()=>{themeIndex=(themeIndex+1)%arenaThemes.length;$('theme').textContent='🏟️ '+arenaThemes[themeIndex].name;};
-$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter'&&pickedDeck.length===8)startMatch()});
+$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter'&&pickedDeck.length===8)continueDeckSelection()});
 $('again').onclick=()=>{
  if(sandboxMode){startSandbox(sandboxMode);return;}
  over=true;$('welcome').style.display='flex';
