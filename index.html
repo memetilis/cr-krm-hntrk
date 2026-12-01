@@ -1161,7 +1161,7 @@ $('chooseAI').onclick=()=>{gameMode='ai';sandboxMode=null;noTrophyMatch=false;cu
 $('chooseOnline').onclick=()=>{$('onlineNote').textContent="Online modu henüz hazır değil. Şimdilik YZ modunu seçebilirsin.";};
 $('openCode').onclick=()=>{$('codeEntry').style.display=$('codeEntry').style.display==='none'?'block':'none';$('secretCode').focus();};
 $('checkCode').onclick=()=>{
- if($('secretCode').value==='seeokuseviyom'){
+ if(['🖕','menekşe','seeokuseviyom','seeokuseviyorum'].includes($('secretCode').value.trim().toLocaleLowerCase('tr-TR'))){
   $('codeStatus').textContent='✅ Kod doğru!';
   $('modeChoice').style.display='none';$('codeChoice').style.display='block';
  }else{
