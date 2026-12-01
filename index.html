@@ -272,7 +272,7 @@ function attachCardInfo(button,k){
 const laneXs=[66,198,330];
 const bridgeXs=[110,286]; // Sol köprü 2 kare sola alındı
 let pickedDeck=[],opponentPickedDeck=[],deckPickerTarget='player',customOpponentUnlocked=false;
-let sandboxMode=null,sandboxRunning=false,sandboxSide='p',sandboxPlacementId=0;
+let sandboxMode=null,sandboxRunning=false,sandboxSide='p',sandboxPlacementId=0,noTrophyMatch=false;
 let sandboxSoloDeck=[],sandboxFriendDeck=[],sandboxEnemyDeck=[];
 let playerDeck=[],playerHand=[],playerQueue=[],selected='',lastPlayedCard='';
 const defaultAiDeck=['golem','cafe','kahveci','coffeeSpell','coffeeSpirit','ertugrul','runner','rocket'];
@@ -902,9 +902,10 @@ function startMatch(){
 }
 function finishMatch(result,reason){
  if(over)return;over=true;matchResult=result;
- if(result==='win'){playSound('win');trophies+=30;coins+=100;wins++;$('msg').textContent='🏆 '+pName+' kazandı! +30 kupa, +100 altın. '+reason;}
- else if(result==='loss'){playSound('loss');trophies=Math.max(0,trophies-12);coins+=25;losses++;$('msg').textContent='🤖 Yapay zekâ kazandı. -12 kupa, +25 altın. '+reason;}
- else{trophies+=5;coins+=40;$('msg').textContent='🤝 Berabere! +5 kupa, +40 altın. '+reason;}
+ const cupNote=noTrophyMatch?' Deneme maçı: kupaların değişmedi.':'';
+ if(result==='win'){playSound('win');if(!noTrophyMatch)trophies+=30;coins+=100;wins++;$('msg').textContent='🏆 '+pName+' kazandı! '+(noTrophyMatch?'Kupalar değişmedi.':'+30 kupa.')+' +100 altın. '+reason;}
+ else if(result==='loss'){playSound('loss');if(!noTrophyMatch)trophies=Math.max(0,trophies-12);coins+=25;losses++;$('msg').textContent='🤖 Yapay zekâ kazandı. '+(noTrophyMatch?'Kupalar değişmedi.':'-12 kupa.')+' +25 altın. '+reason;}
+ else{if(!noTrophyMatch)trophies+=5;coins+=40;$('msg').textContent='🤝 Berabere! '+(noTrophyMatch?'Kupalar değişmedi.':'+5 kupa.')+' +40 altın. '+reason;}
  saveProfile();profileText();updateHud();
 }
 function crownsWinner(){const p=crownsFor('p'),e=crownsFor('e');return p>e?'win':e>p?'loss':'draw';}
@@ -1156,7 +1157,7 @@ function loop(t){
  last=t;update(dt);draw();requestAnimationFrame(loop);
 }
 let gameMode='ai';
-$('chooseAI').onclick=()=>{gameMode='ai';sandboxMode=null;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];$('modeChoice').style.display='none';$('deckSetup').style.display='block';renderPicker();};
+$('chooseAI').onclick=()=>{gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];$('modeChoice').style.display='none';$('deckSetup').style.display='block';renderPicker();};
 $('chooseOnline').onclick=()=>{$('onlineNote').textContent="Online modu henüz hazır değil. Şimdilik YZ modunu seçebilirsin.";};
 $('openCode').onclick=()=>{$('codeEntry').style.display=$('codeEntry').style.display==='none'?'block':'none';$('secretCode').focus();};
 $('checkCode').onclick=()=>{
@@ -1168,7 +1169,7 @@ $('checkCode').onclick=()=>{
  }
 };
 $('codeDeckOnly').onclick=()=>{
- sandboxMode=null;customOpponentUnlocked=true;deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];
+ sandboxMode=null;noTrophyMatch=true;customOpponentUnlocked=true;deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];
  $('codeChoice').style.display='none';$('deckSetup').style.display='block';renderPicker();
 };
 $('codeEdit').onclick=()=>{$('codeChoice').style.display='none';$('editChoice').style.display='block';};
