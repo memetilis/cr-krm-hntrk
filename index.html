@@ -18,6 +18,9 @@ h1{text-align:center;color:#facc15;margin:0;font-size:24px}
 .season-news ul{padding-left:18px;margin:8px 0 2px;line-height:1.5}
 .season-news li{margin:5px 0}
 .welcome-tip{background:#24364d;border-radius:8px;padding:8px;color:#fde68a;font-size:12px;line-height:1.4}
+.online-join{display:flex;gap:7px;align-items:center;margin-top:8px}.online-join input{min-width:0;flex:1;text-transform:uppercase}.online-join .action{white-space:nowrap}
+.online-room-badge{margin:8px 0;padding:10px;background:#172554;border:1px solid #60a5fa;border-radius:10px;color:#dbeafe;font-weight:bold;font-size:13px}.online-room-badge strong{font-size:20px;letter-spacing:3px;color:#facc15}.online-room-badge button{margin-left:8px;border:0;border-radius:7px;padding:6px 8px;font-weight:bold;background:#38bdf8;color:#082f49}
+@media(max-width:390px){.online-join{flex-direction:column}.online-join input,.online-join .action{width:100%}}
 .top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:6px 0}
 .pill{background:#263449;border:1px solid #526178;border-radius:9px;padding:6px 5px;font-size:12px;font-weight:bold;text-align:center;line-height:1.45}
 canvas{display:block;width:100%;height:auto;border:3px solid #94a3b8;border-radius:14px;background:#65a85e;touch-action:manipulation;box-shadow:0 12px 24px #0008}
@@ -80,7 +83,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 <div class="top">
  <div class="pill">🔵 <span id="pname">Oyuncu</span><br>👑 <span id="pcrowns">0</span>/3 taç</div>
  <div class="pill">⏱ <span id="clock">2:00</span><br>2 dakika + uzatma</div>
- <div class="pill">🔴 YAPAY ZEKÂ<br>👑 <span id="acrowns">0</span>/3 taç</div>
+ <div class="pill">🔴 <span id="opponentLabel">YAPAY ZEKÂ</span><br>👑 <span id="acrowns">0</span>/3 taç</div>
 </div>
 <div class="record" id="record">🏆 0 kupa · ✅ 0 galibiyet · ❌ 0 mağlubiyet · 🪙 100 altın</div>
 <canvas id="arena" width="396" height="704"></canvas>
@@ -114,6 +117,14 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    </div>
    <p id="onlineNote" class="deck-status">Online çok oyunculu için sunucu bağlantısı gerekiyor.</p>
   </div>
+  <div id="onlineChoice" style="display:none">
+   <h2>🌐 ONLINE MAÇ</h2>
+   <p>Bir arkadaşınla oynamak için oda kur veya oda koduna katıl.</p>
+   <button class="start" id="createOnlineRoom">➕ ODA OLUŞTUR</button>
+   <div class="online-join"><input id="joinRoomCode" maxlength="8" placeholder="8 karakterli oda kodu" autocomplete="off" spellcheck="false"><button class="action" id="joinOnlineRoom">Odaya katıl</button></div>
+   <p id="onlineStatus" class="deck-status">İki oyuncunun da interneti açık olmalı.</p>
+   <button class="action" id="onlineBack" style="margin-top:8px">← Geri</button>
+  </div>
   <div id="codeChoice" style="display:none">
    <h2>🔐 ÖZEL MOD</h2>
    <p>Nasıl devam etmek istersin?</p>
@@ -129,6 +140,8 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
   <div id="deckSetup" style="display:none">
    <h2 id="deckTitle">⚔️ DESTE SEÇİMİ</h2>
    <p id="deckInstruction">Oyuncu adını yaz ve aşağıdaki kartlardan tam 8 tane seç.</p>
+   <div id="onlineRoomBadge" class="online-room-badge" style="display:none">ODA KODU: <strong id="onlineRoomCodeText"></strong> <button id="copyOnlineCode" type="button">Kopyala</button></div>
+   <p id="onlineDeckStatus" class="deck-status" style="display:none"></p>
    <input id="playerName" maxlength="16" placeholder="Oyuncu adın" autocomplete="off">
    <div class="deck-status">Seçilen kart: <span id="deckCount">0</span>/8</div>
    <div id="deckGrid" class="deck-grid"></div>
@@ -140,6 +153,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
   </div>
  </div>
 </div>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 (()=>{
 const cv=document.getElementById('arena');
