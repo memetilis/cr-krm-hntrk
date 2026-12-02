@@ -304,6 +304,7 @@ function attachCardInfo(button,k){
 const laneXs=[66,198,330];
 const bridgeXs=[110,286]; // Sol köprü 2 kare sola alındı
 let pickedDeck=[],opponentPickedDeck=[],deckPickerTarget='player',customOpponentUnlocked=false;
+let onlineRole=null,onlinePeer=null,onlineConn=null,onlineConnected=false,onlineStarted=false,onlineRoomCode='',onlineHostDeck=[],onlineGuestDeck=[],onlineHostName='Oda Sahibi',onlineGuestName='Rakip',onlineHostReady=false,onlineGuestReady=false,onlineSnapshotTimer=0,onlineSequence=0,onlineLastSequence=0,onlineGuestResultApplied=false;
 let sandboxMode=null,sandboxRunning=false,sandboxSide='p',sandboxPlacementId=0,noTrophyMatch=false;
 let sandboxSoloDeck=[],sandboxFriendDeck=[],sandboxEnemyDeck=[];
 let playerDeck=[],playerHand=[],playerQueue=[],selected='',lastPlayedCard='';
@@ -415,16 +416,19 @@ function updateHud(){
   [...$('hand').children].forEach(b=>{b.disabled=false;b.classList.remove('unplayable');b.setAttribute('aria-disabled','false');});
   return;
  }
- $('manaLabel').textContent='🔵 Sen:';$('aiManaLabel').textContent='🔴 YZ:';$('manaCap').textContent='/10';$('aiManaCap').textContent='/10';
- $('pname').textContent=pName;
- $('mana').textContent=mana.toFixed(1);
- $('aimana').textContent=aiMana.toFixed(1);
+ const guestView=onlineRole==='guest'&&onlineStarted;
+ $('manaLabel').textContent=guestView?'🔴 Sen:':'🔵 Sen:';$('aiManaLabel').textContent=onlineRole==='host'?'🔴 '+onlineGuestName:guestView?'🔵 Rakip:':'🔴 YZ:';$('manaCap').textContent='/10';$('aiManaCap').textContent='/10';
+ $('pname').textContent=guestView?onlineHostName:pName;
+ $('opponentLabel').textContent=onlineRole==='host'?onlineGuestName:guestView?'SEN · '+onlineGuestName:'YAPAY ZEKÂ';
+ $('mana').textContent=(guestView?aiMana:mana).toFixed(1);
+ $('aimana').textContent=(guestView?mana:aiMana).toFixed(1);
  $('clock').textContent=clockText();
  $('pcrowns').textContent=String(crownsFor('p'));
  $('acrowns').textContent=String(crownsFor('e'));
  const buttons=$('hand').children;
  [...buttons].forEach((b,i)=>{
-  const unavailable=over||!Number.isFinite(cardCost(playerHand[i],'p'))||mana<cardCost(playerHand[i],'p');
+  const card=guestView?aiHand[i]:playerHand[i],team=guestView?'e':'p',availableMana=guestView?aiMana:mana;
+  const unavailable=over||!Number.isFinite(cardCost(card,team))||availableMana<cardCost(card,team);
   b.disabled=false;b.classList.toggle('unplayable',unavailable);b.setAttribute('aria-disabled',String(unavailable));
  });
 }
@@ -443,8 +447,13 @@ function renderSandboxHand(){
 }
 function renderHand(){
  if(sandboxMode){renderSandboxHand();return;}
- $('nextPreview').innerHTML='Sonraki kart: <span>'+(playerQueue[0]?specs[playerQueue[0]].icon+' '+specs[playerQueue[0]].name:'—')+'</span>';
  const host=$('hand');
+ if(onlineRole==='guest'&&onlineStarted){
+  $('nextPreview').innerHTML='Sonraki kart: <span>'+(aiQueue[0]?specs[aiQueue[0]].icon+' '+specs[aiQueue[0]].name:'—')+'</span>';
+  host.innerHTML='';
+  aiHand.forEach(k=>{const s=specs[k],b=document.createElement('button');b.type='button';b.className='card'+(selected===k?' selected':'');const cost=cardCost(k,'e');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');attachCardInfo(b,k);b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'e'))||aiMana<cardCost(k,'e'))return;selected=k;renderHand();};host.appendChild(b);});updateHud();return;
+ }
+ $('nextPreview').innerHTML='Sonraki kart: <span>'+(playerQueue[0]?specs[playerQueue[0]].icon+' '+specs[playerQueue[0]].name:'—')+'</span>';
  host.innerHTML='';
  playerHand.forEach(k=>{
   const s=specs[k],b=document.createElement('button');
@@ -579,9 +588,15 @@ function cast(k,x,y,team){
 
 function placePlayerCard(x,y){
  if(over||!selected)return;
- const chosen=selected,sourceCard=chosen==='mirror'?lastPlayedCard:chosen;
+ const chosen=selected,sourceCard=chosen==='mirror'?(onlineRole==='guest'?aiLastPlayedCard:lastPlayedCard):chosen;
  if(!sourceCard){$('msg').textContent='Aynayı kullanmak için önce başka bir kart oyna.';return}
  const s=specs[sourceCard];
+ if(onlineRole==='guest'&&onlineStarted){
+  if(!aiHand.includes(chosen)||!onlineConnected)return;
+  const cost=cardCost(chosen,'e');if(!Number.isFinite(cost)||aiMana<cost)return;
+  x=Math.floor(x/CELL)*CELL+CELL/2;y=Math.floor(y/CELL)*CELL+CELL/2;
+  sendOnline({type:'play',card:chosen,x,y});return;
+ }
  if(sandboxMode){
   const deck=sandboxMode==='allEnemies'?sandboxSoloDeck:(sandboxSide==='p'?sandboxFriendDeck:sandboxEnemyDeck);
   if(!deck.includes(chosen))return;
@@ -1006,6 +1021,7 @@ function updateSandbox(dt){
 }
 function update(dt){
  if(over)return;
+ if(onlineRole==='guest')return;
  if(sandboxMode){updateSandbox(dt);return;}
  matchTime-=dt;
  if(matchTime<=0){
@@ -1018,8 +1034,7 @@ function update(dt){
  }
  mana=Math.min(10,mana+dt*(suddenDeath?.63:.42));
  aiMana=Math.min(10,aiMana+dt*(suddenDeath?.63:.42));
- aiTimer-=dt;
- if(aiTimer<=0){aiPlay();aiTimer=(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1;}
+ if(!onlineRole){aiTimer-=dt;if(aiTimer<=0){aiPlay();aiTimer=(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1;}}
  const beforeP=livingTowers('p').length,beforeE=livingTowers('e').length;
  updateUnits(dt);updateDeployAndProjectiles(dt);updateCoffeeZones(dt);updateSpecialSpells(dt);updateTowers(dt);updateArrows(dt);
  poisonZones.forEach(z=>{
@@ -1039,6 +1054,7 @@ function update(dt){
  effects.forEach(e=>{e.life-=dt;if(e.vx){e.x+=e.vx*dt;e.y+=e.vy*dt}});
  effects=effects.filter(e=>e.life>0);
  endMatch(beforeP,beforeE);updateHud();
+ if(onlineRole==='host'){onlineSnapshotTimer+=dt;if(onlineSnapshotTimer>=.1){onlineSnapshotTimer=0;broadcastOnlineState();}}
 }
 
 function drawTower(t){
@@ -1168,8 +1184,8 @@ function draw(){
  for(let row=0;row<=GRID_ROWS;row++){const y=row*CELL;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
  for(let col=0;col<=GRID_COLS;col++){const x=col*CELL;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
  g.fillStyle='#fff';g.font='bold 13px Arial';g.textAlign='center';g.textBaseline='alphabetic';
- g.fillText(sandboxMode?(sandboxMode==='allEnemies'?'HEPSİ DÜŞMAN':'DOSTLAR VS DÜŞMANLAR'):'YAPAY ZEKÂ',198,20);
- g.fillText(sandboxMode?'KARTLARI SEÇ VE ARENAYA BIRAK':pName.toUpperCase(),198,696);
+ g.fillText(sandboxMode?(sandboxMode==='allEnemies'?'HEPSİ DÜŞMAN':'DOSTLAR VS DÜŞMANLAR'):onlineRole?'ONLINE · '+(onlineRole==='host'?'ODA SAHİBİ':'MİSAFİR'):'YAPAY ZEKÂ',198,20);
+ g.fillText(sandboxMode?'KARTLARI SEÇ VE ARENAYA BIRAK':onlineStarted?(onlineHostName+' VS '+onlineGuestName).toUpperCase():pName.toUpperCase(),198,696);
  if(!sandboxMode)towers.slice().sort((a,b)=>a.y-b.y).forEach(drawTower);
  drawDeployments();
  units.slice().sort((a,b)=>a.y-b.y).forEach(drawUnit);
