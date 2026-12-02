@@ -1005,7 +1005,7 @@ function createOnlineRoom(){
  onlinePeer=new Peer('royalai-'+onlineRoomCode.toLowerCase(),{debug:1});
  onlinePeer.on('open',()=>showOnlineDeck('host'));
  onlinePeer.on('connection',conn=>{
-  if(onlineConn&&onlineConnected){conn.close();return;}
+  if(onlineConn){conn.close();return;}
   bindOnlineConnection(conn,'host');
  });
  onlinePeer.on('error',e=>{
@@ -1109,7 +1109,7 @@ function makeOnlineSnapshot(){
   graveyardZones:graveyardZones.map(z=>({...z})),rollingLogs:rollingLogs.map(l=>({x:l.x,y:l.y,dir:l.dir,travelled:l.travelled})),
   rocketStrikes:rocketStrikes.map(r=>({...r})),mana,aiMana,matchTime,suddenDeath,over,matchResult,
   playerHand:playerHand.slice(),playerQueue:playerQueue.slice(),aiHand:aiHand.slice(),aiQueue:aiQueue.slice(),
-  hostName:onlineHostName,guestName:onlineGuestName};
+  hostName:onlineHostName,guestName:onlineGuestName,aiLastPlayedCard,aiCardCosts:{...aiCardCosts}};
 }
 function broadcastOnlineState(force=false){
  if(onlineRole!=='host'||!onlineStarted||!onlineConn||!onlineConn.open)return;
@@ -1130,6 +1130,7 @@ function applyOnlineState(s){
  playerHand=Array.isArray(s.playerHand)?s.playerHand:playerHand;playerQueue=Array.isArray(s.playerQueue)?s.playerQueue:playerQueue;
  aiHand=Array.isArray(s.aiHand)?s.aiHand:aiHand;aiQueue=Array.isArray(s.aiQueue)?s.aiQueue:aiQueue;
  onlineHostName=String(s.hostName||onlineHostName);onlineGuestName=String(s.guestName||onlineGuestName);
+ aiLastPlayedCard=s.aiLastPlayedCard||'';aiCardCosts=s.aiCardCosts||aiCardCosts;
  pName=onlineHostName;over=!!s.over;matchResult=s.matchResult||'';
  if(over&&!wasOver&&!onlineGuestResultApplied){
   onlineGuestResultApplied=true;
@@ -1163,7 +1164,7 @@ function finishMatch(result,reason){
  if(over)return;over=true;matchResult=result;
  const cupNote=noTrophyMatch?' Deneme maçı: kupaların değişmedi.':'';
  if(result==='win'){playSound('win');if(!noTrophyMatch)trophies+=30;coins+=100;wins++;$('msg').textContent='🏆 '+pName+' kazandı! '+(noTrophyMatch?'Kupalar değişmedi.':'+30 kupa.')+' +100 altın. '+reason;}
- else if(result==='loss'){playSound('loss');if(!noTrophyMatch)trophies=Math.max(0,trophies-12);coins+=25;losses++;$('msg').textContent='🤖 Yapay zekâ kazandı. '+(noTrophyMatch?'Kupalar değişmedi.':'-12 kupa.')+' +25 altın. '+reason;}
+ else if(result==='loss'){playSound('loss');if(!noTrophyMatch)trophies=Math.max(0,trophies-12);coins+=25;losses++;$('msg').textContent=(onlineRole==='host'?'🔴 '+onlineGuestName+' kazandı.':'🤖 Yapay zekâ kazandı.')+' '+(noTrophyMatch?'Kupalar değişmedi.':'-12 kupa.')+' +25 altın. '+reason;}
  else{if(!noTrophyMatch)trophies+=5;coins+=40;$('msg').textContent='🤝 Berabere! '+(noTrophyMatch?'Kupalar değişmedi.':'+5 kupa.')+' +40 altın. '+reason;}
  saveProfile();profileText();updateHud();
  if(onlineRole==='host')broadcastOnlineState(true);
