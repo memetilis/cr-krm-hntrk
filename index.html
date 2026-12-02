@@ -369,7 +369,7 @@ function renderPicker(){
  const isSecond=deckPickerTarget==='opponent'||deckPickerTarget==='sandboxEnemies';
  const isSandboxPick=deckPickerTarget.startsWith('sandbox');
  const activeDeck=isSecond?opponentPickedDeck:pickedDeck;
- const team=isSecond?'e':'p';
+ const team=isSecond||onlineRole==='guest'?'e':'p';
  const isSandboxSolo=deckPickerTarget==='sandboxSolo';
  const isSandboxFriends=deckPickerTarget==='sandboxFriends';
  const isSandboxEnemies=deckPickerTarget==='sandboxEnemies';
@@ -1119,7 +1119,7 @@ function broadcastOnlineState(force=false){
 function applyOnlineState(s){
  if(onlineRole!=='guest'||!onlineStarted||!Number.isFinite(s.seq)||s.seq<=onlineLastSequence)return;
  onlineLastSequence=s.seq;
- const wasOver=over,oldHand=aiHand.join('|');
+ const wasOver=over,oldHand=aiHand.join('|'),oldCosts=JSON.stringify(aiCardCosts),oldLast=aiLastPlayedCard;
  units=Array.isArray(s.units)?s.units:[];towers=Array.isArray(s.towers)?s.towers:[];
  arrows=Array.isArray(s.arrows)?s.arrows:[];projectiles=Array.isArray(s.projectiles)?s.projectiles:[];
  deployments=Array.isArray(s.deployments)?s.deployments:[];effects=Array.isArray(s.effects)?s.effects:[];
@@ -1142,7 +1142,7 @@ function applyOnlineState(s){
  }
  if(!over&&!wasOver)$('msg').textContent='🌐 Online maç devam ediyor.';
  if(!aiHand.includes(selected))selected=aiHand[0]||'';
- if(oldHand!==aiHand.join('|'))renderHand();
+ if(oldHand!==aiHand.join('|')||oldCosts!==JSON.stringify(aiCardCosts)||oldLast!==aiLastPlayedCard)renderHand();
  updateHud();
 }
 function leaveOnlineToMenu(){closeOnlineSession();$('deckSetup').style.display='none';$('onlineChoice').style.display='none';$('modeChoice').style.display='block';}
