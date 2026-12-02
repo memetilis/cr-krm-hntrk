@@ -76,7 +76,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 <body>
 <div class="app" id="app">
 <div class="brandbar"><h1>👑 ROYAL AI</h1><button id="newsToggle" class="news-toggle" aria-expanded="false">📰 Haberler</button></div>
-<div id="seasonNews" class="season-news" style="display:none"><div class="news-head"><strong>📰 SEZON HABERLERİ</strong><button id="newsClose" aria-label="Kapat">✕</button></div><div class="news-season">ROYAL AI · BU SEZON</div><ul><li>🧊 Buz Ruhu artık alan hasarı veriyor ve 2 saniye donduruyor.</li><li>🧙‍♂️ Yeni kart: Buzcu. Şimdilik yalnızca deneme modlarında.</li><li>🔒 Goblin Kafesi deneme arenalarına eklendi; yıkılınca veya 20 saniye sonra Goblin Dövüşçüsü çıkar.</li><li>☕ Kafe ve kahve temalı kartlar deneme arenalarında kullanılabilir.</li><li>🛠️ Düzenleme modlarında kartları serbestçe deneyebilirsin.</li></ul></div>
+<div id="seasonNews" class="season-news" style="display:none"><div class="news-head"><strong>📰 SEZON HABERLERİ</strong><button id="newsClose" aria-label="Kapat">✕</button></div><div class="news-season">ROYAL AI · BU SEZON</div><ul><li>🧊 Buz Ruhu artık alan hasarı veriyor ve 2 saniye donduruyor.</li><li>🧙‍♂️ Buzcu artık normal destelerde de kullanılabilir; isabet ettiği düşmanı 2 saniye %10 yavaşlatır.</li><li>🔒 Goblin Kafesi deneme arenalarına eklendi; yıkılınca veya 20 saniye sonra Goblin Dövüşçüsü çıkar.</li><li>☕ Kafe ve kahve temalı kartlar deneme arenalarında kullanılabilir.</li><li>🛠️ Düzenleme modlarında kartları serbestçe deneyebilirsin.</li></ul></div>
 <div class="top">
  <div class="pill">🔵 <span id="pname">Oyuncu</span><br>👑 <span id="pcrowns">0</span>/3 taç</div>
  <div class="pill">⏱ <span id="clock">2:00</span><br>2 dakika + uzatma</div>
@@ -192,13 +192,13 @@ const specs={
  coffeeSpirit:{name:'Kahve Ruhu',icon:'☕',cost:1,hp:75,dmg:24,range:62,speed:90,rate:.4,r:9,kind:'unit',spirit:'coffee',deploy:.18},
  iceWizard:{name:'Buzcu',icon:'🧙‍♂️',cost:4,hp:300,dmg:45,range:112,attackRange:112,speed:25,rate:1.4,r:14,kind:'unit',ranged:true,deploy:.6},
  goblinCage:{name:'Goblin Kafesi',icon:'🔒',cost:4,hp:820,dmg:0,range:0,speed:0,rate:0,r:22,kind:'unit',building:true,cage:true,deploy:.75},
- goblinBrawler:{name:'Goblin Dövüşçüsü',icon:'👹',cost:0,hp:440,dmg:78,range:27,speed:43,rate:1.15,r:17,kind:'unit',deploy:.15},
+ goblinBrawler:{name:'Goblin Dövüşçüsü',icon:'👹',cost:0,hp:1009,dmg:78,range:27,speed:43,rate:1.15,r:17,kind:'unit',deploy:.15},
  ertugrul:{name:'ERTUĞRUL',icon:'🖕',cost:6,hp:316,dmg:270,range:26,speed:35,rate:.7,r:19,kind:'unit',deploy:3},
  runner:{name:'Koşturucu',icon:'💨',cost:3,kind:'spell',range:33,duration:3,buffDuration:5},
 
 };
-const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','iceWizard','goblinCage','goblinBrawler'].includes(k));
-const sandboxCards=[...allCards,'iceWizard','goblinCage'];
+const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','goblinCage','goblinBrawler'].includes(k));
+const sandboxCards=[...allCards,'goblinCage'];
 const cardInfoNotes={
  knight:'Yakındaki düşman kara birliklerine kılıcıyla saldırır. Dengeli canı, hasarı ve hızı vardır.',
  archer:'Kara ve hava birliklerine uzaktan ok atar. Düşman yaklaşmadan destek verebilir.',
@@ -217,7 +217,7 @@ const cardInfoNotes={
  skeleton:'Tek vuruşta yok olabilen, düşük canlı ve ucuz bir yakın dövüş birliğidir.',
  fireSpirit:'Düşmanlara doğru sıçrayıp patlar ve küçük bir alana hasar verir.',
  iceSpirit:'Bir düşmana ve yakınındaki düşmanlara sıçrayarak alan hasarı verir; hedefleri 2 saniye dondurur.',
- iceWizard:'Uzaktan buz parçaları fırlatır. Şimdilik yalnızca deneme arenalarında kullanılabilir.',
+ iceWizard:'Uzaktan buz parçaları fırlatır. İsabet ettiği düşmanı 2 saniyeliğine %10 yavaşlatır.',
  goblinCage:'4 iksirlik savunma binasıdır. Yaklaşık 20 saniye sonra veya kafes yıkıldığında içinden Goblin Dövüşçüsü çıkar. Şimdilik yalnızca deneme arenalarında kullanılabilir.',
  goblinBrawler:'Goblin Kafesi yok edildiğinde ortaya çıkan güçlü yakın dövüşçüdür.',
  electroSpirit:'Elektrik saldırısıyla birden fazla düşmana sıçrar ve onları kısa süre durdurur.',
@@ -505,8 +505,9 @@ function releaseGoblinCage(cage){
  spawn('goblinBrawler',cage.team,cage.x,exitY);
  effects.push({x:cage.x,y:cage.y,life:.7,spell:'spawn',team:cage.team});
 }
-function applyDamage(target,amount){
+function applyDamage(target,amount,source=null){
  if(!target)return;
+ if(target.k==='goblinCage'&&source?.k==='miniPekka')amount=target.max*.79;
  const before=target.hp;
  if(target.coffeeStatus?.time>0)amount*=target.coffeeStatus.damageTaken||1;
  target.hp=Math.max(0,target.hp-amount);
@@ -674,7 +675,7 @@ function moveUnit(u,targetInfo,dt){
  }
  const dx=dest.x-u.x,dy=dest.y-u.y,d=Math.max(1,Math.hypot(dx,dy));
  const s=specs[u.k];
- const speedMultiplier=(u.coffeeStatus?.time>0?(u.coffeeStatus.speedMult||1):1)*(u.runnerStatus?.time>0?(u.runnerStatus.speedMult||1):1);
+ const speedMultiplier=(u.coffeeStatus?.time>0?(u.coffeeStatus.speedMult||1):1)*(u.runnerStatus?.time>0?(u.runnerStatus.speedMult||1):1)*(u.iceSlow?.time>0?(u.iceSlow.speedMult||1):1);
  u.x+=dx/d*s.speed*speedMultiplier*dt;
  u.y+=dy/d*s.speed*speedMultiplier*dt;
  u.y=Math.max(82,Math.min(660,u.y));
@@ -684,9 +685,11 @@ function updateUnits(dt){
   if(u.hp<=0)continue;
   if(u.coffeeStatus){u.coffeeStatus.time-=dt;if(u.coffeeStatus.time<=0)u.coffeeStatus=null;}
   if(u.runnerStatus){u.runnerStatus.time-=dt;if(u.runnerStatus.time<=0)u.runnerStatus=null;}
+  if(u.iceSlow){u.iceSlow.time-=dt;if(u.iceSlow.time<=0)u.iceSlow=null;}
   if(u.k==='goblinCage'){
    u.cageTimer-=dt;
-   if(u.cageTimer<=0)releaseGoblinCage(u);
+   u.hp=Math.max(0,u.hp-u.max*.008*dt);
+   if(u.hp<=0||u.cageTimer<=0)releaseGoblinCage(u);
    continue;
   }
   if(specs[u.k].building){
@@ -801,7 +804,7 @@ function updateUnits(dt){
      projectiles.push({x:u.x,y:u.y,target:info.target,team:u.team,damage:unitDamage(u),speed:s.flying?290:380,splash:s.flying?43:u.k==='princess'?32:0,kind:u.k});playSound('attack');
     }else{
      const hitDamage=unitDamage(u);
-     applyDamage(info.target,hitDamage);
+     applyDamage(info.target,hitDamage,u);
      effects.push({x:info.target.x,y:info.target.y,life:.18,spell:'hit'});
      ertugrulChainStrike(u,info.target,hitDamage);
     }
@@ -825,6 +828,7 @@ function updateDeployAndProjectiles(dt){
   const tx=p.target.x,ty=p.target.y,dx=tx-p.x,dy=ty-p.y,d=Math.max(1,Math.hypot(dx,dy));
   if(d<=p.speed*dt+6){
    applyDamage(p.target,p.damage);
+   if(p.kind==='iceWizard'&&p.target.k)p.target.iceSlow={time:2,speedMult:.9};
    if(p.splash)units.filter(u=>u.team!==p.team&&u.hp>0&&u!==p.target&&Math.hypot(u.x-tx,u.y-ty)<p.splash).forEach(u=>applyDamage(u,p.damage*.55));
    if(p.kind==='iceWizard')p.target.frozen=Math.max(p.target.frozen||0,.35);
    effects.push({x:tx,y:ty,life:.24,spell:'hit'});
