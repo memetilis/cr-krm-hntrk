@@ -20,6 +20,7 @@ h1{text-align:center;color:#facc15;margin:0;font-size:24px}
 .welcome-tip{background:#24364d;border-radius:8px;padding:8px;color:#fde68a;font-size:12px;line-height:1.4}
 .online-join{display:flex;gap:7px;align-items:center;margin-top:8px}.online-join input{min-width:0;flex:1;text-transform:uppercase}.online-join .action{white-space:nowrap}
 .online-room-badge{margin:8px 0;padding:10px;background:#172554;border:1px solid #60a5fa;border-radius:10px;color:#dbeafe;font-weight:bold;font-size:13px}.online-room-badge strong{font-size:20px;letter-spacing:3px;color:#facc15}.online-room-badge button{margin-left:8px;border:0;border-radius:7px;padding:6px 8px;font-weight:bold;background:#38bdf8;color:#082f49}
+.app.online-active .actions #mode{display:none}
 @media(max-width:390px){.online-join{flex-direction:column}.online-join input,.online-join .action{width:100%}}
 .top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:6px 0}
 .pill{background:#263449;border:1px solid #526178;border-radius:9px;padding:6px 5px;font-size:12px;font-weight:bold;text-align:center;line-height:1.45}
@@ -115,7 +116,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button class="action" id="checkCode">Kodu onayla</button>
     <p id="codeStatus" class="deck-status"></p>
    </div>
-   <p id="onlineNote" class="deck-status">Online çok oyunculu için sunucu bağlantısı gerekiyor.</p>
+   <p id="onlineNote" class="deck-status">İki oyuncu oda koduyla doğrudan bağlantı kurar.</p>
   </div>
   <div id="onlineChoice" style="display:none">
    <h2>🌐 ONLINE MAÇ</h2>
@@ -960,6 +961,7 @@ function sendOnline(message){if(onlineConn&&onlineConn.open){try{onlineConn.send
 function closeOnlineSession(){
  try{if(onlineConn)onlineConn.close();}catch(e){}
  try{if(onlinePeer)onlinePeer.destroy();}catch(e){}
+ $('app').classList.remove('online-active');$('again').textContent='↻ Deste / yeniden başlat';
  onlinePeer=null;onlineConn=null;onlineConnected=false;onlineStarted=false;onlineRole=null;onlineRoomCode='';
  onlineHostDeck=[];onlineGuestDeck=[];onlineHostReady=false;onlineGuestReady=false;onlineSnapshotTimer=0;onlineSequence=0;onlineLastSequence=0;
  $('onlineRoomBadge').style.display='none';$('onlineDeckStatus').style.display='none';
@@ -1034,7 +1036,7 @@ function initializeOnlineMatch(){
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];towers=[];
  mana=5;aiMana=5;matchTime=120;suddenDeath=false;over=false;matchResult='';aiTimer=2.7;last=0;
  onlineSnapshotTimer=0;onlineSequence=0;onlineLastSequence=0;onlineGuestResultApplied=false;onlineStarted=true;
- makeTowers();$('app').classList.remove('sandbox-active');$('sandboxControls').style.display='none';$('nextPreview').style.display='';
+ makeTowers();$('app').classList.remove('sandbox-active');$('app').classList.add('online-active');$('again').textContent='↩ Online menü';$('sandboxControls').style.display='none';$('nextPreview').style.display='';
  $('welcome').style.display='none';$('onlineDeckStatus').style.display='none';$('onlineRoomBadge').style.display='none';
  $('hint').textContent='ONLINE MAÇ · Mavi takım oda sahibidir, kırmızı takım misafirdir. Kart seçip arenaya dokun.';
  $('msg').textContent='🌐 Online maç başladı!';renderHand();updateHud();playSound('drop');
@@ -1525,6 +1527,7 @@ $('upgradeCard').onclick=()=>{if(!upgradeTarget)return;const lv=cardLevels[upgra
 $('theme').onclick=()=>{themeIndex=(themeIndex+1)%arenaThemes.length;$('theme').textContent='🏟️ '+arenaThemes[themeIndex].name;};
 $('playerName').addEventListener('keydown',e=>{if(e.key==='Enter'&&pickedDeck.length===8)continueDeckSelection()});
 $('again').onclick=()=>{
+ if(onlineRole){closeOnlineSession();$('welcome').style.display='flex';$('modeChoice').style.display='block';$('onlineChoice').style.display='none';$('deckSetup').style.display='none';$('msg').textContent='Online odadan ayrıldın.';return;}
  if(sandboxMode){startSandbox(sandboxMode);return;}
  over=true;$('welcome').style.display='flex';
  $('modeChoice').style.display='none';$('deckSetup').style.display='block';
