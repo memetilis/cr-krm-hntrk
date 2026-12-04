@@ -207,7 +207,7 @@ const specs={
  coffeeSpirit:{name:'Kahve Ruhu',icon:'☕',cost:1,hp:75,dmg:24,range:62,speed:90,rate:.4,r:9,kind:'unit',spirit:'coffee',deploy:.18},
  iceWizard:{name:'Buzcu',icon:'🧙‍♂️',cost:4,hp:300,dmg:45,range:112,attackRange:112,speed:25,rate:1.4,r:14,kind:'unit',ranged:true,deploy:.6},
  goblinCage:{name:'Goblin Kafesi',icon:'🔒',cost:4,hp:820,dmg:0,range:0,speed:0,rate:0,r:22,kind:'unit',building:true,cage:true,deploy:.75},
- goblinBrawler:{name:'Goblin Dövüşçüsü',icon:'👹',cost:0,hp:2237,dmg:78,range:27,speed:43,rate:1.15,r:17,kind:'unit',deploy:.15},
+ goblinBrawler:{name:'Goblin Dövüşçüsü',icon:'👹',cost:0,hp:233,dmg:78,range:27,speed:43,rate:1.15,r:17,kind:'unit',deploy:.15},
  ertugrul:{name:'ERTUĞRUL',icon:'🖕',cost:6,hp:316,dmg:270,range:26,speed:35,rate:.7,r:19,kind:'unit',deploy:3},
  runner:{name:'Koşturucu',icon:'💨',cost:3,kind:'spell',range:33,duration:3,buffDuration:5},
 
@@ -234,7 +234,7 @@ const cardInfoNotes={
  iceSpirit:'Bir düşmana ve yakınındaki düşmanlara sıçrayarak alan hasarı verir; hedefleri 2 saniye dondurur.',
  iceWizard:'Uzaktan buz parçaları fırlatır. İsabet ettiği düşmanı 2 saniyeliğine %10 yavaşlatır.',
  goblinCage:'4 iksirlik savunma binasıdır. Yaklaşık 20 saniye sonra veya kafes yıkıldığında içinden Goblin Dövüşçüsü çıkar. Şimdilik yalnızca deneme arenalarında kullanılabilir.',
- goblinBrawler:'Goblin Kafesi yok edildiğinde ortaya çıkar. 2.237 canı vardır.',
+ goblinBrawler:'Goblin Kafesi yok edildiğinde ortaya çıkar. 233 canı vardır.',
  electroSpirit:'Elektrik saldırısıyla birden fazla düşmana sıçrar ve onları kısa süre durdurur.',
  pekka:'Çok yüksek cana ve hasara sahip, yavaş ilerleyen ağır bir yakın dövüşçüdür.',
  princess:'Uzun menzilden ok atar; saldırıları küçük bir alandaki düşmanlara da ulaşır.',
@@ -532,6 +532,7 @@ function releaseGoblinCage(cage){
 function applyDamage(target,amount,source=null){
  if(!target)return;
  if(target.k==='goblinCage'&&source?.k==='miniPekka')amount=target.max;
+ if(target.k==='goblinBrawler'&&source?.k==='miniPekka')amount=105;
  const before=target.hp;
  if(target.coffeeStatus?.time>0)amount*=target.coffeeStatus.damageTaken||1;
  target.hp=Math.max(0,target.hp-amount);
