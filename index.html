@@ -188,7 +188,7 @@ const specs={
  graveyard:{name:'Mezarlık',icon:'⚰️',cost:5,kind:'spell'},
  zap:{name:'Çarpma',icon:'⚡',cost:2,kind:'spell'},
  rocket:{name:'Roket',icon:'🚀',cost:6,kind:'spell'},
- skeletonArmy:{name:'İskelet Ordusu',icon:'💀',cost:3,hp:1,dmg:13,range:21,speed:42,rate:.7,r:8,kind:'unit',swarm:true},
+ skeletonArmy:{name:'Kuduzlar',icon:'💀',cost:4.3,hp:1,dmg:13,range:21,speed:42,rate:.7,r:8,kind:'unit',swarm:true},
  armySkeleton:{name:'Ordu İskeleti',icon:'💀',cost:0,hp:1,dmg:13,range:21,speed:42,rate:.7,r:8,kind:'unit'},
  mirror:{name:'Ayna',icon:'🪞',cost:1,kind:'spell',mirror:true},
  log:{name:'Tomruk',icon:'🪵',cost:2,kind:'spell',range:242},
@@ -244,7 +244,7 @@ const cardInfoNotes={
  graveyard:'Seçilen bölgede 5,2 saniye boyunca toplam 9 iskelet çıkarır.',
  zap:'Yakındaki düşmanlara anlık hasar verir ve birlikleri kısa süre durdurur.',
  rocket:'Seçilen noktaya roket yollar. Patladığında geniş bir alana yüksek hasar verir.',
- skeletonArmy:'15 iskeletten oluşur. Kalabalık saldırır ancak alan hasarına karşı hassastır.',
+ skeletonArmy:'15 Kuduzdan oluşur. Kalabalık saldırır ancak alan hasarına karşı hassastır.',
  mirror:'En son oynadığın kartı kopyalar; kopya 1 fazla iksir gerektirir.',
  log:'Düz ilerleyerek yolundaki düşmanlara hasar verir ve geri iter. Menzili 11 karedir.',
  fisherman:'Kancasını düşman birliğine atıp kendine çeker; ardından yakın dövüş saldırısı yapar.',
@@ -1505,8 +1505,11 @@ function draw(){
  if(over){
   g.fillStyle='#0f172acc';g.fillRect(0,0,W,H);
   g.fillStyle='#fff';g.font='bold 32px Arial';g.textAlign='center';
+  const onlineMatch=!!(onlineRole&&onlineStarted);
   const localResult=onlineRole==='guest'&&onlineStarted?(matchResult==='win'?'loss':matchResult==='loss'?'win':matchResult):matchResult;
-  g.fillText(localResult==='win'?'ZAFER!':localResult==='draw'?'BERABERE':'YENİLGİ',198,355);
+  const resultText=localResult==='win'?'ZAFER!':localResult==='draw'?'BERABERE':onlineMatch?'AĞLAAA 🥱🥱🥱 ZIRLAA':'YENİLGİ';
+  g.font=resultText.length>12?'bold 21px Arial':'bold 32px Arial';
+  g.fillText(resultText,198,355);
  }
 }
 function loop(t){
