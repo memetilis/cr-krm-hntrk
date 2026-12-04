@@ -311,7 +311,7 @@ const laneXs=[66,198,330];
 const bridgeXs=[110,286]; // Sol köprü 2 kare sola alındı
 let pickedDeck=[],opponentPickedDeck=[],deckPickerTarget='player',customOpponentUnlocked=false;
 let onlineRole=null,onlinePeer=null,onlineConn=null,onlineConnected=false,onlineStarted=false,onlineRoomCode='',onlineHostDeck=[],onlineGuestDeck=[],onlineHostName='Oda Sahibi',onlineGuestName='Rakip',onlineHostReady=false,onlineGuestReady=false,onlineSnapshotTimer=0,onlineSequence=0,onlineLastSequence=0,onlineGuestResultApplied=false;
-let onlineFlow=false,onlineNameStep=false,onlineLocalDeck=[],onlineLocalName='',onlineQueueSearching=false,onlineQueueMatched=false,onlineQueueSlot=0,onlineQueueTicket=0;
+let onlineFlow=false,onlineNameStep=false,onlineLocalDeck=[],onlineLocalName='',onlineQueueSearching=false,onlineQueueMatched=false,onlineQueueRetrying=false,onlineQueueSlot=0,onlineQueueTicket=0;
 let sandboxMode=null,sandboxRunning=false,sandboxSide='p',sandboxPlacementId=0,noTrophyMatch=false;
 let sandboxSoloDeck=[],sandboxFriendDeck=[],sandboxEnemyDeck=[];
 let playerDeck=[],playerHand=[],playerQueue=[],selected='',lastPlayedCard='';
@@ -970,7 +970,7 @@ function onlineStatus(message){
 }
 function sendOnline(message){if(onlineConn&&onlineConn.open){try{onlineConn.send(message);return true;}catch(e){onlineStatus('Bağlantı gönderim hatası: '+e.message);}}return false;}
 function closeOnlineSession(){
- onlineQueueTicket++;onlineQueueSearching=false;onlineQueueMatched=false;
+ onlineQueueTicket++;onlineQueueSearching=false;onlineQueueMatched=false;onlineQueueRetrying=false;
  try{if(onlineConn)onlineConn.close();}catch(e){}
  try{if(onlinePeer)onlinePeer.destroy();}catch(e){}
  $('app').classList.remove('online-active');$('again').textContent='↻ Deste / yeniden başlat';
@@ -1023,7 +1023,7 @@ function startOnlineMatchmaking(){
  onlineHostDeck=onlineLocalDeck.slice();onlineGuestDeck=onlineLocalDeck.slice();
  onlineHostName=onlineLocalName;onlineGuestName=onlineLocalName;
  onlineHostReady=true;onlineGuestReady=false;onlineConnected=false;onlineStarted=false;
- onlineQueueSearching=true;onlineQueueMatched=false;onlineQueueSlot=0;onlineQueueTicket++;
+ onlineQueueSearching=true;onlineQueueMatched=false;onlineQueueRetrying=false;onlineQueueSlot=0;onlineQueueTicket++;
  const ticket=onlineQueueTicket;
  $('onlineNamePanel').style.display='none';$('deckGrid').style.display='none';
  $('deckCount').parentElement.style.display='none';$('onlineDeckStatus').style.display='block';
@@ -1040,7 +1040,7 @@ function tryOnlineQueueSlot(slot,ticket){
   $('begin').disabled=false;$('begin').textContent='TEKRAR DENE';
   return;
  }
- onlineQueueSlot=slot;
+ onlineQueueSlot=slot;onlineQueueRetrying=false;
  const queueId='royalai-autoqueue-'+String(slot).padStart(3,'0');
  let candidate;
  try{candidate=new Peer(queueId,{debug:0});}
@@ -1098,13 +1098,14 @@ function connectToOnlineQueueSlot(slot,ticket){
  });
 }
 function retryOnlineQueueSlot(nextSlot,message){
- if(!onlineQueueSearching||onlineQueueMatched||onlineStarted)return;
+ if(!onlineQueueSearching||onlineQueueMatched||onlineStarted||onlineQueueRetrying)return;
+ onlineQueueRetrying=true;
  const ticket=onlineQueueTicket,oldConn=onlineConn,oldPeer=onlinePeer;
  onlineConn=null;onlinePeer=null;onlineConnected=false;onlineRole=null;
  try{if(oldConn)oldConn.close();}catch(e){}
  try{if(oldPeer)oldPeer.destroy();}catch(e){}
  onlineStatus(message||'Başka bir oyuncu aranıyor…');
- setTimeout(()=>tryOnlineQueueSlot(nextSlot,ticket),220);
+ setTimeout(()=>{if(ticket===onlineQueueTicket&&onlineQueueSearching){onlineQueueRetrying=false;tryOnlineQueueSlot(nextSlot,ticket);}},220);
 }
 function initializeOnlineMatch(){
  sandboxMode=null;sandboxRunning=false;noTrophyMatch=false;pName=onlineHostName;
