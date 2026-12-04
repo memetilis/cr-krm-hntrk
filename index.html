@@ -80,7 +80,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 <body>
 <div class="app" id="app">
 <div class="brandbar"><h1>👑 ROYAL AI</h1><button id="newsToggle" class="news-toggle" aria-expanded="false">📰 Haberler</button></div>
-<div id="seasonNews" class="season-news" style="display:none"><div class="news-head"><strong>📰 SEZON HABERLERİ</strong><button id="newsClose" aria-label="Kapat">✕</button></div><div class="news-season">ROYAL AI · BU SEZON</div><ul><li>🧊 Buz Ruhu artık alan hasarı veriyor ve 2 saniye donduruyor.</li><li>🧙‍♂️ Buzcu artık normal destelerde de kullanılabilir; isabet ettiği düşmanı 2 saniye %10 yavaşlatır.</li><li>🔒 Goblin Kafesi deneme arenalarına eklendi; yıkılınca veya 20 saniye sonra Goblin Dövüşçüsü çıkar.</li><li>☕ Kafe ve kahve temalı kartlar deneme arenalarında kullanılabilir.</li><li>🛠️ Düzenleme modlarında kartları serbestçe deneyebilirsin.</li></ul></div>
+<div id="seasonNews" class="season-news" style="display:none"><div class="news-head"><strong>📰 SEZON HABERLERİ</strong><button id="newsClose" aria-label="Kapat">✕</button></div><div class="news-season">ROYAL AI · BU SEZON</div><ul><li>🧊 Buz Ruhu artık alan hasarı veriyor ve 2 saniye donduruyor.</li><li>🧙‍♂️ Buzcu artık normal destelerde de kullanılabilir; isabet ettiği düşmanı 2 saniye %10 yavaşlatır.</li><li>🔒 Goblin Kafesi artık normal maçlarda da kullanılabilir; yıkılınca veya 20 saniye sonra Goblin Dövüşçüsü çıkar.</li><li>☕ Kafe ve kahve temalı kartlar deneme arenalarında kullanılabilir.</li><li>🛠️ Düzenleme modlarında kartları serbestçe deneyebilirsin.</li></ul></div>
 <div class="top">
  <div class="pill">🔵 <span id="pname">Oyuncu</span><br>👑 <span id="pcrowns">0</span>/3 taç</div>
  <div class="pill">⏱ <span id="clock">2:00</span><br>2 dakika + uzatma</div>
@@ -212,8 +212,8 @@ const specs={
  runner:{name:'Koşturucu',icon:'💨',cost:3,kind:'spell',range:33,duration:3,buffDuration:5},
 
 };
-const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','goblinCage','goblinBrawler'].includes(k));
-const sandboxCards=[...allCards,'goblinCage'];
+const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','goblinBrawler'].includes(k));
+const sandboxCards=[...allCards];
 const cardInfoNotes={
  knight:'Yakındaki düşman kara birliklerine kılıcıyla saldırır. Dengeli canı, hasarı ve hızı vardır.',
  archer:'Kara ve hava birliklerine uzaktan ok atar. Düşman yaklaşmadan destek verebilir.',
@@ -233,7 +233,7 @@ const cardInfoNotes={
  fireSpirit:'Düşmanlara doğru sıçrayıp patlar ve küçük bir alana hasar verir.',
  iceSpirit:'Bir düşmana ve yakınındaki düşmanlara sıçrayarak alan hasarı verir; hedefleri 2 saniye dondurur.',
  iceWizard:'Uzaktan buz parçaları fırlatır. İsabet ettiği düşmanı 2 saniyeliğine %10 yavaşlatır.',
- goblinCage:'4 iksirlik savunma binasıdır. Yaklaşık 20 saniye sonra veya kafes yıkıldığında içinden Goblin Dövüşçüsü çıkar. Şimdilik yalnızca deneme arenalarında kullanılabilir.',
+ goblinCage:'4 iksirlik savunma binasıdır. Normal maçlarda da kullanılabilir. Yıkılınca veya 20 saniye sonra içinden 233 canlı Goblin Dövüşçüsü çıkar.',
  goblinBrawler:'Goblin Kafesi yok edildiğinde ortaya çıkar. 233 canı vardır.',
  electroSpirit:'Elektrik saldırısıyla birden fazla düşmana sıçrar ve onları kısa süre durdurur.',
  pekka:'Çok yüksek cana ve hasara sahip, yavaş ilerleyen ağır bir yakın dövüşçüdür.',
