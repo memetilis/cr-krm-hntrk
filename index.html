@@ -1505,7 +1505,8 @@ function draw(){
  if(over){
   g.fillStyle='#0f172acc';g.fillRect(0,0,W,H);
   g.fillStyle='#fff';g.font='bold 32px Arial';g.textAlign='center';
-  g.fillText(matchResult==='win'?'ZAFER!':matchResult==='draw'?'BERABERE':'YENİLGİ',198,355);
+  const localResult=onlineRole==='guest'&&onlineStarted?(matchResult==='win'?'loss':matchResult==='loss'?'win':matchResult):matchResult;
+  g.fillText(localResult==='win'?'ZAFER!':localResult==='draw'?'BERABERE':'YENİLGİ',198,355);
  }
 }
 function loop(t){
