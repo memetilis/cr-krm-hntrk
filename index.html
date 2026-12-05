@@ -185,6 +185,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  <button class="sandbox-run" id="sandboxRun">▶ BAŞLAT</button>
 </div>
 <div id="battleEmotes" class="battle-emotes" style="display:none"></div>
+<div id="hotseatControls" style="display:none"></div>
 <div id="hotseatBottomLabel" class="hotseat-hand-title" style="display:none">🔵 1. Oyuncu</div>
 <div id="hand" class="hand"></div><div class="next-card" id="nextPreview">Sonraki kart: —</div>
 <div class="hint" id="hint">8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.</div>
@@ -790,7 +791,7 @@ function showBattleEmote(id,sender){
  emoteBubbleTimer=setTimeout(()=>bubble.classList.remove('show'),1900);
 }
 function sendBattleEmote(id){
- if(over||!selectedEmotes.includes(id))return;
+ if(over||hotseatMode||!selectedEmotes.includes(id))return;
  const localName=profilePlayerName||(onlineRole==='guest'?onlineGuestName:onlineHostName)||pName;
  showBattleEmote(id,localName);
  if(onlineStarted&&onlineRole)sendOnline({type:'emote',id});
@@ -1170,22 +1171,26 @@ function placePlayerCard(x,y){
  if(over||!selected)return;
  const chosen=selected;
  if(hotseatMode){
-  const team=hotseatTurn,hand=team==='p'?playerHand:aiHand;
-  const sourceCard=chosen==='mirror'?(team==='p'?lastPlayedCard:aiLastPlayedCard):chosen;
-  if(!hand.includes(chosen)||!sourceCard){$('msg').textContent='Önce kendi elindeki bir kartı seç.';return;}
-  const spec=specs[sourceCard],cost=cardCost(chosen,team),available=team==='p'?mana:aiMana;
-  if(!Number.isFinite(cost)||available<cost){$('msg').textContent='Yeterli iksirin yok.';return;}
+  let team;
+  if(y<=305)team='e';
+  else if(y>=405)team='p';
+  else{$('msg').textContent='Kartı kendi sahana bırak; köprü ve orta nehir alanı kullanılamaz.';return;}
+  const localChosen=team==='p'?hotseatSelectedP:hotseatSelectedE;
+  const hand=team==='p'?playerHand:aiHand;
+  const previous=team==='p'?lastPlayedCard:aiLastPlayedCard;
+  const sourceCard=localChosen==='mirror'?previous:localChosen;
+  if(!localChosen||!hand.includes(localChosen)||!sourceCard){$('msg').textContent='Önce kendi tarafındaki elinden bir kart seç.';return;}
+  const spec=specs[sourceCard],cost=cardCost(localChosen,team),available=team==='p'?mana:aiMana;
+  if(!Number.isFinite(cost)||available<cost){$('msg').textContent='Bu oyuncunun yeterli iksiri yok.';return;}
   x=Math.floor(x/CELL)*CELL+CELL/2;y=Math.floor(y/CELL)*CELL+CELL/2;
-  const allowed=team==='p'?(y>=405&&y<=680):(y>=24&&y<=305);
-  if(!allowed){$('msg').textContent=team==='p'?'1. oyuncu yalnızca alt sahaya kart bırakabilir.':'2. oyuncu yalnızca üst sahaya kart bırakabilir.';return;}
   if(team==='p')mana-=cost;else aiMana-=cost;
   if(spec.kind==='spell')cast(sourceCard,x,y,team);
   else{if(sourceCard==='miniPekka')playMiniPekka();spawn(sourceCard,team,x,y);}
-  if(chosen!=='mirror'){if(team==='p')lastPlayedCard=chosen;else aiLastPlayedCard=chosen;}
+  if(localChosen!=='mirror'){if(team==='p')lastPlayedCard=localChosen;else aiLastPlayedCard=localChosen;}
   playSound('drop');
-  if(team==='p')cyclePlayer(chosen);
-  else{cycleAI(chosen);selected=aiHand[0]||'';renderHand();}
-  updateHud();return;
+  if(team==='p'){cyclePlayer(localChosen);hotseatSelectedP=playerHand[0]||'';}
+  else{cycleAI(localChosen);hotseatSelectedE=aiHand[0]||'';}
+  renderHand();updateHud();return;
  }
  const sourceCard=chosen==='mirror'?(onlineRole==='guest'?aiLastPlayedCard:lastPlayedCard):chosen;
  if(!sourceCard){$('msg').textContent='Aynayı kullanmak için önce başka bir kart oyna.';return}
@@ -1852,7 +1857,7 @@ function startLocalDuel(){
  playerDeck=localDeckOne.slice();aiDeck=localDeckTwo.slice();
  playerHand=playerDeck.slice(0,4);playerQueue=playerDeck.slice(4);
  aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);
- hotseatMode=true;hotseatTurn='p';localDuelFlow=false;onlineFlow=false;
+ hotseatMode=true;hotseatTurn='p';hotseatSelectedP=playerHand[0]||'';hotseatSelectedE=aiHand[0]||'';localDuelFlow=false;onlineFlow=false;
  sandboxMode=null;sandboxRunning=false;noTrophyMatch=true;
  onlineRole=null;onlineStarted=false;
  pName=localPlayerOneName;selected=playerHand[0]||'';
@@ -1864,13 +1869,12 @@ function startLocalDuel(){
  units=[];towers=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];
  mana=5;aiMana=5;matchTime=120;suddenDeath=false;over=false;matchResult='';aiTimer=99;last=0;
  makeTowers();
- $('app').classList.remove('sandbox-active','online-active');$('app').classList.add('match-active');
- $('sandboxControls').style.display='none';$('hotseatControls').style.display='flex';
- $('hotseatTurnLabel').textContent='Sıra: '+localPlayerOneName;
- $('hotseatSwitch').textContent='Sırayı 2. oyuncuya devret';
- $('nextPreview').style.display='';
+ $('app').classList.remove('sandbox-active','online-active');$('app').classList.add('match-active','hotseat-active');
+ $('sandboxControls').style.display='none';$('hotseatControls').style.display='none';
+ $('hotseatTopPanel').style.display='block';$('hotseatBottomLabel').style.display='block';
+ $('battleEmotes').style.display='none';$('nextPreview').style.display='none';
  $('welcome').style.display='none';$('deckSetup').style.display='none';
- $('hint').textContent='İNTERNETSİZ 2 KİŞİLİK MAÇ · Her oyuncu yalnızca kendi yarı sahasına kart bırakabilir. Sırayı devret düğmesini kullanın.';
+ $('hint').textContent='İNTERNETSİZ 2 KİŞİLİK MAÇ · Üstteki oyuncu üst sahaya, alttaki oyuncu alt sahaya istediği zaman kart bırakabilir. İki el ve iksir birbirinden bağımsızdır.';
  $('again').textContent='↩ Menüye dön';
  $('msg').textContent=localPlayerOneName+' başladı. Kart seç ve kendi sahana bırak.';
  playSound('drop');renderHand();renderBattleEmotes();updateHud();
@@ -2217,7 +2221,7 @@ if(profilePlayerName){
 updateProfileMenuButton();
 
 let gameMode='ai';
-$('chooseAI').onclick=()=>{closeOnlineSession();localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
+$('chooseAI').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
 $('chooseLocalDuel').onclick=()=>{
  closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
  localDeckOne=[];localDeckTwo=[];pickedDeck=[];opponentPickedDeck=[];deckPickerTarget='localP1';
@@ -2229,7 +2233,7 @@ $('chooseLocalDuel').onclick=()=>{
  });
 };
 $('chooseOnline').onclick=()=>{
- closeOnlineSession();localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;
+ closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;
  deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];customOpponentUnlocked=false;
  openEmojiPicker(()=>{
   $('deckSetup').style.display='block';$('onlineDeckStatus').style.display='none';$('onlineNamePanel').style.display='none';
@@ -2354,13 +2358,6 @@ function continueDeckSelection(){
  startMatch();
 }
 $('begin').onclick=continueDeckSelection;
-$('hotseatSwitch').onclick=()=>{
- if(!hotseatMode||over)return;
- hotseatTurn=hotseatTurn==='p'?'e':'p';
- selected=hotseatTurn==='p'?(playerHand[0]||''):(aiHand[0]||'');
- renderHand();updateHud();
- $('msg').textContent='Sıra '+(hotseatTurn==='p'?localPlayerOneName:localPlayerTwoName)+' oyuncusunda. Yalnızca kendi sahana kart bırak.';
-};
 $('sandboxRun').onclick=()=>{
  sandboxRunning=!sandboxRunning;
  $('sandboxRun').textContent=sandboxRunning?'⏸ DURDUR':'▶ BAŞLAT';
@@ -2388,7 +2385,7 @@ $('onlinePlayerName').addEventListener('input',()=>{if(onlineFlow&&onlineNameSte
 $('onlinePlayerName').addEventListener('keydown',e=>{if(e.key==='Enter'&&onlineFlow&&onlineNameStep&&$('onlinePlayerName').value.trim())continueDeckSelection();});
 $('again').onclick=()=>{
  if(hotseatMode){
-  hotseatMode=false;localDuelFlow=false;localDeckOne=[];localDeckTwo=[];$('hotseatControls').style.display='none';$('app').classList.remove('match-active');
+  hotseatMode=false;localDuelFlow=false;localDeckOne=[];localDeckTwo=[];$('app').classList.remove('hotseat-active','match-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';
   $('welcome').style.display='flex';$('nameChoice').style.display='none';$('modeChoice').style.display='block';$('deckSetup').style.display='none';$('emojiChoice').style.display='none';
   $('again').textContent='↻ Deste / yeniden başlat';$('msg').textContent='Yerel maçtan çıkıldı.';return;
  }
