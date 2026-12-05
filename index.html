@@ -29,6 +29,19 @@ body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif}
 .hotseat-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 2px;padding:7px 10px;border:1px solid #a78bfa;border-radius:10px;background:#261d43}
 .hotseat-controls strong{color:#fef3c7;font-size:12px}
 .hotseat-controls .action{margin:0;padding:7px 10px}
+.hotseat-top-panel{margin:5px 0 7px;padding:5px 7px 7px;background:#172338;border:1px solid #6b7f98;border-radius:11px;transform:rotate(180deg)}
+.hotseat-hand-title{font-size:11px;font-weight:800;color:#fef3c7;text-align:center;padding:3px 4px;letter-spacing:.2px}
+.app.hotseat-active .top,.app.hotseat-active .record{display:none}
+.app.hotseat-active .hotseat-top-panel{display:block!important}
+.app.hotseat-active #hotseatBottomLabel{display:block!important}
+.app.hotseat-active .battle-bottom,.app.hotseat-active #battleEmotes,.app.hotseat-active #emoteBubble,.app.hotseat-active .hotseat-controls{display:none!important}
+.app.hotseat-active #nextPreview{display:none!important}
+.app.hotseat-active #hand{margin-top:3px}
+.app.hotseat-active .hand .card{min-height:57px;font-size:11px;padding:5px 2px}
+.app.hotseat-active .hotseat-top-panel .hand{margin-top:3px}
+.app.hotseat-active .hint{margin:5px 0}
+@media(max-height:850px){.app.hotseat-active .hotseat-top-panel{padding:3px 5px 4px;margin:3px 0 5px}.app.hotseat-active .hand .card{min-height:50px;font-size:10px}}
+
 
 .brandbar h1{position:static;max-width:100%;line-height:1.05;font-size:24px;white-space:nowrap}
 .brand-actions{position:static;right:auto;top:auto;width:100%;max-width:none;justify-content:center;gap:6px;flex-wrap:wrap}
@@ -158,6 +171,10 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  <div class="pill">🔴 <span id="opponentLabel">YAPAY ZEKÂ</span><br>👑 <span id="acrowns">0</span>/3 taç</div>
 </div>
 <div class="record" id="record">🏆 0 kupa · ✅ 0 galibiyet · ❌ 0 mağlubiyet · 🪙 100 altın</div>
+<div id="hotseatTopPanel" class="hotseat-top-panel" style="display:none">
+ <div class="hotseat-hand-title" id="hotseatTopLabel">🔴 2. Oyuncu</div>
+ <div id="hotseatTopHand" class="hand"></div>
+</div>
 <div class="arena-stage"><canvas id="arena" width="396" height="704"></canvas><div id="emoteBubble" class="emote-bubble"></div></div>
 <div class="battle-bottom"><div class="mana-box"><span id="manaLabel">🔵 Sen:</span> <strong id="mana">5.0</strong><span id="manaCap">/10</span></div><div class="mana-box"><span id="aiManaLabel">🔴 YZ:</span> <strong id="aimana">5.0</strong><span id="aiManaCap">/10</span></div></div>
 <div id="sandboxControls" class="sandbox-controls" style="display:none">
@@ -168,7 +185,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  <button class="sandbox-run" id="sandboxRun">▶ BAŞLAT</button>
 </div>
 <div id="battleEmotes" class="battle-emotes" style="display:none"></div>
-<div id="hotseatControls" class="hotseat-controls" style="display:none"><strong id="hotseatTurnLabel">Sıra: Oyuncu 1</strong><button class="action" id="hotseatSwitch">Sırayı devret</button></div>
+<div id="hotseatBottomLabel" class="hotseat-hand-title" style="display:none">🔵 1. Oyuncu</div>
 <div id="hand" class="hand"></div><div class="next-card" id="nextPreview">Sonraki kart: —</div>
 <div class="hint" id="hint">8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.</div>
 <div class="actions"><button class="action" id="again">↻ Deste / yeniden başlat</button><button class="action" id="mode">YZ: Normal</button><button class="action" id="theme">🏟️ Orman</button><button class="action" id="soundToggle">🔊 Ses açık</button></div>
@@ -490,7 +507,7 @@ const freeEmoteIds=['luck','bravo','easy'];
 let profilePlayerName='',nameChangeUsed=false,unlockedEmotes=freeEmoteIds.slice(),selectedEmotes=[];
 let playerId='',playerXp=0,playerFriends=[],achievementStats={matches:0,wins:0,cards:0,boxes:0,friends:0,level:1};
 let claimedAchievements=[],dailyQuestDate='',dailyQuestProgress={matches:0,wins:0,cards:0},dailyQuestClaimed={};
-let hotseatMode=false,hotseatTurn='p',localDuelFlow=false,localDeckOne=[],localDeckTwo=[],localPlayerOneName='',localPlayerTwoName='';
+let hotseatMode=false,hotseatTurn='p',hotseatSelectedP='',hotseatSelectedE='',localDuelFlow=false,localDeckOne=[],localDeckTwo=[],localPlayerOneName='',localPlayerTwoName='';
 let emojiFlowCallback=null,emoteBubbleTimer=null;
 
 let unlockedCards=[],cardCopies={};
@@ -939,19 +956,21 @@ function updateHud(){
   return;
  }
  if(hotseatMode){
-  $('hotseatControls').style.display='flex';
+  $('hotseatTopPanel').style.display='block';$('hotseatBottomLabel').style.display='block';
   $('manaLabel').textContent='🔵 '+localPlayerOneName+':';$('aiManaLabel').textContent='🔴 '+localPlayerTwoName+':';
   $('mana').textContent=mana.toFixed(1);$('aimana').textContent=aiMana.toFixed(1);
   $('manaCap').textContent='/10';$('aiManaCap').textContent='/10';
   $('pname').textContent=localPlayerOneName;$('opponentLabel').textContent=localPlayerTwoName;
-  $('clock').textContent=clockText();
-  $('pcrowns').textContent=String(crownsFor('e'));$('acrowns').textContent=String(crownsFor('p'));
-  $('hotseatTurnLabel').textContent='Sıra: '+(hotseatTurn==='p'?localPlayerOneName:localPlayerTwoName);
-  $('hotseatSwitch').textContent='Sırayı '+(hotseatTurn==='p'?'2.':'1.')+' oyuncuya devret';
+  $('clock').textContent=clockText();$('pcrowns').textContent=String(crownsFor('e'));$('acrowns').textContent=String(crownsFor('p'));
+  $('hotseatTopLabel').textContent='🔴 '+localPlayerTwoName+' · '+aiMana.toFixed(1)+'/10 iksir · Sonraki: '+(aiQueue[0]?specs[aiQueue[0]].name:'—');
+  $('hotseatBottomLabel').textContent='🔵 '+localPlayerOneName+' · '+mana.toFixed(1)+'/10 iksir · Sonraki: '+(playerQueue[0]?specs[playerQueue[0]].name:'—');
+  [...$('hotseatTopHand').children].forEach((b,i)=>{
+   const card=aiHand[i],cost=cardCost(card,'e'),unavailable=over||!Number.isFinite(cost)||aiMana<cost;
+   b.disabled=unavailable;b.classList.toggle('selected',hotseatSelectedE===card);b.classList.toggle('unplayable',unavailable);
+  });
   [...$('hand').children].forEach((b,i)=>{
-   const card=hotseatTurn==='p'?playerHand[i]:aiHand[i],team=hotseatTurn,available=team==='p'?mana:aiMana;
-   const unavailable=over||!Number.isFinite(cardCost(card,team))||available<cardCost(card,team);
-   b.disabled=false;b.classList.toggle('unplayable',unavailable);b.setAttribute('aria-disabled',String(unavailable));
+   const card=playerHand[i],cost=cardCost(card,'p'),unavailable=over||!Number.isFinite(cost)||mana<cost;
+   b.disabled=unavailable;b.classList.toggle('selected',hotseatSelectedP===card);b.classList.toggle('unplayable',unavailable);
   });
   return;
  }
@@ -988,6 +1007,26 @@ function renderSandboxHand(){
 function renderHand(){
  if(sandboxMode){renderSandboxHand();renderBattleEmotes();return;}
  const host=$('hand');
+ if(hotseatMode){
+  const top=$('hotseatTopHand');top.innerHTML='';host.innerHTML='';
+  aiHand.forEach(k=>{
+   const spec=specs[k],b=document.createElement('button'),cost=cardCost(k,'e');
+   b.type='button';b.className='card'+(hotseatSelectedE===k?' selected':'');
+   b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
+   attachCardInfo(b,k);
+   b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'e'))||aiMana<cardCost(k,'e'))return;hotseatSelectedE=k;renderHand();};
+   top.appendChild(b);
+  });
+  playerHand.forEach(k=>{
+   const spec=specs[k],b=document.createElement('button'),cost=cardCost(k,'p');
+   b.type='button';b.className='card'+(hotseatSelectedP===k?' selected':'');
+   b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
+   attachCardInfo(b,k);
+   b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'p'))||mana<cardCost(k,'p'))return;hotseatSelectedP=k;renderHand();};
+   host.appendChild(b);
+  });
+  updateHud();return;
+ }
  if((onlineRole==='guest'&&onlineStarted)||(hotseatMode&&hotseatTurn==='e')){
   $('nextPreview').innerHTML='Sonraki kart: <span>'+(aiQueue[0]?specs[aiQueue[0]].icon+' '+specs[aiQueue[0]].name:'—')+'</span>';
   host.innerHTML='';
