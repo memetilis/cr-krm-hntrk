@@ -974,7 +974,7 @@ function renderPicker(){
  const isSandboxFriends=deckPickerTarget==='sandboxFriends';
  const isSandboxEnemies=deckPickerTarget==='sandboxEnemies';
  grid.innerHTML='';
- const selectableCards=isSandboxPick?sandboxCards:allCards.filter(k=>unlockedCards.includes(k));
+ const selectableCards=isSandboxPick?sandboxCards:allCards;
  selectableCards.forEach(k=>{
   const s=specs[k],b=document.createElement('button');
   b.type='button';
