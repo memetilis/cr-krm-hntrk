@@ -564,7 +564,8 @@ try{
  achievementStats=saved.achievementStats&&typeof saved.achievementStats==='object'?{...achievementStats,...saved.achievementStats}:achievementStats;
  claimedAchievements=Array.isArray(saved.claimedAchievements)?saved.claimedAchievements:[];
  dailyQuestDate=typeof saved.dailyQuestDate==='string'?saved.dailyQuestDate:'';
- dailyQuestProgress=saved.dailyQuestProgress&&typeof saved.dailyQuestProgress==='object'?{matches:0,wins:0,cards:0,...saved.dailyQuestProgress}:dailyQuestProgress;
+ dailyQuestProgress=saved.dailyQuestProgress&&typeof saved.dailyQuestProgress==='object'?saved.dailyQuestProgress:dailyQuestProgress;
+ dailyQuestIds=Array.isArray(saved.dailyQuestIds)?saved.dailyQuestIds:[];
  dailyQuestClaimed=saved.dailyQuestClaimed&&typeof saved.dailyQuestClaimed==='object'?saved.dailyQuestClaimed:{};
  const previouslyUnlocked=Array.isArray(saved.unlockedCards)?saved.unlockedCards:[];
  unlockedCards=Array.from(new Set(previouslyUnlocked.filter(k=>allCards.includes(k)&&(starterCards.includes(k)||(Number(cardCopies[k])||0)>0))));
@@ -574,7 +575,7 @@ try{
  unlockedEmotes=Array.from(new Set([...freeEmoteIds,...oldUnlockedEmotes.filter(id=>validEmoteIds.includes(id))]));
  selectedEmotes=Array.isArray(saved.selectedEmotes)?Array.from(new Set(saved.selectedEmotes.filter(id=>unlockedEmotes.includes(id)))).slice(0,4):[];
 }catch(e){unlockedCards=starterCards.slice();cardCopies={};profilePlayerName='';nameChangeUsed=false;unlockedEmotes=freeEmoteIds.slice();selectedEmotes=[];}
-function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestProgress,dailyQuestClaimed}))}catch(e){}}
+function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestIds,dailyQuestProgress,dailyQuestClaimed}))}catch(e){}}
 function localDayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function makePlayerId(){
  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';
@@ -584,11 +585,13 @@ function makePlayerId(){
 }
 if(!playerId){playerId=makePlayerId();saveProfile();}
 function currentPlayerLevel(){return 1+Math.floor(playerXp/250);}
-const dailyQuestDefs=[
- {id:'matches',label:'1 maç tamamla',target:1,reward:60},
- {id:'wins',label:'1 maç kazan',target:1,reward:80},
- {id:'cards',label:'10 kart kullan',target:10,reward:50}
-];
+const dailyQuestDefs=[];
+for(let n=1;n<=40;n++){const target=n*5;dailyQuestDefs.push({id:'cards'+target,kind:'cards',label:target+' kart kullan',target,reward:25+target*2});}
+for(let n=1;n<=30;n++){const target=n;dailyQuestDefs.push({id:'matches'+target,kind:'matches',label:target+' maç tamamla',target,reward:40+target*15});}
+for(let n=1;n<=30;n++){const target=n;dailyQuestDefs.push({id:'wins'+target,kind:'wins',label:target+' maç kazan',target,reward:60+target*20});}
+let dailyQuestIds=[];
+function chooseDailyQuestIds(){const pool=dailyQuestDefs.map(q=>q.id);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return pool.slice(0,3);}
+
 const achievementDefs=[
  {id:'matches10',label:'Savaşçı',description:'10 maç tamamla',stat:'matches',target:10,reward:120},
  {id:'wins5',label:'Zafer Avcısı',description:'5 maç kazan',stat:'wins',target:5,reward:150},
@@ -599,14 +602,16 @@ const achievementDefs=[
 ];
 function ensureDailyQuests(){
  const today=localDayKey();
- if(dailyQuestDate!==today){dailyQuestDate=today;dailyQuestProgress={matches:0,wins:0,cards:0};dailyQuestClaimed={};saveProfile();}
+ if(dailyQuestDate!==today||!Array.isArray(dailyQuestIds)||dailyQuestIds.length!==3||dailyQuestIds.some(id=>!dailyQuestDefs.some(q=>q.id===id))){
+  dailyQuestDate=today;dailyQuestIds=chooseDailyQuestIds();dailyQuestProgress={};dailyQuestClaimed={};saveProfile();
+ }
 }
 ensureDailyQuests();
 function refreshProgressPanels(){
  const daily=$('dailyQuestList');
  if(daily){
   daily.innerHTML='';
-  dailyQuestDefs.forEach(q=>{
+  dailyQuestIds.map(id=>dailyQuestDefs.find(q=>q.id===id)).filter(Boolean).forEach(q=>{
    const progress=Math.min(q.target,Number(dailyQuestProgress[q.id])||0),claimed=!!dailyQuestClaimed[q.id];
    const item=document.createElement('div');item.className='progress-item';
    const top=document.createElement('div');top.className='progress-row';
@@ -643,12 +648,13 @@ function recordProgress(kind,amount=1){
  if(kind==='level')achievementStats.level=Math.max(Number(achievementStats.level)||1,amount);
  else achievementStats[kind]=(Number(achievementStats[kind])||0)+amount;
  if(kind==='matches'||kind==='wins'||kind==='cards'){
-  dailyQuestProgress[kind]=Math.min(kind==='cards'?10:1,(Number(dailyQuestProgress[kind])||0)+amount);
-  const q=dailyQuestDefs.find(x=>x.id===kind);
-  if(q&&dailyQuestProgress[kind]>=q.target&&!dailyQuestClaimed[kind]){
-   dailyQuestClaimed[kind]=true;coins+=q.reward;
-   if($('msg'))$('msg').textContent+=' · Günlük görev +'+q.reward+' altın';
-  }
+  dailyQuestIds.map(id=>dailyQuestDefs.find(q=>q.id===id)).filter(q=>q&&q.kind===kind).forEach(q=>{
+   dailyQuestProgress[q.id]=Math.min(q.target,(Number(dailyQuestProgress[q.id])||0)+amount);
+   if(dailyQuestProgress[q.id]>=q.target&&!dailyQuestClaimed[q.id]){
+    dailyQuestClaimed[q.id]=true;coins+=q.reward;
+    if($('msg'))$('msg').textContent+=' · Günlük görev +'+q.reward+' altın';
+   }
+  });
  }
  achievementDefs.forEach(a=>{
   if(!claimedAchievements.includes(a.id)&&(Number(achievementStats[a.stat])||0)>=a.target){
