@@ -11,6 +11,12 @@ body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif}
 .brandbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:34px;margin:3px 0 7px}
 .brandbar{z-index:40}
 .brand-actions{position:absolute;right:0;top:0;display:flex;align-items:center;gap:5px;max-width:68%}
+.brandbar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;margin:3px 0 7px}
+.brandbar h1{position:static;max-width:100%;line-height:1.05;font-size:24px;white-space:nowrap}
+.brand-actions{position:static;right:auto;top:auto;width:100%;max-width:none;justify-content:center;gap:6px;flex-wrap:wrap}
+.brand-actions .profile-menu-button,.brand-actions .news-toggle{max-width:145px}
+@media(max-width:390px){.brandbar{min-height:64px;gap:4px}.brandbar h1{font-size:22px}.brand-actions .profile-menu-button,.brand-actions .news-toggle{font-size:10px;padding:6px 8px}}
+
 .profile-menu-button{max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#334155;color:#fff;border:1px solid #64748b;border-radius:9px;padding:7px 8px;font-weight:bold;font-size:11px;cursor:pointer}
 .brand-actions .news-toggle{position:static;right:auto;top:auto;white-space:nowrap}
 .app.match-active .brandbar,.app.match-active .season-news{display:none!important}
@@ -186,7 +192,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    </div>
    <p id="onlineNote" class="deck-status">Online'a bas, 8 kartını seç ve zorunlu oyuncu adını gir. Sistem seni otomatik eşleştirsin.</p>
   </div>
-  <div id="boxShop" style="display:none">  <div id="emojiChoice" style="display:none">
+  <div id="emojiChoice" style="display:none">
    <h2>🎭 EMOJİLERİNİ SEÇ</h2>
    <p>Maçta kullanmak için en az 1, en fazla 4 emoji seçebilirsin.</p>
    <p id="emojiCounter" class="deck-status">Seçilen emoji: 0/4</p>
@@ -199,7 +205,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button class="start" id="emojiContinue" disabled>DEVAM ET</button>
    <button class="action" id="emojiBack" style="margin-top:8px">← Ana menü</button>
   </div>
-
+  <div id="boxShop" style="display:none">
    <h2>🎁 KART KUTULARI</h2>
    <p>Bir kutu seç, altınla satın al ve içinden çıkan rastgele kartı koleksiyonuna ekle.</p>
    <p id="boxGoldStatus" class="deck-status">🪙 Altın: 100</p>
