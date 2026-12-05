@@ -12,6 +12,24 @@ body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif}
 .brandbar{z-index:40}
 .brand-actions{position:absolute;right:0;top:0;display:flex;align-items:center;gap:5px;max-width:68%}
 .brandbar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;margin:3px 0 7px}
+.progress-item{background:#1b293e;border:1px solid #53657e;border-radius:10px;padding:10px;margin:8px 0;text-align:left}
+.progress-row{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font-size:13px}
+.progress-item small{display:block;color:#cbd5e1;margin-top:6px;font-size:11px}
+.progress-track{height:8px;background:#0f172a;border-radius:9px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:9px}
+.player-id-box{display:flex;align-items:center;justify-content:space-between;gap:7px;background:#111827;border:1px solid #64748b;border-radius:9px;padding:8px}
+.player-id-box strong{font-size:14px;letter-spacing:1px;color:#facc15;overflow-wrap:anywhere}
+.friend-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#172337;border:1px solid #475569;border-radius:9px;padding:9px;margin:7px 0}
+.friend-info{display:flex;flex-direction:column;gap:3px;text-align:left;min-width:0}
+.friend-info strong{color:#fff;font-size:13px;overflow-wrap:anywhere}
+.friend-info small{color:#cbd5e1;font-size:10px;overflow-wrap:anywhere}
+.friend-remove{margin:0;padding:7px 10px;background:#7f1d1d;color:#fff}
+.panel-back{margin-top:12px}
+.legendary-box{border-color:#facc15!important;background:linear-gradient(140deg,#713f12,#3b2b13)!important}
+.hotseat-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 2px;padding:7px 10px;border:1px solid #a78bfa;border-radius:10px;background:#261d43}
+.hotseat-controls strong{color:#fef3c7;font-size:12px}
+.hotseat-controls .action{margin:0;padding:7px 10px}
+
 .brandbar h1{position:static;max-width:100%;line-height:1.05;font-size:24px;white-space:nowrap}
 .brand-actions{position:static;right:auto;top:auto;width:100%;max-width:none;justify-content:center;gap:6px;flex-wrap:wrap}
 .brand-actions .profile-menu-button,.brand-actions .news-toggle{max-width:145px}
@@ -149,7 +167,9 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  </div>
  <button class="sandbox-run" id="sandboxRun">▶ BAŞLAT</button>
 </div>
-<div id="battleEmotes" class="battle-emotes" style="display:none"></div><div id="hand" class="hand"></div><div class="next-card" id="nextPreview">Sonraki kart: —</div>
+<div id="battleEmotes" class="battle-emotes" style="display:none"></div>
+<div id="hotseatControls" class="hotseat-controls" style="display:none"><strong id="hotseatTurnLabel">Sıra: Oyuncu 1</strong><button class="action" id="hotseatSwitch">Sırayı devret</button></div>
+<div id="hand" class="hand"></div><div class="next-card" id="nextPreview">Sonraki kart: —</div>
 <div class="hint" id="hint">8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.</div>
 <div class="actions"><button class="action" id="again">↻ Deste / yeniden başlat</button><button class="action" id="mode">YZ: Normal</button><button class="action" id="theme">🏟️ Orman</button><button class="action" id="soundToggle">🔊 Ses açık</button></div>
 <div id="msg">Deste seçip savaşa başla!</div>
@@ -184,6 +204,10 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button class="start" id="chooseOnline" style="margin-top:8px;background:#38bdf8">🌐 Online</button>
    <button class="start" id="openBoxShop" style="margin-top:8px;background:#a855f7">🎁 Kart Kutuları</button>
    <button class="start" id="openEmojiCollection" style="margin-top:8px;background:#0d9488">🎭 Emojiler</button>
+   <button class="start" id="chooseLocalDuel" style="margin-top:8px;background:#e879f9">👥 Aynı Cihazda 2 Kişi · İnternetsiz</button>
+   <button class="action" id="openDaily" style="margin-top:8px">📅 Günlük görevler</button>
+   <button class="action" id="openAchievements" style="margin-top:6px">🏅 Başarımlar</button>
+   <button class="action" id="openFriends" style="margin-top:6px">👥 Arkadaşlar / ID</button>
    <button class="action" id="openCode" style="margin-top:10px">🔐 Kod gir</button>
    <div id="codeEntry" style="display:none;margin-top:10px">
     <input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false">
@@ -192,7 +216,27 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    </div>
    <p id="onlineNote" class="deck-status">Online'a bas, 8 kartını seç ve zorunlu oyuncu adını gir. Sistem seni otomatik eşleştirsin.</p>
   </div>
-  <div id="emojiChoice" style="display:none">
+  <div id="emojiChoice" style="display:none">  <div id="dailyPanel" style="display:none">
+   <h2>📅 GÜNLÜK GÖREVLER</h2>
+   <p id="dailyResetLabel" class="deck-status"></p><div id="dailyQuestList"></div>
+   <button class="action panel-back" id="dailyBack">← Ana menü</button>
+  </div>
+  <div id="achievementPanel" style="display:none">
+   <h2>🏅 BAŞARIMLAR</h2>
+   <p class="deck-status">Görevleri tamamla, altın kazan!</p><div id="achievementList"></div>
+   <button class="action panel-back" id="achievementBack">← Ana menü</button>
+  </div>
+  <div id="friendPanel" style="display:none">
+   <h2>👥 ARKADAŞLAR</h2><p>Değiştirilemeyen oyuncu ID'n:</p>
+   <div class="player-id-box"><strong id="playerIdText"></strong><button class="action" id="copyPlayerId">Kopyala</button></div>
+   <p id="playerLevelText" class="deck-status"></p><p id="friendCount" class="deck-status">0 arkadaş</p>
+   <input id="friendIdInput" maxlength="32" placeholder="Arkadaş ID'si (örn. EndUrableMEssi)" autocomplete="off">
+   <input id="friendDisplayName" maxlength="20" placeholder="Görünen ad (isteğe bağlı)" autocomplete="off">
+   <button class="start" id="addFriendButton">➕ Arkadaş ekle</button>
+   <p id="friendStatus" class="deck-status">Arkadaşların bu cihazda saklanır. Cihazlar arası davet için çevrim içi sunucu gerekir.</p>
+   <div id="friendList"></div><button class="action panel-back" id="friendBack">← Ana menü</button>
+  </div>
+
    <h2>🎭 EMOJİLERİNİ SEÇ</h2>
    <p>Maçta kullanmak için en az 1, en fazla 4 emoji seçebilirsin.</p>
    <p id="emojiCounter" class="deck-status">Seçilen emoji: 0/4</p>
@@ -213,6 +257,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button class="pick-card" id="woodBox">📦 TAHTA KUTU<br><span class="cost">100 altın · 1 kart</span></button>
     <button class="pick-card" id="silverBox">🥈 GÜMÜŞ KUTU<br><span class="cost">250 altın · 2 kart</span></button>
     <button class="pick-card" id="goldBox">🥇 ALTIN KUTU<br><span class="cost">500 altın · 3 kart</span></button>
+    <button class="pick-card legendary-box" id="legendaryBox">🌟 EFSANEVİ KUTU<br><span class="cost">1.000 altın · 1 yeni kart</span></button>
    </div>
    <div id="boxAnimation" class="box-animation" aria-live="polite">
     <div class="box-animation-card">
@@ -243,6 +288,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
   <div id="deckSetup" style="display:none">
    <h2 id="deckTitle">⚔️ DESTE SEÇİMİ</h2>
    <p id="deckInstruction">Oyuncu adını yaz ve aşağıdaki kartlardan tam 8 tane seç.</p>
+   <div id="localDuelNamePanel" style="display:none;margin:8px 0"><p class="deck-status">2. oyuncunun adını yaz:</p><input id="localDuelPlayerTwoName" maxlength="16" placeholder="2. oyuncu adı (zorunlu)" autocomplete="off"></div>
    <p id="onlineDeckStatus" class="deck-status" style="display:none"></p>
    <input id="playerName" maxlength="16" placeholder="Oyuncu adın" autocomplete="off">
    <div id="onlineNamePanel" style="display:none;margin:10px 0">
@@ -422,7 +468,14 @@ let aiHand=[],aiQueue=[],aiMana=5;
 let units=[],towers=[],arrows=[],projectiles=[],deployments=[],effects=[],graveyardZones=[],rollingLogs=[],rocketStrikes=[],coffeeZones=[],runnerZones=[];
 let mana=5,pName='Oyuncu',over=true,level=1,aiTimer=2.7,last=0;
 let matchTime=120,suddenDeath=false,poisonZones=[],themeIndex=0,matchResult='';
-const arenaThemes=[{name:'Orman',grass:'#65a85e',water:'#3b82a6',bridge:'#8b6a45'},{name:'Çöl',grass:'#b99a58',water:'#3988a8',bridge:'#80552f'},{name:'Buz',grass:'#8db9c9',water:'#3976a8',bridge:'#b5cbd5'}];
+const arenaThemes=[
+ {name:'Orman',grass:'#65a85e',water:'#3b82a6',bridge:'#8b6a45',level:1},
+ {name:'Çöl',grass:'#b99a58',water:'#3988a8',bridge:'#80552f',level:1},
+ {name:'Buz',grass:'#8db9c9',water:'#3976a8',bridge:'#b5cbd5',level:1},
+ {name:'Volkan',grass:'#765047',water:'#3f2939',bridge:'#c26a28',level:2},
+ {name:'Kristal',grass:'#a6c2c5',water:'#4b8eaa',bridge:'#d8e5ed',level:3},
+ {name:'Gece',grass:'#34415f',water:'#1e3a8a',bridge:'#8063b4',level:5}
+];
 let trophies=0,coins=100,wins=0,losses=0,cardLevels={},upgradeTarget='';
 const starterCards=['knight','archer','giant','miniPekka','fireball','arrows','skeleton','cannon'];
 const emojiCatalog=[
@@ -435,6 +488,9 @@ const emojiCatalog=[
 ];
 const freeEmoteIds=['luck','bravo','easy'];
 let profilePlayerName='',nameChangeUsed=false,unlockedEmotes=freeEmoteIds.slice(),selectedEmotes=[];
+let playerId='',playerXp=0,playerFriends=[],achievementStats={matches:0,wins:0,cards:0,boxes:0,friends:0,level:1};
+let claimedAchievements=[],dailyQuestDate='',dailyQuestProgress={matches:0,wins:0,cards:0},dailyQuestClaimed={};
+let hotseatMode=false,hotseatTurn='p',localDuelFlow=false,localDeckOne=[],localDeckTwo=[],localPlayerOneName='',localPlayerTwoName='';
 let emojiFlowCallback=null,emoteBubbleTimer=null;
 
 let unlockedCards=[],cardCopies={};
@@ -473,6 +529,14 @@ try{
  cardCopies=saved.cardCopies&&typeof saved.cardCopies==='object'?saved.cardCopies:{};
  profilePlayerName=typeof saved.playerName==='string'?saved.playerName.trim().slice(0,16):'';
  nameChangeUsed=saved.nameChangeUsed===true;
+ playerId=typeof saved.playerId==='string'?saved.playerId:'';
+ playerXp=Math.max(0,Number(saved.playerXp)||0);
+ playerFriends=Array.isArray(saved.playerFriends)?saved.playerFriends.filter(x=>x&&typeof x.id==='string').slice(0,100):[];
+ achievementStats=saved.achievementStats&&typeof saved.achievementStats==='object'?{...achievementStats,...saved.achievementStats}:achievementStats;
+ claimedAchievements=Array.isArray(saved.claimedAchievements)?saved.claimedAchievements:[];
+ dailyQuestDate=typeof saved.dailyQuestDate==='string'?saved.dailyQuestDate:'';
+ dailyQuestProgress=saved.dailyQuestProgress&&typeof saved.dailyQuestProgress==='object'?{matches:0,wins:0,cards:0,...saved.dailyQuestProgress}:dailyQuestProgress;
+ dailyQuestClaimed=saved.dailyQuestClaimed&&typeof saved.dailyQuestClaimed==='object'?saved.dailyQuestClaimed:{};
  const previouslyUnlocked=Array.isArray(saved.unlockedCards)?saved.unlockedCards:[];
  unlockedCards=Array.from(new Set(previouslyUnlocked.filter(k=>allCards.includes(k)&&(starterCards.includes(k)||(Number(cardCopies[k])||0)>0))));
  starterCards.forEach(k=>{if(!unlockedCards.includes(k))unlockedCards.push(k);});
@@ -481,8 +545,135 @@ try{
  unlockedEmotes=Array.from(new Set([...freeEmoteIds,...oldUnlockedEmotes.filter(id=>validEmoteIds.includes(id))]));
  selectedEmotes=Array.isArray(saved.selectedEmotes)?Array.from(new Set(saved.selectedEmotes.filter(id=>unlockedEmotes.includes(id)))).slice(0,4):[];
 }catch(e){unlockedCards=starterCards.slice();cardCopies={};profilePlayerName='';nameChangeUsed=false;unlockedEmotes=freeEmoteIds.slice();selectedEmotes=[];}
-function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes}))}catch(e){}}
-function profileText(){if($('record'))$('record').textContent='🏆 '+trophies+' kupa · ✅ '+wins+' galibiyet · ❌ '+losses+' mağlubiyet · 🪙 '+coins+' altın'}
+function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestProgress,dailyQuestClaimed}))}catch(e){}}
+function localDayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function makePlayerId(){
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';
+ try{const bytes=new Uint8Array(10);crypto.getRandomValues(bytes);for(const n of bytes)code+=chars[n%chars.length];}
+ catch(e){for(let i=0;i<10;i++)code+=chars[Math.floor(Math.random()*chars.length)];}
+ return 'RA-'+code.slice(0,5)+'-'+code.slice(5);
+}
+if(!playerId){playerId=makePlayerId();saveProfile();}
+function currentPlayerLevel(){return 1+Math.floor(playerXp/250);}
+const dailyQuestDefs=[
+ {id:'matches',label:'1 maç tamamla',target:1,reward:60},
+ {id:'wins',label:'1 maç kazan',target:1,reward:80},
+ {id:'cards',label:'10 kart kullan',target:10,reward:50}
+];
+const achievementDefs=[
+ {id:'matches10',label:'Savaşçı',description:'10 maç tamamla',stat:'matches',target:10,reward:120},
+ {id:'wins5',label:'Zafer Avcısı',description:'5 maç kazan',stat:'wins',target:5,reward:150},
+ {id:'cards100',label:'Kart Ustası',description:'100 kart kullan',stat:'cards',target:100,reward:120},
+ {id:'boxes5',label:'Kutu Koleksiyoncusu',description:'5 kutu aç',stat:'boxes',target:5,reward:100},
+ {id:'friends3',label:'Sosyal Oyuncu',description:'3 arkadaş ekle',stat:'friends',target:3,reward:100},
+ {id:'level5',label:'Seviye 5',description:'Oyuncu seviyesi 5’e ulaş',stat:'level',target:5,reward:200}
+];
+function ensureDailyQuests(){
+ const today=localDayKey();
+ if(dailyQuestDate!==today){dailyQuestDate=today;dailyQuestProgress={matches:0,wins:0,cards:0};dailyQuestClaimed={};saveProfile();}
+}
+ensureDailyQuests();
+function refreshProgressPanels(){
+ const daily=$('dailyQuestList');
+ if(daily){
+  daily.innerHTML='';
+  dailyQuestDefs.forEach(q=>{
+   const progress=Math.min(q.target,Number(dailyQuestProgress[q.id])||0),claimed=!!dailyQuestClaimed[q.id];
+   const item=document.createElement('div');item.className='progress-item';
+   const top=document.createElement('div');top.className='progress-row';
+   const label=document.createElement('strong');label.textContent=q.label;
+   const count=document.createElement('span');count.textContent=claimed?'✅ Tamamlandı':progress+'/'+q.target;
+   top.append(label,count);
+   const track=document.createElement('div');track.className='progress-track';
+   const fill=document.createElement('div');fill.className='progress-fill';fill.style.width=(progress/q.target*100)+'%';track.appendChild(fill);
+   const reward=document.createElement('small');reward.textContent=claimed?'Ödül alındı':'Ödül: '+q.reward+' altın';
+   item.append(top,track,reward);daily.appendChild(item);
+  });
+  $('dailyResetLabel').textContent='Görevler her gün yenilenir · '+dailyQuestDate;
+ }
+ const list=$('achievementList');
+ if(list){
+  list.innerHTML='';
+  achievementDefs.forEach(a=>{
+   const progress=Math.min(a.target,Number(achievementStats[a.stat])||0),claimed=claimedAchievements.includes(a.id);
+   const item=document.createElement('div');item.className='progress-item';
+   const top=document.createElement('div');top.className='progress-row';
+   const label=document.createElement('strong');label.textContent=(claimed?'✅ ':'🏅 ')+a.label;
+   const count=document.createElement('span');count.textContent=claimed?'Tamamlandı':progress+'/'+a.target;
+   top.append(label,count);
+   const desc=document.createElement('small');desc.textContent=a.description+' · Ödül: '+a.reward+' altın';
+   item.append(top,desc);list.appendChild(item);
+  });
+ }
+ if($('playerIdText'))$('playerIdText').textContent=playerId;
+ if($('playerLevelText'))$('playerLevelText').textContent='Seviye '+currentPlayerLevel()+' · '+playerXp+' XP';
+ if($('friendCount'))$('friendCount').textContent=playerFriends.length+' arkadaş';
+}
+function recordProgress(kind,amount=1){
+ ensureDailyQuests();
+ if(kind==='level')achievementStats.level=Math.max(Number(achievementStats.level)||1,amount);
+ else achievementStats[kind]=(Number(achievementStats[kind])||0)+amount;
+ if(kind==='matches'||kind==='wins'||kind==='cards'){
+  dailyQuestProgress[kind]=Math.min(kind==='cards'?10:1,(Number(dailyQuestProgress[kind])||0)+amount);
+  const q=dailyQuestDefs.find(x=>x.id===kind);
+  if(q&&dailyQuestProgress[kind]>=q.target&&!dailyQuestClaimed[kind]){
+   dailyQuestClaimed[kind]=true;coins+=q.reward;
+   if($('msg'))$('msg').textContent+=' · Günlük görev +'+q.reward+' altın';
+  }
+ }
+ achievementDefs.forEach(a=>{
+  if(!claimedAchievements.includes(a.id)&&(Number(achievementStats[a.stat])||0)>=a.target){
+   claimedAchievements.push(a.id);coins+=a.reward;
+   if($('msg'))$('msg').textContent+=' · Başarım: '+a.label+' +'+a.reward+' altın';
+  }
+ });
+ saveProfile();profileText();refreshProgressPanels();
+}
+function addMatchXp(result){
+ const before=currentPlayerLevel();playerXp+=result==='win'?80:result==='draw'?50:40;
+ const after=currentPlayerLevel();
+ if(after>before){recordProgress('level',after);if($('msg'))$('msg').textContent+=' · Seviye '+after+' oldun!';}
+ saveProfile();refreshProgressPanels();
+}
+function openProgressPanel(which){
+ $('modeChoice').style.display='none';$('boxShop').style.display='none';$('emojiChoice').style.display='none';
+ $('friendPanel').style.display='none';$('dailyPanel').style.display='none';$('achievementPanel').style.display='none';
+ if(which==='daily')$('dailyPanel').style.display='block';
+ else if(which==='achievements')$('achievementPanel').style.display='block';
+ else $('friendPanel').style.display='block';
+ refreshProgressPanels();renderFriendList();
+}
+function renderFriendList(){
+ const list=$('friendList');if(!list)return;list.innerHTML='';
+ playerFriends.forEach((friend,index)=>{
+  const row=document.createElement('div');row.className='friend-item';
+  const info=document.createElement('div');info.className='friend-info';
+  const name=document.createElement('strong');name.textContent=friend.name||friend.id;
+  const id=document.createElement('small');id.textContent='ID: '+friend.id;
+  info.append(name,id);
+  const remove=document.createElement('button');remove.type='button';remove.className='action friend-remove';remove.textContent='Sil';
+  remove.onclick=()=>{playerFriends.splice(index,1);saveProfile();renderFriendList();};
+  row.append(info,remove);list.appendChild(row);
+ });
+ if(!playerFriends.length){const empty=document.createElement('p');empty.className='deck-status';empty.textContent='Henüz arkadaş eklemedin.';list.appendChild(empty);}
+ refreshProgressPanels();
+}
+function addFriendById(){
+ const id=$('friendIdInput').value.trim(),name=$('friendDisplayName').value.trim()||id;
+ if(!/^[A-Za-z0-9_-]{3,32}$/.test(id)){$('friendStatus').textContent='ID 3–32 karakter olmalı; harf, rakam, _ ve - kullan.';return;}
+ if(id.toLowerCase()===playerId.toLowerCase()){$('friendStatus').textContent='Kendi ID numaranı arkadaş olarak ekleyemezsin.';return;}
+ if(playerFriends.some(f=>f.id.toLowerCase()===id.toLowerCase())){$('friendStatus').textContent='Bu arkadaş zaten listende.';return;}
+ playerFriends.push({id,name});$('friendIdInput').value='';$('friendDisplayName').value='';
+ $('friendStatus').textContent=name+' arkadaş listene eklendi. Liste şimdilik bu cihazda saklanır.';
+ saveProfile();renderFriendList();recordProgress('friends',1);
+}
+function copyPlayerId(){
+ const value=playerId;
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(()=>$('friendStatus').textContent='Oyuncu ID kopyalandı: '+value).catch(()=>$('friendStatus').textContent='ID: '+value);
+ else $('friendStatus').textContent='Oyuncu ID: '+value;
+}
+
+function profileText(){if($('record'))$('record').textContent='🏆 '+trophies+' kupa · ⭐ Sv. '+currentPlayerLevel()+' · ✅ '+wins+' galibiyet · ❌ '+losses+' mağlubiyet · 🪙 '+coins+' altın';refreshProgressPanels();}
 function updateProfileMenuButton(){
  const button=$('profileMenuButton');if(!button)return;
  button.style.display=profilePlayerName?'inline-block':'none';
