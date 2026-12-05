@@ -2236,6 +2236,15 @@ $('backToModes').onclick=()=>{
   return;
  }
  if(onlineRole){leaveOnlineToMenu();return;}
+ if(localDuelFlow&&deckPickerTarget==='localP2'){
+  deckPickerTarget='localP1';pickedDeck=localDeckOne.slice();opponentPickedDeck=[];
+  $('localDuelNamePanel').style.display='none';$('onlineDeckStatus').style.display='none';renderPicker();return;
+ }
+ if(localDuelFlow&&deckPickerTarget==='localP1'){
+  localDuelFlow=false;localDeckOne=[];localDeckTwo=[];
+  $('deckSetup').style.display='none';$('emojiChoice').style.display='none';
+  $('modeChoice').style.display='block';$('welcome').style.display='flex';return;
+ }
  if(deckPickerTarget==='opponent'){
   deckPickerTarget='player';pickedDeck=playerDeck.slice();renderPicker();
   $('msg').textContent='Kendi desteni düzenleyebilirsin.';
@@ -2258,11 +2267,11 @@ function continueDeckSelection(){
    $('localDuelPlayerTwoName').focus();return;
   }
   if(deckPickerTarget==='localP2'){
-   if(pickedDeck.length!==8)return;
+   if(opponentPickedDeck.length!==8)return;
    if(!isAllowedPlayerName($('localDuelPlayerTwoName').value.trim())){
     $('onlineDeckStatus').style.display='block';$('onlineDeckStatus').textContent='2. oyuncu için geçerli bir ad yazmalısın.';return;
    }
-   localDeckTwo=pickedDeck.slice();startLocalDuel();return;
+   localDeckTwo=opponentPickedDeck.slice();startLocalDuel();return;
   }
  }
  if(onlineFlow){
