@@ -549,6 +549,7 @@ function openEmojiPicker(nextAction=null){
  emojiFlowCallback=typeof nextAction==='function'?nextAction:null;
  $('modeChoice').style.display='none';$('boxShop').style.display='none';
  $('codeChoice').style.display='none';$('editChoice').style.display='none';$('deckSetup').style.display='none';
+ if(!selectedEmotes.length)selectedEmotes=['luck'];
  $('emojiChoice').style.display='block';$('emojiChestStatus').textContent='Sandıktan 3 özel emojiden biri çıkar.';
  renderEmojiPicker();
 }
@@ -576,13 +577,13 @@ function showBattleEmote(id,sender){
 }
 function sendBattleEmote(id){
  if(over||!selectedEmotes.includes(id))return;
- if(onlineRole==='guest'&&onlineStarted){sendOnline({type:'emote',id});return;}
- showBattleEmote(id,profilePlayerName||pName);
- if(onlineRole==='host'&&onlineStarted)sendOnline({type:'emote',id});
+ const localName=profilePlayerName||(onlineRole==='guest'?onlineGuestName:onlineHostName)||pName;
+ showBattleEmote(id,localName);
+ if(onlineStarted&&onlineRole)sendOnline({type:'emote',id});
 }
 function renderBattleEmotes(){
  const bar=$('battleEmotes');if(!bar)return;bar.innerHTML='';
- if(!selectedEmotes.length){bar.style.display='none';return;}
+ if(!selectedEmotes.length){selectedEmotes=['luck'];saveProfile();}
  bar.style.display='flex';
  const label=document.createElement('span');label.className='battle-emotes-label';label.textContent='EMOJİ';bar.appendChild(label);
  selectedEmotes.forEach(id=>{
@@ -1425,7 +1426,7 @@ function initializeOnlineMatch(){
  makeTowers();$('app').classList.remove('sandbox-active');$('app').classList.add('online-active');$('again').textContent='↩ Online menü';$('sandboxControls').style.display='none';$('nextPreview').style.display='';
  $('welcome').style.display='none';$('onlineDeckStatus').style.display='none';
  $('hint').textContent='ONLINE MAÇ · Mavi takım oda sahibidir, kırmızı takım misafirdir. Kart seçip arenaya dokun.';
- $('msg').textContent='🌐 Online maç başladı!';renderHand();updateHud();playSound('drop');
+ $('msg').textContent='🌐 Online maç başladı!';renderHand();renderBattleEmotes();updateHud();playSound('drop');
 }
 function startOnlineHostMatch(){
  if(onlineRole!=='host'||!onlineConnected||!onlineHostReady||!onlineGuestReady)return;
@@ -1562,7 +1563,7 @@ function startMatch(){
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
  $('welcome').style.display='none';$('hint').textContent='8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
  $('msg').textContent='Savaş başladı! Üç kuleyi koru.';
- playSound('drop');renderHand();updateHud();
+ playSound('drop');renderHand();renderBattleEmotes();updateHud();
 }
 function finishMatch(result,reason){
  if(over)return;over=true;matchResult=result;
