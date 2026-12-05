@@ -898,14 +898,14 @@ function showBoxOpeningAnimation(boxType,rewards){
  boxAnimationTimers.forEach(clearTimeout);boxAnimationTimers=[];
  const el=$('boxAnimation');
  const icon=boxType==='legendary'?'🌟📦':boxType==='gold'?'🥇📦':boxType==='silver'?'🥈📦':'📦';
- $('boxAnimIcon').textContent=icon;
+ $('boxAnimIcon').innerHTML='<span class="box-unlock-lock">🔒</span>'+['✨','⭐','💫','🟡','✨','⭐','💫','🟡'].map((p,i)=>'<span class="unlock-particle" style="--dx:'+((i%4-1.5)*82)+'px;--dy:'+((Math.floor(i/4)-.5)*115)+'px;animation-delay:'+(i*.035)+'s">'+p+'</span>').join('');
  $('boxAnimTitle').textContent='KUTU AÇILIYOR!';
  $('boxAnimSubtitle').textContent='Bakalım içinden ne çıkacak…';
  $('boxAnimRewards').innerHTML='';
  el.classList.remove('opening','revealed');el.classList.add('show');
  boxAnimationTimers.push(setTimeout(()=>el.classList.add('opening'),180));
  boxAnimationTimers.push(setTimeout(()=>{
-  $('boxAnimIcon').textContent='🎉';
+  $('boxAnimIcon').innerHTML='<span class="box-unlock-lock">🔓</span>'+['✨','⭐','💫','🟡','✨','⭐','💫','🟡'].map((p,i)=>'<span class="unlock-particle" style="--dx:'+((i%4-1.5)*82)+'px;--dy:'+((Math.floor(i/4)-.5)*115)+'px;animation-delay:'+(i*.035)+'s">'+p+'</span>').join('');
   $('boxAnimTitle').textContent='KUTU AÇILDI!';
   $('boxAnimSubtitle').textContent='İşte kazandığın kartlar!';
   $('boxAnimRewards').innerHTML=rewards.map(r=>'<div class="box-reward">'+r+'</div>').join('');
@@ -978,12 +978,14 @@ function renderPicker(){
  selectableCards.forEach(k=>{
   const s=specs[k],b=document.createElement('button');
   b.type='button';
-  b.className='pick-card'+(activeDeck.includes(k)?' chosen':'');
+  const isLocked=!isSandboxPick&&!unlockedCards.includes(k);
+  b.className='pick-card'+(activeDeck.includes(k)?' chosen':'')+(isLocked?' locked-card':'');
   const cost=cardCost(k,team);
-  b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
+  b.innerHTML='<span class="locked-card-content">'+s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'')+'</span>'+(isLocked?'<span class="pick-card-lock" aria-hidden="true">🔒</span>':'');
   b.classList.toggle('at-limit',!activeDeck.includes(k)&&activeDeck.length>=8);
   attachCardInfo(b,k);
   b.onclick=()=>{
+   if(isLocked){$('msg').textContent='🔒 Bu kart henüz açılmadı. Kutu açarak koleksiyonuna ekleyebilirsin.';return;}
    if(!isSandboxPick&&!isSecond&&!isLocalDuelPick)upgradeTarget=k;
    const idx=activeDeck.indexOf(k);
    if(idx>=0)activeDeck.splice(idx,1);
