@@ -962,7 +962,7 @@ function updateHud(){
   $('mana').textContent=mana.toFixed(1);$('aimana').textContent=aiMana.toFixed(1);
   $('manaCap').textContent='/10';$('aiManaCap').textContent='/10';
   $('pname').textContent=localPlayerOneName;$('opponentLabel').textContent=localPlayerTwoName;
-  $('clock').textContent=clockText();$('pcrowns').textContent=String(crownsFor('e'));$('acrowns').textContent=String(crownsFor('p'));
+  $('clock').textContent=clockText();$('pcrowns').textContent=String(crownsFor('p'));$('acrowns').textContent=String(crownsFor('e'));
   $('hotseatTopLabel').textContent='🔴 '+localPlayerTwoName+' · '+aiMana.toFixed(1)+'/10 iksir · Sonraki: '+(aiQueue[0]?specs[aiQueue[0]].name:'—');
   $('hotseatBottomLabel').textContent='🔵 '+localPlayerOneName+' · '+mana.toFixed(1)+'/10 iksir · Sonraki: '+(playerQueue[0]?specs[playerQueue[0]].name:'—');
   [...$('hotseatTopHand').children].forEach((b,i)=>{
