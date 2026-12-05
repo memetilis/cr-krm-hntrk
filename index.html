@@ -88,6 +88,12 @@ h1{text-align:center;color:#facc15;margin:0;font-size:24px}
 .news-season{color:#93c5fd;font-weight:bold;margin-top:8px;font-size:10px;letter-spacing:.7px}
 .season-news ul{padding-left:18px;margin:8px 0 2px;line-height:1.5}
 .season-news li{margin:5px 0}
+.news-update-item{padding:7px 0;border-bottom:1px solid #34465e;list-style:none;margin:0!important}
+.news-update-item:last-child{border-bottom:0}
+.news-update-item strong{display:block;color:#facc15;font-size:12px;margin-bottom:3px}
+.news-update-item span{display:block;color:#dbe4ef;font-size:11px;line-height:1.4}
+.news-history-count{font-size:10px;color:#94a3b8;text-align:center;border-top:1px solid #34465e;padding-top:7px;margin-top:5px}
+
 .welcome-tip{background:#24364d;border-radius:8px;padding:8px;color:#fde68a;font-size:12px;line-height:1.4}
 .online-join{display:flex;gap:7px;align-items:center;margin-top:8px}.online-join input{min-width:0;flex:1;text-transform:uppercase}.online-join .action{white-space:nowrap}
 .online-room-badge{margin:8px 0;padding:10px;background:#172554;border:1px solid #60a5fa;border-radius:10px;color:#dbeafe;font-weight:bold;font-size:13px}.online-room-badge strong{font-size:20px;letter-spacing:3px;color:#facc15}.online-room-badge button{margin-left:8px;border:0;border-radius:7px;padding:6px 8px;font-weight:bold;background:#38bdf8;color:#082f49}
@@ -164,7 +170,12 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 <body>
 <div class="app" id="app">
 <div class="brandbar"><h1>👑 ROYAL AI</h1><div class="brand-actions"><button id="profileMenuButton" class="profile-menu-button" style="display:none">👤 Profil</button><button id="newsToggle" class="news-toggle" aria-expanded="false">📰 Haberler</button></div></div>
-<div id="seasonNews" class="season-news" style="display:none"><div class="news-head"><strong>📰 SEZON HABERLERİ</strong><button id="newsClose" aria-label="Kapat">✕</button></div><div class="news-season">ROYAL AI · BU SEZON</div><ul><li>🧊 Buz Ruhu artık alan hasarı veriyor ve 2 saniye donduruyor.</li><li>🧙‍♂️ Buzcu artık normal destelerde de kullanılabilir; isabet ettiği düşmanı 2 saniye %10 yavaşlatır.</li><li>🔒 Goblin Kafesi artık normal maçlarda da kullanılabilir; yıkılınca veya 20 saniye sonra Goblin Dövüşçüsü çıkar.</li><li>☕ Kafe ve kahve temalı kartlar deneme arenalarında kullanılabilir.</li><li>🛠️ Düzenleme modlarında kartları serbestçe deneyebilirsin.</li></ul></div>
+<div id="seasonNews" class="season-news" style="display:none">
+ <div class="news-head"><strong>📰 GÜNCELLEME GEÇMİŞİ</strong><button id="newsClose" aria-label="Kapat">✕</button></div>
+ <div class="news-season">ROYAL AI · SON 10 GÜNCELLEME</div>
+ <ul id="newsUpdateList"></ul>
+ <div id="newsHistoryCount" class="news-history-count">En fazla 10 güncelleme gösterilir.</div>
+</div>
 <div class="top">
  <div class="pill">🔵 <span id="pname">Oyuncu</span><br>👑 <span id="pcrowns">0</span>/3 taç</div>
  <div class="pill">⏱ <span id="clock">2:00</span><br>2 dakika + uzatma</div>
@@ -690,6 +701,40 @@ function copyPlayerId(){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(()=>$('friendStatus').textContent='Oyuncu ID kopyalandı: '+value).catch(()=>$('friendStatus').textContent='ID: '+value);
  else $('friendStatus').textContent='Oyuncu ID: '+value;
 }
+
+
+const ROYAL_NEWS_LIMIT=10;
+const royalNewsUpdates=[
+ {icon:'👥',title:'Aynı cihazda 2 kişilik maç',detail:'İki oyuncu aynı anda kendi kart elini kullanır. Üst ve alt sahalar ayrıdır; emoji çubuğu kapalıdır.'},
+ {icon:'🆔',title:'Oyuncu ID ve arkadaş defteri',detail:'Her oyuncu için sabit ID ve bu cihazda saklanan arkadaş listesi eklendi.'},
+ {icon:'🏅',title:'Günlük görevler ve başarımlar',detail:'Maç, galibiyet ve kart kullanma görevleriyle altın; başarımlarla ek ödüller kazan.'},
+ {icon:'⭐',title:'Oyuncu seviyesi ve XP',detail:'Maçlardan XP kazanılır; seviye yükseldikçe yeni arena görünümleri açılır.'},
+ {icon:'🏟️',title:'Yeni arena görünümleri',detail:'Volkan, Kristal ve Gece arenaları seviye şartlarıyla eklendi.'},
+ {icon:'🌟',title:'Efsanevi kutu',detail:'1.000 altınlık kutudan açılmamış kartlardan bir tanesi çıkar.'},
+ {icon:'🎭',title:'Emoji koleksiyonu',detail:'Üç başlangıç emojisi, üç özel emoji ve 250 altınlık emoji sandığı eklendi.'},
+ {icon:'👤',title:'Oyuncu adı ve profil',detail:'Başlangıçta zorunlu oyuncu adı; ilk isim değişikliği ücretsiz, sonraki değişiklikler 1.000 altın.'},
+ {icon:'🎁',title:'Kart kutuları ve koleksiyon',detail:'Kart açma, kart koleksiyonu ve kutu açılış animasyonları geliştirildi.'},
+ {icon:'⚔️',title:'YZ, Online ve düzenleme modları',detail:'Farklı maç modları, özel deste seçimi ve kupaya etki etmeyen deneme maçları düzenlendi.'}
+];
+function renderRoyalNews(){
+ const list=$('newsUpdateList');
+ if(!list)return;
+ list.innerHTML='';
+ const latest=royalNewsUpdates.slice(0,ROYAL_NEWS_LIMIT);
+ latest.forEach((entry,index)=>{
+  const li=document.createElement('li');
+  li.className='news-update-item';
+  const title=document.createElement('strong');
+  title.textContent=entry.icon+' '+entry.title;
+  const detail=document.createElement('span');
+  detail.textContent=entry.detail;
+  li.append(title,detail);
+  list.appendChild(li);
+ });
+ const count=$('newsHistoryCount');
+ if(count)count.textContent=latest.length+' / '+ROYAL_NEWS_LIMIT+' güncelleme gösteriliyor · En fazla 10 kayıt tutulur.';
+}
+renderRoyalNews();
 
 function profileText(){if($('record'))$('record').textContent='🏆 '+trophies+' kupa · ⭐ Sv. '+currentPlayerLevel()+' · ✅ '+wins+' galibiyet · ❌ '+losses+' mağlubiyet · 🪙 '+coins+' altın';refreshProgressPanels();}
 function updateProfileMenuButton(){
