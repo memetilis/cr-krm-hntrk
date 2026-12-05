@@ -881,7 +881,9 @@ function crownsFor(team){
 }
 function renderPicker(){
  const grid=$('deckGrid');
- const isSecond=deckPickerTarget==='opponent'||deckPickerTarget==='sandboxEnemies';
+ const isLocalP1=deckPickerTarget==='localP1',isLocalP2=deckPickerTarget==='localP2';
+ const isLocalDuelPick=isLocalP1||isLocalP2;
+ const isSecond=deckPickerTarget==='opponent'||deckPickerTarget==='sandboxEnemies'||isLocalP2;
  const isSandboxPick=deckPickerTarget.startsWith('sandbox');
  const activeDeck=isSecond?opponentPickedDeck:pickedDeck;
  const team=isSecond||onlineRole==='guest'?'e':'p';
@@ -899,7 +901,7 @@ function renderPicker(){
   b.classList.toggle('at-limit',!activeDeck.includes(k)&&activeDeck.length>=8);
   attachCardInfo(b,k);
   b.onclick=()=>{
-   if(!isSandboxPick&&!isSecond)upgradeTarget=k;
+   if(!isSandboxPick&&!isSecond&&!isLocalDuelPick)upgradeTarget=k;
    const idx=activeDeck.indexOf(k);
    if(idx>=0)activeDeck.splice(idx,1);
    else if(activeDeck.length<8)activeDeck.push(k);
@@ -911,18 +913,21 @@ function renderPicker(){
  $('deckCount').textContent=String(activeDeck.length);
  $('begin').disabled=activeDeck.length!==8;
  if(onlineFlow&&!onlineNameStep){$('begin').textContent=activeDeck.length===8?'DEVAM ET':'8 KART SEÇMELİSİN';}
+ else if(isLocalP1)$('begin').textContent=activeDeck.length===8?'1. DESTEYİ ONAYLA':'8 KART SEÇMELİSİN';
+ else if(isLocalP2)$('begin').textContent=activeDeck.length===8?'MAÇI BAŞLAT':'8 KART SEÇMELİSİN';
  else if(isSandboxSolo)$('begin').textContent=activeDeck.length===8?'ARENA\'YA GİR':'8 KART SEÇMELİSİN';
  else if(isSandboxFriends)$('begin').textContent=activeDeck.length===8?'DÜŞMAN DESTESİNİ SEÇ':'8 KART SEÇMELİSİN';
  else if(isSandboxEnemies)$('begin').textContent=activeDeck.length===8?'ARENA\'YA GİR':'8 KART SEÇMELİSİN';
  else $('begin').textContent=activeDeck.length===8?'SAVAŞA BAŞLA':'8 KART SEÇMELİSİN';
- $('deckTitle').textContent=onlineFlow?'🌐 ONLINE DESTE SEÇİMİ':isSandboxSolo?'⚔️ HEPSİ DÜŞMAN':isSandboxFriends?'🔵 DOST DESTE SEÇİMİ':isSandboxEnemies?'🔴 DÜŞMAN DESTE SEÇİMİ':isSecond?'🔴 RAKİP DESTE SEÇİMİ':'⚔️ DESTE SEÇİMİ';
- $('deckInstruction').textContent=onlineFlow?'Online maç için aşağıdaki kartlardan tam 8 tane seç.':isSandboxSolo?'Bir deste için tam 8 kart seç. Arenada sekizinin tamamını aynı anda kullanabilirsin.':isSandboxFriends?'Dost takımın için 8 kart seç.':isSandboxEnemies?'Düşman takımın için 8 kart seç.':isSecond?'Rakip için aşağıdaki kartlardan tam 8 tane seç.':'Aşağıdaki kartlardan tam 8 tane seç.';
+ $('deckTitle').textContent=onlineFlow?'🌐 ONLINE DESTE SEÇİMİ':isLocalP1?'🔵 1. OYUNCU DESTE SEÇİMİ':isLocalP2?'🔴 2. OYUNCU DESTE SEÇİMİ':isSandboxSolo?'⚔️ HEPSİ DÜŞMAN':isSandboxFriends?'🔵 DOST DESTE SEÇİMİ':isSandboxEnemies?'🔴 DÜŞMAN DESTE SEÇİMİ':isSecond?'🔴 RAKİP DESTE SEÇİMİ':'⚔️ DESTE SEÇİMİ';
+ $('deckInstruction').textContent=onlineFlow?'Online maç için aşağıdaki kartlardan tam 8 tane seç.':isLocalP1?'1. oyuncu, ilk destesi için 8 kart seç.':isLocalP2?'2. oyuncu, kendi destesi için farklı 8 kart seç.':isSandboxSolo?'Bir deste için tam 8 kart seç. Arenada sekizinin tamamını aynı anda kullanabilirsin.':isSandboxFriends?'Dost takımın için 8 kart seç.':isSandboxEnemies?'Düşman takımın için 8 kart seç.':isSecond?'Rakip için aşağıdaki kartlardan tam 8 tane seç.':'Aşağıdaki kartlardan tam 8 tane seç.';
+ $('localDuelNamePanel').style.display=isLocalP2?'block':'none';
  $('playerName').value=profilePlayerName;$('playerName').style.display='none';
- $('upgradeTarget').parentElement.style.display=(isSecond||isSandboxPick||onlineFlow)?'none':'block';
- $('coinCount').parentElement.style.display=(isSecond||isSandboxPick||onlineFlow)?'none':'block';
- $('upgradeCard').style.display=(isSecond||isSandboxPick||onlineFlow)?'none':'inline-block';
- $('backToModes').textContent=isSandboxEnemies?'← Dost destesine dön':isSandboxSolo||isSandboxFriends?'← Düzenleme seçenekleri':isSecond?'← Kendi desteme dön':'← Oyun moduna dön';
- if(!isSandboxPick&&!isSecond){updateUpgradeUI();profileText();}
+ $('upgradeTarget').parentElement.style.display=(isSecond||isSandboxPick||onlineFlow||isLocalDuelPick)?'none':'block';
+ $('coinCount').parentElement.style.display=(isSecond||isSandboxPick||onlineFlow||isLocalDuelPick)?'none':'block';
+ $('upgradeCard').style.display=(isSecond||isSandboxPick||onlineFlow||isLocalDuelPick)?'none':'inline-block';
+ $('backToModes').textContent=isLocalP2?'← 1. oyuncunun destesi':isLocalP1?'← Oyun moduna dön':isSandboxEnemies?'← Dost destesine dön':isSandboxSolo||isSandboxFriends?'← Düzenleme seçenekleri':isSecond?'← Kendi desteme dön':'← Oyun moduna dön';
+ if(!isSandboxPick&&!isSecond&&!isLocalDuelPick){updateUpgradeUI();profileText();}
 }
 function updateHud(){
  if(sandboxMode){
@@ -933,6 +938,24 @@ function updateHud(){
   [...$('hand').children].forEach(b=>{b.disabled=false;b.classList.remove('unplayable');b.setAttribute('aria-disabled','false');});
   return;
  }
+ if(hotseatMode){
+  $('hotseatControls').style.display='flex';
+  $('manaLabel').textContent='🔵 '+localPlayerOneName+':';$('aiManaLabel').textContent='🔴 '+localPlayerTwoName+':';
+  $('mana').textContent=mana.toFixed(1);$('aimana').textContent=aiMana.toFixed(1);
+  $('manaCap').textContent='/10';$('aiManaCap').textContent='/10';
+  $('pname').textContent=localPlayerOneName;$('opponentLabel').textContent=localPlayerTwoName;
+  $('clock').textContent=clockText();
+  $('pcrowns').textContent=String(crownsFor('e'));$('acrowns').textContent=String(crownsFor('p'));
+  $('hotseatTurnLabel').textContent='Sıra: '+(hotseatTurn==='p'?localPlayerOneName:localPlayerTwoName);
+  $('hotseatSwitch').textContent='Sırayı '+(hotseatTurn==='p'?'2.':'1.')+' oyuncuya devret';
+  [...$('hand').children].forEach((b,i)=>{
+   const card=hotseatTurn==='p'?playerHand[i]:aiHand[i],team=hotseatTurn,available=team==='p'?mana:aiMana;
+   const unavailable=over||!Number.isFinite(cardCost(card,team))||available<cardCost(card,team);
+   b.disabled=false;b.classList.toggle('unplayable',unavailable);b.setAttribute('aria-disabled',String(unavailable));
+  });
+  return;
+ }
+ $('hotseatControls').style.display='none';
  const guestView=onlineRole==='guest'&&onlineStarted;
  $('manaLabel').textContent='🔵 Sen:';$('aiManaLabel').textContent=onlineRole==='host'?'🔴 '+onlineGuestName:guestView?'🔴 '+onlineHostName:'🔴 YZ:';$('manaCap').textContent='/10';$('aiManaCap').textContent='/10';
  $('pname').textContent=guestView?onlineGuestName:pName;
@@ -965,7 +988,7 @@ function renderSandboxHand(){
 function renderHand(){
  if(sandboxMode){renderSandboxHand();renderBattleEmotes();return;}
  const host=$('hand');
- if(onlineRole==='guest'&&onlineStarted){
+ if((onlineRole==='guest'&&onlineStarted)||(hotseatMode&&hotseatTurn==='e')){
   $('nextPreview').innerHTML='Sonraki kart: <span>'+(aiQueue[0]?specs[aiQueue[0]].icon+' '+specs[aiQueue[0]].name:'—')+'</span>';
   host.innerHTML='';
   aiHand.forEach(k=>{const s=specs[k],b=document.createElement('button');b.type='button';b.className='card'+(selected===k?' selected':'');const cost=cardCost(k,'e');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');attachCardInfo(b,k);b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'e'))||aiMana<cardCost(k,'e'))return;selected=k;renderHand();};host.appendChild(b);});renderBattleEmotes();updateHud();return;
@@ -1106,7 +1129,26 @@ function cast(k,x,y,team){
 
 function placePlayerCard(x,y){
  if(over||!selected)return;
- const chosen=selected,sourceCard=chosen==='mirror'?(onlineRole==='guest'?aiLastPlayedCard:lastPlayedCard):chosen;
+ const chosen=selected;
+ if(hotseatMode){
+  const team=hotseatTurn,hand=team==='p'?playerHand:aiHand;
+  const sourceCard=chosen==='mirror'?(team==='p'?lastPlayedCard:aiLastPlayedCard):chosen;
+  if(!hand.includes(chosen)||!sourceCard){$('msg').textContent='Önce kendi elindeki bir kartı seç.';return;}
+  const spec=specs[sourceCard],cost=cardCost(chosen,team),available=team==='p'?mana:aiMana;
+  if(!Number.isFinite(cost)||available<cost){$('msg').textContent='Yeterli iksirin yok.';return;}
+  x=Math.floor(x/CELL)*CELL+CELL/2;y=Math.floor(y/CELL)*CELL+CELL/2;
+  const allowed=team==='p'?(y>=405&&y<=680):(y>=24&&y<=305);
+  if(!allowed){$('msg').textContent=team==='p'?'1. oyuncu yalnızca alt sahaya kart bırakabilir.':'2. oyuncu yalnızca üst sahaya kart bırakabilir.';return;}
+  if(team==='p')mana-=cost;else aiMana-=cost;
+  if(spec.kind==='spell')cast(sourceCard,x,y,team);
+  else{if(sourceCard==='miniPekka')playMiniPekka();spawn(sourceCard,team,x,y);}
+  if(chosen!=='mirror'){if(team==='p')lastPlayedCard=chosen;else aiLastPlayedCard=chosen;}
+  playSound('drop');
+  if(team==='p')cyclePlayer(chosen);
+  else{cycleAI(chosen);selected=aiHand[0]||'';renderHand();}
+  updateHud();return;
+ }
+ const sourceCard=chosen==='mirror'?(onlineRole==='guest'?aiLastPlayedCard:lastPlayedCard):chosen;
  if(!sourceCard){$('msg').textContent='Aynayı kullanmak için önce başka bir kart oyna.';return}
  const s=specs[sourceCard];
  if(onlineRole==='guest'&&onlineStarted){
@@ -1455,6 +1497,7 @@ function aiPlay(){
 }
 
 function startSandbox(mode){
+ hotseatMode=false;localDuelFlow=false;$('hotseatControls').style.display='none';
  sandboxMode=mode;sandboxRunning=false;sandboxSide='p';sandboxPlacementId=0;
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
  playerDeck=(mode==='allEnemies'?sandboxSoloDeck:sandboxFriendDeck).slice();
@@ -1617,7 +1660,7 @@ function retryOnlineQueueSlot(nextSlot,message){
  setTimeout(()=>{if(ticket===onlineQueueTicket&&onlineQueueSearching){onlineQueueRetrying=false;tryOnlineQueueSlot(nextSlot,ticket);}},220);
 }
 function initializeOnlineMatch(){
- sandboxMode=null;sandboxRunning=false;noTrophyMatch=false;pName=onlineRole==='guest'?onlineGuestName:onlineHostName;
+ sandboxMode=null;sandboxRunning=false;hotseatMode=false;$('hotseatControls').style.display='none';noTrophyMatch=false;pName=onlineRole==='guest'?onlineGuestName:onlineHostName;
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
  playerDeck=onlineHostDeck.slice();aiDeck=onlineGuestDeck.slice();
  playerHand=playerDeck.slice(0,4);playerQueue=playerDeck.slice(4);aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);
@@ -1756,9 +1799,45 @@ function applyOnlineState(s){
  if(oldHand!==aiHand.join('|')||oldCosts!==JSON.stringify(aiCardCosts)||oldLast!==aiLastPlayedCard)renderHand();
  updateHud();
 }
-function leaveOnlineToMenu(){closeOnlineSession();$('app').classList.remove('match-active');$('deckSetup').style.display='none';$('emojiChoice').style.display='none';$('modeChoice').style.display='block';$('welcome').style.display='flex';}
+function leaveOnlineToMenu(){hotseatMode=false;$('hotseatControls').style.display='none';closeOnlineSession();$('app').classList.remove('match-active');$('deckSetup').style.display='none';$('emojiChoice').style.display='none';$('modeChoice').style.display='block';$('welcome').style.display='flex';}
 
+function startLocalDuel(){
+ if(localDeckOne.length!==8||localDeckTwo.length!==8)return;
+ const secondName=$('localDuelPlayerTwoName').value.trim();
+ if(!isAllowedPlayerName(secondName)){
+  $('onlineDeckStatus').style.display='block';
+  $('onlineDeckStatus').textContent='2. oyuncunun adı uygun değil. 3–16 karakterli geçerli bir ad yaz.';
+  $('localDuelPlayerTwoName').focus();return;
+ }
+ localPlayerOneName=profilePlayerName;localPlayerTwoName=secondName;
+ playerDeck=localDeckOne.slice();aiDeck=localDeckTwo.slice();
+ playerHand=playerDeck.slice(0,4);playerQueue=playerDeck.slice(4);
+ aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);
+ hotseatMode=true;hotseatTurn='p';localDuelFlow=false;onlineFlow=false;
+ sandboxMode=null;sandboxRunning=false;noTrophyMatch=true;
+ onlineRole=null;onlineStarted=false;
+ pName=localPlayerOneName;selected=playerHand[0]||'';
+ playerCardCosts={};aiCardCosts={};
+ if(playerDeck.includes('ertugrul'))cardCost('ertugrul','p');
+ if(aiDeck.includes('ertugrul'))cardCost('ertugrul','e');
+ lastPlayedCard='';aiLastPlayedCard='';
+ rollingLogs=[];rocketStrikes=[];coffeeZones=[];runnerZones=[];graveyardZones=[];
+ units=[];towers=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];
+ mana=5;aiMana=5;matchTime=120;suddenDeath=false;over=false;matchResult='';aiTimer=99;last=0;
+ makeTowers();
+ $('app').classList.remove('sandbox-active','online-active');$('app').classList.add('match-active');
+ $('sandboxControls').style.display='none';$('hotseatControls').style.display='flex';
+ $('hotseatTurnLabel').textContent='Sıra: '+localPlayerOneName;
+ $('hotseatSwitch').textContent='Sırayı 2. oyuncuya devret';
+ $('nextPreview').style.display='';
+ $('welcome').style.display='none';$('deckSetup').style.display='none';
+ $('hint').textContent='İNTERNETSİZ 2 KİŞİLİK MAÇ · Her oyuncu yalnızca kendi yarı sahasına kart bırakabilir. Sırayı devret düğmesini kullanın.';
+ $('again').textContent='↩ Menüye dön';
+ $('msg').textContent=localPlayerOneName+' başladı. Kart seç ve kendi sahana bırak.';
+ playSound('drop');renderHand();renderBattleEmotes();updateHud();
+}
 function startMatch(){
+ hotseatMode=false;localDuelFlow=false;$('hotseatControls').style.display='none';
  sandboxMode=null;sandboxRunning=false;$('app').classList.remove('sandbox-active');$('sandboxControls').style.display='none';$('nextPreview').style.display='';
  if(pickedDeck.length!==8)return;
  pName=$('playerName').value.trim()||'Oyuncu';
@@ -1850,7 +1929,7 @@ function update(dt){
  }
  mana=Math.min(10,mana+dt*(suddenDeath?.63:.42));
  aiMana=Math.min(10,aiMana+dt*(suddenDeath?.63:.42));
- if(!onlineRole){aiTimer-=dt;if(aiTimer<=0){aiPlay();aiTimer=(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1;}}
+ if(!onlineRole&&!hotseatMode){aiTimer-=dt;if(aiTimer<=0){aiPlay();aiTimer=(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1;}}
  const beforeP=livingTowers('p').length,beforeE=livingTowers('e').length;
  updateUnits(dt);updateDeployAndProjectiles(dt);updateCoffeeZones(dt);updateSpecialSpells(dt);updateTowers(dt);updateArrows(dt);
  poisonZones.forEach(z=>{
@@ -2003,8 +2082,8 @@ function draw(){
  for(let row=0;row<=GRID_ROWS;row++){const y=row*CELL;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
  for(let col=0;col<=GRID_COLS;col++){const x=col*CELL;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
  g.fillStyle='#fff';g.font='bold 13px Arial';g.textAlign='center';g.textBaseline='alphabetic';
- g.fillText(sandboxMode?(sandboxMode==='allEnemies'?'HEPSİ DÜŞMAN':'DOSTLAR VS DÜŞMANLAR'):onlineRole?'ONLINE · '+(onlineRole==='host'?'ODA SAHİBİ':'MİSAFİR'):'YAPAY ZEKÂ',198,20);
- g.fillText(sandboxMode?'KARTLARI SEÇ VE ARENAYA BIRAK':onlineStarted?(onlineRole==='guest'?(onlineGuestName+' VS '+onlineHostName):(onlineHostName+' VS '+onlineGuestName)).toUpperCase():pName.toUpperCase(),198,696);
+ g.fillText(hotseatMode?'YEREL · 2 OYUNCU':sandboxMode?(sandboxMode==='allEnemies'?'HEPSİ DÜŞMAN':'DOSTLAR VS DÜŞMANLAR'):onlineRole?'ONLINE · '+(onlineRole==='host'?'ODA SAHİBİ':'MİSAFİR'):'YAPAY ZEKÂ',198,20);
+ g.fillText(hotseatMode?(localPlayerOneName+' VS '+localPlayerTwoName).toUpperCase():sandboxMode?'KARTLARI SEÇ VE ARENAYA BIRAK':onlineStarted?(onlineRole==='guest'?(onlineGuestName+' VS '+onlineHostName):(onlineHostName+' VS '+onlineGuestName)).toUpperCase():pName.toUpperCase(),198,696);
  const guestPerspective=onlineRole==='guest'&&onlineStarted;
  const screenObjects=list=>guestPerspective?list.map(o=>({...o,y:viewY(o.y)})):list;
  if(!sandboxMode)screenObjects(towers.slice().sort((a,b)=>a.y-b.y)).forEach(drawTower);
@@ -2049,7 +2128,7 @@ function draw(){
   g.fillStyle='#fff';g.font='bold 32px Arial';g.textAlign='center';
   const onlineMatch=!!(onlineRole&&onlineStarted);
   const localResult=onlineRole==='guest'&&onlineStarted?(matchResult==='win'?'loss':matchResult==='loss'?'win':matchResult):matchResult;
-  const resultText=localResult==='win'?'ZAFER!':localResult==='draw'?'BERABERE':onlineMatch?'AĞLAAA 🥱🥱🥱 ZIRLAA':'YENİLGİ';
+  const resultText=hotseatMode?(localResult==='win'?localPlayerOneName.toUpperCase()+' KAZANDI':localResult==='loss'?localPlayerTwoName.toUpperCase()+' KAZANDI':'BERABERE'):localResult==='win'?'ZAFER!':localResult==='draw'?'BERABERE':onlineMatch?'AĞLAAA 🥱🥱🥱 ZIRLAA':'YENİLGİ';
   g.font=resultText.length>12?'bold 21px Arial':'bold 32px Arial';
   g.fillText(resultText,198,355);
  }
@@ -2100,6 +2179,16 @@ updateProfileMenuButton();
 
 let gameMode='ai';
 $('chooseAI').onclick=()=>{closeOnlineSession();gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
+$('chooseLocalDuel').onclick=()=>{
+ closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
+ localDeckOne=[];localDeckTwo=[];pickedDeck=[];opponentPickedDeck=[];deckPickerTarget='localP1';
+ openEmojiPicker(()=>{
+  $('deckSetup').style.display='block';$('localDuelNamePanel').style.display='none';
+  $('onlineDeckStatus').style.display='none';$('deckGrid').style.display='grid';
+  $('deckCount').parentElement.style.display='block';$('begin').disabled=true;
+  $('begin').textContent='8 KART SEÇMELİSİN';renderPicker();
+ });
+};
 $('chooseOnline').onclick=()=>{
  closeOnlineSession();onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;
  deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];customOpponentUnlocked=false;
@@ -2159,6 +2248,23 @@ $('backToModes').onclick=()=>{
  }
 };
 function continueDeckSelection(){
+ if(localDuelFlow){
+  if(deckPickerTarget==='localP1'){
+   if(pickedDeck.length!==8)return;
+   localDeckOne=pickedDeck.slice();deckPickerTarget='localP2';pickedDeck=[];opponentPickedDeck=[];
+   $('localDuelPlayerTwoName').value='';$('onlineDeckStatus').style.display='none';
+   $('localDuelNamePanel').style.display='block';
+   renderPicker();$('msg').textContent='1. oyuncunun destesi hazır. Şimdi 2. oyuncu kendi adını ve destesini seçsin.';
+   $('localDuelPlayerTwoName').focus();return;
+  }
+  if(deckPickerTarget==='localP2'){
+   if(pickedDeck.length!==8)return;
+   if(!isAllowedPlayerName($('localDuelPlayerTwoName').value.trim())){
+    $('onlineDeckStatus').style.display='block';$('onlineDeckStatus').textContent='2. oyuncu için geçerli bir ad yazmalısın.';return;
+   }
+   localDeckTwo=pickedDeck.slice();startLocalDuel();return;
+  }
+ }
  if(onlineFlow){
   if(pickedDeck.length!==8)return;
   onlineLocalDeck=pickedDeck.slice();onlineLocalName=profilePlayerName;
@@ -2200,6 +2306,13 @@ function continueDeckSelection(){
  startMatch();
 }
 $('begin').onclick=continueDeckSelection;
+$('hotseatSwitch').onclick=()=>{
+ if(!hotseatMode||over)return;
+ hotseatTurn=hotseatTurn==='p'?'e':'p';
+ selected=hotseatTurn==='p'?(playerHand[0]||''):(aiHand[0]||'');
+ renderHand();updateHud();
+ $('msg').textContent='Sıra '+(hotseatTurn==='p'?localPlayerOneName:localPlayerTwoName)+' oyuncusunda. Yalnızca kendi sahana kart bırak.';
+};
 $('sandboxRun').onclick=()=>{
  sandboxRunning=!sandboxRunning;
  $('sandboxRun').textContent=sandboxRunning?'⏸ DURDUR':'▶ BAŞLAT';
@@ -2226,6 +2339,11 @@ $('playerName').addEventListener('keydown',e=>{if(e.key==='Enter'&&pickedDeck.le
 $('onlinePlayerName').addEventListener('input',()=>{if(onlineFlow&&onlineNameStep&&!onlineQueueSearching)$('begin').disabled=!$('onlinePlayerName').value.trim();});
 $('onlinePlayerName').addEventListener('keydown',e=>{if(e.key==='Enter'&&onlineFlow&&onlineNameStep&&$('onlinePlayerName').value.trim())continueDeckSelection();});
 $('again').onclick=()=>{
+ if(hotseatMode){
+  hotseatMode=false;localDuelFlow=false;$('hotseatControls').style.display='none';$('app').classList.remove('match-active');
+  $('welcome').style.display='flex';$('nameChoice').style.display='none';$('modeChoice').style.display='block';$('deckSetup').style.display='none';$('emojiChoice').style.display='none';
+  $('again').textContent='↻ Deste / yeniden başlat';$('msg').textContent='Yerel maçtan çıkıldı.';return;
+ }
  if(onlineRole){closeOnlineSession();$('app').classList.remove('match-active');$('welcome').style.display='flex';$('nameChoice').style.display='none';$('emojiChoice').style.display='none';$('modeChoice').style.display='block';$('deckSetup').style.display='none';$('msg').textContent='Online maçtan ayrıldın.';return;}
  if(sandboxMode){startSandbox(sandboxMode);return;}
  over=true;$('app').classList.remove('match-active');$('seasonNews').style.display='none';$('welcome').style.display='flex';
