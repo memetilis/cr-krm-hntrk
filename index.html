@@ -122,6 +122,19 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .pick-card.chosen{border-color:#facc15;background:#465673;box-shadow:inset 0 0 0 1px #facc15}
 .pick-card:disabled{opacity:.45}
 .pick-card.at-limit{opacity:.55}
+.pick-card.locked-card{position:relative;overflow:hidden;opacity:1!important;filter:saturate(.65)}
+.pick-card.locked-card .locked-card-content{opacity:.42}
+.pick-card-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b12207a;font-size:36px;opacity:.82;pointer-events:none;text-shadow:0 3px 8px #000}
+.pick-card.locked-card:active .pick-card-lock{transform:scale(1.08)}
+.box-unlock-stage{position:relative;display:flex;align-items:center;justify-content:center;height:130px}
+.box-unlock-lock{font-size:86px;position:relative;z-index:2;filter:drop-shadow(0 10px 10px #0009)}
+.box-animation.opening .box-unlock-lock{animation:lockShake .12s linear 5}
+.box-animation.revealed .box-unlock-lock{animation:lockUnlock .65s ease forwards}
+.unlock-particle{position:absolute;left:50%;top:50%;font-size:27px;opacity:0;pointer-events:none}
+.box-animation.revealed .unlock-particle{animation:unlockBurst .85s ease-out forwards}
+@keyframes lockShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) translateY(-3px)}75%{transform:rotate(12deg) translateY(-3px)}}
+@keyframes lockUnlock{0%{transform:scale(1) rotate(0);opacity:1}35%{transform:scale(1.35) rotate(-15deg);opacity:1}65%{transform:scale(.7) rotate(12deg);opacity:.6}100%{transform:scale(1.15);opacity:0}}
+@keyframes unlockBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(160deg) scale(1.15)}}
 .card.unplayable{opacity:.42}
 .card-info-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#020617dd;z-index:20}
 .card-info-panel{width:min(100%,390px);max-height:88vh;overflow-y:auto;background:#263449;border:2px solid #a78bfa;border-radius:16px;padding:17px;box-shadow:0 16px 48px #000b;text-align:center}
@@ -292,7 +305,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    </div>
    <div id="boxAnimation" class="box-animation" aria-live="polite">
     <div class="box-animation-card">
-     <div id="boxAnimIcon" class="box-anim-icon">📦</div>
+     <div id="boxAnimIcon" class="box-unlock-stage"><span class="box-unlock-lock">🔒</span></div>
      <div id="boxAnimTitle" class="box-anim-title">KUTU AÇILIYOR!</div>
      <div id="boxAnimSubtitle" class="box-anim-subtitle">Bakalım içinden ne çıkacak…</div>
      <div id="boxAnimRewards" class="box-anim-rewards"></div>
