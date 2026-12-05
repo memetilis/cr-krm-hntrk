@@ -483,9 +483,9 @@ function updateProfileMenuButton(){
  button.textContent='👤 '+(profilePlayerName||'Profil');$('pname').textContent=profilePlayerName||'Oyuncu';
 }
 function isAllowedPlayerName(value){
- const name=String(value||'').trim().replace(/\\s+/g,' ');
- if(name.length<3||name.length>16||!/^[\\p{L}\\p{N} _-]+$/u.test(name))return false;
- const normalized=name.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/ı/g,'i');
+ const name=String(value||'').trim().replace(/\s+/g,' ');
+ if(name.length<3||name.length>16||!/^[A-Za-zÇĞİÖŞÜçğıöşü0-9 _-]+$/.test(name))return false;
+ const normalized=name.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
  const tokens=normalized.split(/[ _-]+/).filter(Boolean);
  const blocked=['amk','aq','orospu','siktir','yarrak','pic','ibne','pezevenk','yavsak','kahpe','fuck','shit','bitch','dick','asshole','motherfucker','porn','porno'];
  if(tokens.some(t=>blocked.includes(t)))return false;
@@ -493,7 +493,7 @@ function isAllowedPlayerName(value){
  return !blocked.some(t=>t.length>=4&&compact.includes(t));
 }
 function saveInitialPlayerName(){
- const value=$('startPlayerName').value.trim().replace(/\\s+/g,' ');
+ const value=$('startPlayerName').value.trim().replace(/\s+/g,' ');
  if(!isAllowedPlayerName(value)){$('nameStatus').textContent='Bu isim uygun değil. 3–16 karakterli, kurallara uygun başka bir isim dene.';return;}
  profilePlayerName=value;pName=value;$('playerName').value=value;
  saveProfile();updateProfileMenuButton();profileText();
@@ -507,7 +507,7 @@ function openNameEditor(){
  $('nameEditOverlay').style.display='flex';$('newPlayerName').focus();
 }
 function saveChangedPlayerName(){
- const value=$('newPlayerName').value.trim().replace(/\\s+/g,' ');
+ const value=$('newPlayerName').value.trim().replace(/\s+/g,' ');
  if(!isAllowedPlayerName(value)){$('nameEditStatus').textContent='Bu isim uygun değil. Başka bir isim dene.';return;}
  if(value===profilePlayerName){$('nameEditOverlay').style.display='none';return;}
  if(nameChangeUsed&&coins<1000){$('nameEditStatus').textContent='İsim değiştirmek için 1.000 altın gerekiyor. Mevcut altının: '+coins;return;}
