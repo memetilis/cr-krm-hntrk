@@ -75,6 +75,19 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .app.sandbox-active .card{min-height:68px;font-size:11px}
 .app.sandbox-active .actions #mode{display:none}
 @media(max-width:370px){.app.sandbox-active .hand{gap:4px}.app.sandbox-active .card{font-size:10px;padding:5px 1px}}
+.box-animation{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:#020617ed;backdrop-filter:blur(5px)}
+.box-animation.show{display:flex}
+.box-animation-card{width:min(100%,360px);padding:24px 18px;border:2px solid #facc15;border-radius:20px;background:radial-gradient(circle at 50% 12%,#475569,#172033 72%);box-shadow:0 0 45px #facc1544;text-align:center}
+.box-anim-icon{font-size:88px;line-height:1.25;filter:drop-shadow(0 12px 12px #0009);transform-origin:50% 85%}
+.box-animation.opening .box-anim-icon{animation:boxRattle .12s linear 5,boxPop .55s ease .6s both}
+.box-anim-title{margin:10px 0;color:#fde68a;font-size:22px;font-weight:900;letter-spacing:1px}
+.box-anim-subtitle{color:#cbd5e1;font-size:13px}
+.box-anim-rewards{display:flex;flex-direction:column;gap:8px;margin-top:14px;opacity:0;transform:translateY(18px) scale(.94)}
+.box-animation.revealed .box-anim-rewards{animation:boxRewards .45s ease forwards}
+.box-reward{padding:9px 10px;border:1px solid #facc15;border-radius:10px;background:#334155;color:#fff;font-weight:bold;font-size:15px}
+@keyframes boxRattle{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-9deg) translateY(-5px)}75%{transform:rotate(9deg) translateY(-5px)}}
+@keyframes boxPop{0%{transform:scale(1) rotate(0)}55%{transform:scale(1.5) rotate(-10deg)}100%{transform:scale(1.25) rotate(0);filter:drop-shadow(0 0 24px #fde68a)}}
+@keyframes boxRewards{to{opacity:1;transform:translateY(0) scale(1)}}
 </style>
 </head>
 <body>
@@ -127,6 +140,14 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button class="pick-card" id="woodBox">📦 TAHTA KUTU<br><span class="cost">100 altın · 1 kart</span></button>
     <button class="pick-card" id="silverBox">🥈 GÜMÜŞ KUTU<br><span class="cost">250 altın · 2 kart</span></button>
     <button class="pick-card" id="goldBox">🥇 ALTIN KUTU<br><span class="cost">500 altın · 3 kart</span></button>
+   </div>
+   <div id="boxAnimation" class="box-animation" aria-live="polite">
+    <div class="box-animation-card">
+     <div id="boxAnimIcon" class="box-anim-icon">📦</div>
+     <div id="boxAnimTitle" class="box-anim-title">KUTU AÇILIYOR!</div>
+     <div id="boxAnimSubtitle" class="box-anim-subtitle">Bakalım içinden ne çıkacak…</div>
+     <div id="boxAnimRewards" class="box-anim-rewards"></div>
+    </div>
    </div>
    <p id="boxResult" class="deck-status">Kutudan çıkan kartlar burada görünecek.</p>
    <h3 style="color:#fde68a;margin:12px 0 5px">🃏 Kart Koleksiyonum</h3>
@@ -330,7 +351,7 @@ let mana=5,pName='Oyuncu',over=true,level=1,aiTimer=2.7,last=0;
 let matchTime=120,suddenDeath=false,poisonZones=[],themeIndex=0,matchResult='';
 const arenaThemes=[{name:'Orman',grass:'#65a85e',water:'#3b82a6',bridge:'#8b6a45'},{name:'Çöl',grass:'#b99a58',water:'#3988a8',bridge:'#80552f'},{name:'Buz',grass:'#8db9c9',water:'#3976a8',bridge:'#b5cbd5'}];
 let trophies=0,coins=100,wins=0,losses=0,cardLevels={},upgradeTarget='';
-const starterCards=['knight','archer','giant','miniPekka','hogRider','musketeer','skeleton','fireball'];
+const starterCards=['knight','archer','giant','miniPekka','fireball','arrows','skeleton','cannon'];
 let unlockedCards=[],cardCopies={};
 let playerCardCosts={},aiCardCosts={};
 function rollErtugrulCost(){return [5,6,7][Math.floor(Math.random()*3)];}
@@ -364,8 +385,10 @@ try{
  trophies=Number(saved.trophies)||0;coins=Number.isFinite(Number(saved.coins))?Number(saved.coins):100;
  wins=Number(saved.wins)||0;losses=Number(saved.losses)||0;
  cardLevels=saved.cardLevels&&typeof saved.cardLevels==='object'?saved.cardLevels:{};
- unlockedCards=Array.isArray(saved.unlockedCards)?saved.unlockedCards.filter(k=>allCards.includes(k)):(Object.keys(saved).length?allCards.slice():starterCards.slice());
  cardCopies=saved.cardCopies&&typeof saved.cardCopies==='object'?saved.cardCopies:{};
+ const previouslyUnlocked=Array.isArray(saved.unlockedCards)?saved.unlockedCards:[];
+ unlockedCards=Array.from(new Set(previouslyUnlocked.filter(k=>allCards.includes(k)&&(starterCards.includes(k)||(Number(cardCopies[k])||0)>0))));
+ starterCards.forEach(k=>{if(!unlockedCards.includes(k))unlockedCards.push(k);});
 }catch(e){unlockedCards=starterCards.slice();cardCopies={};}
 function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies}))}catch(e){}}
 function profileText(){if($('record'))$('record').textContent='🏆 '+trophies+' kupa · ✅ '+wins+' galibiyet · ❌ '+losses+' mağlubiyet · 🪙 '+coins+' altın'}
@@ -387,6 +410,28 @@ function refreshBoxShop(){
  $('boxGoldStatus').textContent='🪙 Altın: '+coins;
  renderCardCollection();
 }
+let boxAnimationTimers=[];
+function showBoxOpeningAnimation(boxType,rewards){
+ boxAnimationTimers.forEach(clearTimeout);boxAnimationTimers=[];
+ const el=$('boxAnimation');
+ const icon=boxType==='gold'?'🥇📦':boxType==='silver'?'🥈📦':'📦';
+ $('boxAnimIcon').textContent=icon;
+ $('boxAnimTitle').textContent='KUTU AÇILIYOR!';
+ $('boxAnimSubtitle').textContent='Bakalım içinden ne çıkacak…';
+ $('boxAnimRewards').innerHTML='';
+ el.classList.remove('opening','revealed');el.classList.add('show');
+ boxAnimationTimers.push(setTimeout(()=>el.classList.add('opening'),180));
+ boxAnimationTimers.push(setTimeout(()=>{
+  $('boxAnimIcon').textContent='🎉';
+  $('boxAnimTitle').textContent='KUTU AÇILDI!';
+  $('boxAnimSubtitle').textContent='İşte kazandığın kartlar!';
+  $('boxAnimRewards').innerHTML=rewards.map(r=>'<div class="box-reward">'+r+'</div>').join('');
+  el.classList.add('revealed');
+ },1050));
+ boxAnimationTimers.push(setTimeout(()=>{
+  el.classList.remove('show','opening','revealed');
+ },3800));
+}
 function openCardBox(boxType){
  const boxes={wood:{price:100,count:1,name:'Tahta Kutu'},silver:{price:250,count:2,name:'Gümüş Kutu'},gold:{price:500,count:3,name:'Altın Kutu'}};
  const box=boxes[boxType];if(!box)return;
@@ -400,7 +445,7 @@ function openCardBox(boxType){
   const isNew=!unlockedCards.includes(card);
   if(isNew){unlockedCards.push(card);cardLevels[card]=cardLevels[card]||1;cardCopies[card]=1;}
   else{
-   cardCopies[card]=(Number(cardCopies[card])||1)+1;
+   cardCopies[card]=(Number(cardCopies[card])||0)+1;
    const level=cardLevels[card]||1;
    if(level<5)cardLevels[card]=level+1;
    else coins+=50;
@@ -408,8 +453,9 @@ function openCardBox(boxType){
   rewards.push((isNew?'🆕 ':'⭐ ')+specs[card].icon+' '+specs[card].name+(isNew?' · YENİ KART':' · KART SEVİYESİ '+(cardLevels[card]||5)));
  }
  saveProfile();profileText();refreshBoxShop();
- $('boxResult').textContent='🎉 '+box.name+' açıldı! '+rewards.join('  |  ')+(coins>0?'':'');
+ $('boxResult').textContent='🎉 '+box.name+' açıldı! '+rewards.join('  |  ');
  $('woodBox').disabled=coins<100;$('silverBox').disabled=coins<250;$('goldBox').disabled=coins<500;
+ showBoxOpeningAnimation(boxType,rewards);
 }
 function makeTowers(){
  towers=[];
