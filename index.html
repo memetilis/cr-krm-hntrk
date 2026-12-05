@@ -2167,7 +2167,7 @@ $('cancelNameEdit').onclick=()=>{$('nameEditOverlay').style.display='none';};
 $('newPlayerName').addEventListener('keydown',e=>{if(e.key==='Enter')saveChangedPlayerName();});
 $('buyEmojiChest').onclick=buyEmojiChest;
 $('emojiContinue').onclick=completeEmojiChoice;
-$('emojiBack').onclick=()=>{$('emojiChoice').style.display='none';$('modeChoice').style.display='block';emojiFlowCallback=null;};
+$('emojiBack').onclick=()=>{$('emojiChoice').style.display='none';$('modeChoice').style.display='block';emojiFlowCallback=null;localDuelFlow=false;localDeckOne=[];localDeckTwo=[];};
 $('openEmojiCollection').onclick=()=>openEmojiPicker(null);
 if(profilePlayerName){
  $('nameChoice').style.display='none';$('modeChoice').style.display='block';
@@ -2178,7 +2178,7 @@ if(profilePlayerName){
 updateProfileMenuButton();
 
 let gameMode='ai';
-$('chooseAI').onclick=()=>{closeOnlineSession();gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
+$('chooseAI').onclick=()=>{closeOnlineSession();localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
 $('chooseLocalDuel').onclick=()=>{
  closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
  localDeckOne=[];localDeckTwo=[];pickedDeck=[];opponentPickedDeck=[];deckPickerTarget='localP1';
@@ -2190,7 +2190,7 @@ $('chooseLocalDuel').onclick=()=>{
  });
 };
 $('chooseOnline').onclick=()=>{
- closeOnlineSession();onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;
+ closeOnlineSession();localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;
  deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];customOpponentUnlocked=false;
  openEmojiPicker(()=>{
   $('deckSetup').style.display='block';$('onlineDeckStatus').style.display='none';$('onlineNamePanel').style.display='none';
@@ -2349,7 +2349,7 @@ $('onlinePlayerName').addEventListener('input',()=>{if(onlineFlow&&onlineNameSte
 $('onlinePlayerName').addEventListener('keydown',e=>{if(e.key==='Enter'&&onlineFlow&&onlineNameStep&&$('onlinePlayerName').value.trim())continueDeckSelection();});
 $('again').onclick=()=>{
  if(hotseatMode){
-  hotseatMode=false;localDuelFlow=false;$('hotseatControls').style.display='none';$('app').classList.remove('match-active');
+  hotseatMode=false;localDuelFlow=false;localDeckOne=[];localDeckTwo=[];$('hotseatControls').style.display='none';$('app').classList.remove('match-active');
   $('welcome').style.display='flex';$('nameChoice').style.display='none';$('modeChoice').style.display='block';$('deckSetup').style.display='none';$('emojiChoice').style.display='none';
   $('again').textContent='↻ Deste / yeniden başlat';$('msg').textContent='Yerel maçtan çıkıldı.';return;
  }
