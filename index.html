@@ -1917,12 +1917,14 @@ function startLocalDuel(){
  $('app').classList.remove('sandbox-active','online-active');$('app').classList.add('match-active','hotseat-active');
  $('sandboxControls').style.display='none';$('hotseatControls').style.display='none';
  $('hotseatTopPanel').style.display='block';$('hotseatBottomLabel').style.display='block';
- $('battleEmotes').style.display='none';$('nextPreview').style.display='none';
+ $('battleEmotes').innerHTML='';$('battleEmotes').style.display='none';
+ $('emoteBubble').classList.remove('show');$('emoteBubble').innerHTML='';
+ $('nextPreview').style.display='none';
  $('welcome').style.display='none';$('deckSetup').style.display='none';
  $('hint').textContent='İNTERNETSİZ 2 KİŞİLİK MAÇ · Üstteki oyuncu üst sahaya, alttaki oyuncu alt sahaya istediği zaman kart bırakabilir. İki el ve iksir birbirinden bağımsızdır.';
  $('again').textContent='↩ Menüye dön';
  $('msg').textContent=localPlayerOneName+' başladı. Kart seç ve kendi sahana bırak.';
- playSound('drop');renderHand();renderBattleEmotes();updateHud();
+ playSound('drop');renderHand();updateHud();
 }
 function startMatch(){
  hotseatMode=false;localDuelFlow=false;$('hotseatControls').style.display='none';
@@ -2269,13 +2271,15 @@ let gameMode='ai';
 $('chooseAI').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
 $('chooseLocalDuel').onclick=()=>{
  closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
+ $('app').classList.remove('hotseat-active');
+ $('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';
+ $('emojiChoice').style.display='none';$('battleEmotes').style.display='none';$('emoteBubble').classList.remove('show');
  localDeckOne=[];localDeckTwo=[];pickedDeck=[];opponentPickedDeck=[];deckPickerTarget='localP1';
- openEmojiPicker(()=>{
-  $('deckSetup').style.display='block';$('localDuelNamePanel').style.display='none';
-  $('onlineDeckStatus').style.display='none';$('deckGrid').style.display='grid';
-  $('deckCount').parentElement.style.display='block';$('begin').disabled=true;
-  $('begin').textContent='8 KART SEÇMELİSİN';renderPicker();
- });
+ $('modeChoice').style.display='none';$('deckSetup').style.display='block';
+ $('localDuelNamePanel').style.display='none';$('onlineDeckStatus').style.display='none';
+ $('deckGrid').style.display='grid';$('deckCount').parentElement.style.display='block';
+ $('begin').disabled=true;$('begin').textContent='8 KART SEÇMELİSİN';
+ $('backToModes').textContent='← Oyun moduna dön';renderPicker();
 };
 $('chooseOnline').onclick=()=>{
  closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;
