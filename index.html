@@ -286,7 +286,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <p id="emojiCounter" class="deck-status">Seçilen emoji: 0/4</p>
    <div id="emojiGrid" class="emoji-grid"></div>
    <div class="emoji-chest-row">
-    <button class="action" id="buyEmojiChest">🎁 Emoji Sandığı · 250 altın</button>
+    <button class="action" id="buyEmojiChest">🎁 Emoji Sandığı · 50 altın</button>
     <strong id="emojiGoldStatus" class="cost">🪙 100 altın</strong>
    </div>
    <p id="emojiChestStatus" class="emoji-chest-status">Sandıktan 3 özel emojiden biri çıkar.</p>
@@ -821,8 +821,8 @@ function renderEmojiPicker(){
  $('emojiCounter').textContent='Seçilen emoji: '+selectedEmotes.length+'/4 · En az 1';
  $('emojiGoldStatus').textContent='🪙 '+coins+' altın';
  const locked=emojiCatalog.filter(e=>!e.free&&!unlockedEmotes.includes(e.id));
- $('buyEmojiChest').disabled=coins<250||locked.length===0;
- $('buyEmojiChest').textContent=locked.length?'🎁 Emoji Sandığı · 250 altın':'✅ Tüm emojiler açıldı';
+ $('buyEmojiChest').disabled=coins<50||locked.length===0;
+ $('buyEmojiChest').textContent=locked.length?'🎁 Emoji Sandığı · 50 altın':'✅ Tüm emojiler açıldı';
  $('emojiContinue').disabled=selectedEmotes.length<1;$('emojiContinue').textContent='DEVAM ET ('+selectedEmotes.length+'/4)';
 }
 function openEmojiPicker(nextAction=null){
@@ -842,8 +842,8 @@ function completeEmojiChoice(){
 function buyEmojiChest(){
  const locked=emojiCatalog.filter(e=>!e.free&&!unlockedEmotes.includes(e.id));
  if(!locked.length){$('emojiChestStatus').textContent='Üç özel emojinin tamamını açtın!';return;}
- if(coins<250){$('emojiChestStatus').textContent='Emoji sandığı için 250 altın gerekiyor.';return;}
- coins-=250;const prize=locked[Math.floor(Math.random()*locked.length)];
+ if(coins<50){$('emojiChestStatus').textContent='Emoji sandığı için 50 altın gerekiyor.';return;}
+ coins-=50;const prize=locked[Math.floor(Math.random()*locked.length)];
  unlockedEmotes.push(prize.id);saveProfile();profileText();renderEmojiPicker();
  $('emojiChestStatus').textContent='🎉 Sandıktan "'+prize.label+'" çıktı! Koleksiyonuna eklendi.';
 }
