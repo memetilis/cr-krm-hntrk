@@ -110,6 +110,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <p class="welcome-tip">💡 Kart açıklamalarına ulaşmak için telefonda basılı tut, bilgisayarda sağ tıkla.</p>
    <button class="start" id="chooseAI">🤖 YZ'ye Karşı</button>
    <button class="start" id="chooseOnline" style="margin-top:8px;background:#38bdf8">🌐 Online</button>
+   <button class="start" id="openBoxShop" style="margin-top:8px;background:#a855f7">🎁 Kart Kutuları</button>
    <button class="action" id="openCode" style="margin-top:10px">🔐 Kod gir</button>
    <div id="codeEntry" style="display:none;margin-top:10px">
     <input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false">
@@ -117,6 +118,21 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <p id="codeStatus" class="deck-status"></p>
    </div>
    <p id="onlineNote" class="deck-status">Online'a bas, 8 kartını seç ve zorunlu oyuncu adını gir. Sistem seni otomatik eşleştirsin.</p>
+  </div>
+  <div id="boxShop" style="display:none">
+   <h2>🎁 KART KUTULARI</h2>
+   <p>Bir kutu seç, altınla satın al ve içinden çıkan rastgele kartı koleksiyonuna ekle.</p>
+   <p id="boxGoldStatus" class="deck-status">🪙 Altın: 100</p>
+   <div class="deck-grid">
+    <button class="pick-card" id="woodBox">📦 TAHTA KUTU<br><span class="cost">100 altın · 1 kart</span></button>
+    <button class="pick-card" id="silverBox">🥈 GÜMÜŞ KUTU<br><span class="cost">250 altın · 2 kart</span></button>
+    <button class="pick-card" id="goldBox">🥇 ALTIN KUTU<br><span class="cost">500 altın · 3 kart</span></button>
+   </div>
+   <p id="boxResult" class="deck-status">Kutudan çıkan kartlar burada görünecek.</p>
+   <h3 style="color:#fde68a;margin:12px 0 5px">🃏 Kart Koleksiyonum</h3>
+   <p id="collectionStatus" class="deck-status"></p>
+   <div id="collectionGrid" class="deck-grid"></div>
+   <button class="action" id="boxBack" style="margin-top:8px">← Ana menü</button>
   </div>
   <div id="codeChoice" style="display:none">
    <h2>🔐 ÖZEL MOD</h2>
@@ -314,6 +330,8 @@ let mana=5,pName='Oyuncu',over=true,level=1,aiTimer=2.7,last=0;
 let matchTime=120,suddenDeath=false,poisonZones=[],themeIndex=0,matchResult='';
 const arenaThemes=[{name:'Orman',grass:'#65a85e',water:'#3b82a6',bridge:'#8b6a45'},{name:'Çöl',grass:'#b99a58',water:'#3988a8',bridge:'#80552f'},{name:'Buz',grass:'#8db9c9',water:'#3976a8',bridge:'#b5cbd5'}];
 let trophies=0,coins=100,wins=0,losses=0,cardLevels={},upgradeTarget='';
+const starterCards=['knight','archer','giant','miniPekka','hogRider','musketeer','skeleton','fireball'];
+let unlockedCards=[],cardCopies={};
 let playerCardCosts={},aiCardCosts={};
 function rollErtugrulCost(){return [5,6,7][Math.floor(Math.random()*3)];}
 function cardCost(k,team='p'){
@@ -341,10 +359,58 @@ function playSound(type){
   osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.16);
  }catch(e){}
 }
-try{const saved=JSON.parse(localStorage.getItem('royalAIProfile')||'{}');trophies=Number(saved.trophies)||0;coins=Number.isFinite(Number(saved.coins))?Number(saved.coins):100;wins=Number(saved.wins)||0;losses=Number(saved.losses)||0;cardLevels=saved.cardLevels&&typeof saved.cardLevels==='object'?saved.cardLevels:{}}catch(e){}
-function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels}))}catch(e){}}
+try{
+ const saved=JSON.parse(localStorage.getItem('royalAIProfile')||'{}');
+ trophies=Number(saved.trophies)||0;coins=Number.isFinite(Number(saved.coins))?Number(saved.coins):100;
+ wins=Number(saved.wins)||0;losses=Number(saved.losses)||0;
+ cardLevels=saved.cardLevels&&typeof saved.cardLevels==='object'?saved.cardLevels:{};
+ unlockedCards=Array.isArray(saved.unlockedCards)?saved.unlockedCards.filter(k=>allCards.includes(k)):(Object.keys(saved).length?allCards.slice():starterCards.slice());
+ cardCopies=saved.cardCopies&&typeof saved.cardCopies==='object'?saved.cardCopies:{};
+}catch(e){unlockedCards=starterCards.slice();cardCopies={};}
+function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies}))}catch(e){}}
 function profileText(){if($('record'))$('record').textContent='🏆 '+trophies+' kupa · ✅ '+wins+' galibiyet · ❌ '+losses+' mağlubiyet · 🪙 '+coins+' altın'}
 function updateUpgradeUI(){if(!$('upgradeTarget'))return;const lv=cardLevels[upgradeTarget]||1;$('upgradeTarget').textContent=upgradeTarget?specs[upgradeTarget].name:'Henüz seçilmedi';$('upgradeLevel').textContent=String(lv);$('coinCount').textContent=String(coins);$('upgradeCard').textContent='⬆️ Geliştir ('+(50*lv)+' altın)';$('upgradeCard').disabled=!upgradeTarget||coins<50*lv||lv>=5;}
+function renderCardCollection(){
+ const grid=$('collectionGrid');if(!grid)return;
+ const owned=allCards.filter(k=>unlockedCards.includes(k));
+ $('collectionStatus').textContent='Açılmış kart: '+owned.length+'/'+allCards.length;
+ grid.innerHTML='';
+ owned.forEach(k=>{
+  const s=specs[k],b=document.createElement('div');
+  b.className='pick-card';
+  const count=Number(cardCopies[k])||1,level=cardLevels[k]||1;
+  b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">Seviye '+level+' · '+count+' kart</span>';
+  grid.appendChild(b);
+ });
+}
+function refreshBoxShop(){
+ $('boxGoldStatus').textContent='🪙 Altın: '+coins;
+ renderCardCollection();
+}
+function openCardBox(boxType){
+ const boxes={wood:{price:100,count:1,name:'Tahta Kutu'},silver:{price:250,count:2,name:'Gümüş Kutu'},gold:{price:500,count:3,name:'Altın Kutu'}};
+ const box=boxes[boxType];if(!box)return;
+ if(coins<box.price){$('boxResult').textContent='Yeterli altının yok! '+box.price+' altın gerekiyor.';return;}
+ coins-=box.price;
+ const rewards=[];
+ for(let i=0;i<box.count;i++){
+  const locked=allCards.filter(k=>!unlockedCards.includes(k));
+  const pool=locked.length?locked:allCards;
+  const card=pool[Math.floor(Math.random()*pool.length)];
+  const isNew=!unlockedCards.includes(card);
+  if(isNew){unlockedCards.push(card);cardLevels[card]=cardLevels[card]||1;cardCopies[card]=1;}
+  else{
+   cardCopies[card]=(Number(cardCopies[card])||1)+1;
+   const level=cardLevels[card]||1;
+   if(level<5)cardLevels[card]=level+1;
+   else coins+=50;
+  }
+  rewards.push((isNew?'🆕 ':'⭐ ')+specs[card].icon+' '+specs[card].name+(isNew?' · YENİ KART':' · KART SEVİYESİ '+(cardLevels[card]||5)));
+ }
+ saveProfile();profileText();refreshBoxShop();
+ $('boxResult').textContent='🎉 '+box.name+' açıldı! '+rewards.join('  |  ')+(coins>0?'':'');
+ $('woodBox').disabled=coins<100;$('silverBox').disabled=coins<250;$('goldBox').disabled=coins<500;
+}
 function makeTowers(){
  towers=[];
  if(sandboxMode){return;}
@@ -372,7 +438,8 @@ function renderPicker(){
  const isSandboxFriends=deckPickerTarget==='sandboxFriends';
  const isSandboxEnemies=deckPickerTarget==='sandboxEnemies';
  grid.innerHTML='';
- (isSandboxPick?sandboxCards:allCards).forEach(k=>{
+ const selectableCards=isSandboxPick?sandboxCards:allCards.filter(k=>unlockedCards.includes(k));
+ selectableCards.forEach(k=>{
   const s=specs[k],b=document.createElement('button');
   b.type='button';
   b.className='pick-card'+(activeDeck.includes(k)?' chosen':'');
@@ -1516,6 +1583,15 @@ function loop(t){
  const dt=Math.min(.04,(t-last)/1000||0);
  last=t;update(dt);draw();requestAnimationFrame(loop);
 }
+$('openBoxShop').onclick=()=>{
+ $('modeChoice').style.display='none';$('boxShop').style.display='block';
+ refreshBoxShop();$('boxResult').textContent='Bir kutu seç. İçinden rastgele kartlar çıkacak.';
+ $('woodBox').disabled=coins<100;$('silverBox').disabled=coins<250;$('goldBox').disabled=coins<500;
+};
+$('boxBack').onclick=()=>{$('boxShop').style.display='none';$('modeChoice').style.display='block';};
+$('woodBox').onclick=()=>openCardBox('wood');
+$('silverBox').onclick=()=>openCardBox('silver');
+$('goldBox').onclick=()=>openCardBox('gold');
 $('newsToggle').onclick=()=>{const open=$('seasonNews').style.display!=='block';$('seasonNews').style.display=open?'block':'none';$('newsToggle').setAttribute('aria-expanded',String(open));};
 $('newsClose').onclick=()=>{$('seasonNews').style.display='none';$('newsToggle').setAttribute('aria-expanded','false');};
 let gameMode='ai';
@@ -1663,6 +1739,7 @@ $('mode').onclick=()=>{
  level=(level+1)%3;
  $('mode').textContent='YZ: '+['Kolay','Normal','Zor'][level];
 };
+saveProfile();profileText();refreshBoxShop();
 renderPicker();
 updateHud();
 requestAnimationFrame(loop);
