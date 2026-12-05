@@ -518,7 +518,7 @@ const emojiCatalog=[
 const freeEmoteIds=['luck','bravo','easy'];
 let profilePlayerName='',nameChangeUsed=false,unlockedEmotes=freeEmoteIds.slice(),selectedEmotes=[];
 let playerId='',playerXp=0,playerFriends=[],achievementStats={matches:0,wins:0,cards:0,boxes:0,friends:0,level:1};
-let claimedAchievements=[],dailyQuestDate='',dailyQuestProgress={matches:0,wins:0,cards:0},dailyQuestClaimed={};
+let claimedAchievements=[],dailyQuestDate='',dailyQuestProgress={},dailyQuestClaimed={},dailyQuestIds=[];
 let hotseatMode=false,hotseatTurn='p',hotseatSelectedP='',hotseatSelectedE='',localDuelFlow=false,localDeckOne=[],localDeckTwo=[],localPlayerOneName='',localPlayerTwoName='';
 let emojiFlowCallback=null,emoteBubbleTimer=null;
 
@@ -589,7 +589,6 @@ const dailyQuestDefs=[];
 for(let n=1;n<=40;n++){const target=n*5;dailyQuestDefs.push({id:'cards'+target,kind:'cards',label:target+' kart kullan',target,reward:25+target*2});}
 for(let n=1;n<=30;n++){const target=n;dailyQuestDefs.push({id:'matches'+target,kind:'matches',label:target+' maç tamamla',target,reward:40+target*15});}
 for(let n=1;n<=30;n++){const target=n;dailyQuestDefs.push({id:'wins'+target,kind:'wins',label:target+' maç kazan',target,reward:60+target*20});}
-let dailyQuestIds=[];
 function chooseDailyQuestIds(){const pool=dailyQuestDefs.map(q=>q.id);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return pool.slice(0,3);}
 
 const achievementDefs=[
