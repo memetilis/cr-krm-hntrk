@@ -843,7 +843,7 @@ function copyPlayerId(){
 
 
 const CLAN_DAY=86400000;
-function clanSave(){try{localStorage.setItem('royalAIClanStore',JSON.stringify(clanStore));}catch(e){}}
+function clanSave(){clanStore.clans.forEach(c=>{c.messages=Array.isArray(c.messages)?c.messages.slice(-100):[];});try{localStorage.setItem('royalAIClanStore',JSON.stringify(clanStore));}catch(e){}}
 function clanEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function clanCurrent(){return clanStore.clans.find(c=>c.members.some(m=>m.id===playerId))||null;}
 function clanMe(c){return c&&c.members.find(m=>m.id===playerId)||null;}
