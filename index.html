@@ -225,6 +225,13 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .home-bottom-nav button span{font-size:20px}.home-bottom-nav button:disabled{opacity:.55;cursor:not-allowed}
 .home-code{width:100%;margin-top:9px}
 @media(max-width:370px){.home-player-bar strong{font-size:11px}.home-tile{min-height:72px;padding:8px}.home-battle-buttons .start{font-size:11px}}
+
+.clan-panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.clan-panel-title h2{margin:0;color:#facc15}.clan-panel-title span{font-size:11px;color:#cbd5e1;font-weight:bold}
+.clan-local-warning{padding:9px;background:#3b2f16;border:1px solid #a16207;border-radius:9px;color:#fde68a;font-size:11px;line-height:1.4;margin:8px 0}
+.clan-card{background:#172337;border:1px solid #475569;border-radius:11px;padding:11px;margin:9px 0;text-align:left}.clan-card h3{color:#facc15;margin:0 0 6px;font-size:15px}.clan-card p{color:#cbd5e1;font-size:12px;line-height:1.4;margin:5px 0}.clan-card input,.clan-card select,.clan-card textarea{margin:5px 0}.clan-card textarea{width:100%;min-height:58px;resize:vertical;padding:9px;border-radius:8px;border:1px solid #64748b;background:#111827;color:#fff;font:14px Arial}
+.clan-button{background:#334155;color:#fff;border:1px solid #64748b;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:bold;cursor:pointer}.clan-button.primary{background:#ca8a04;color:#111827;border:0}.clan-button.good{background:#0f766e;color:#fff;border:0}.clan-button.danger{background:#991b1b;color:#fff;border:0}.clan-button:disabled{opacity:.4;cursor:not-allowed}
+.clan-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}.clan-tab{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:8px 2px;font-size:11px;font-weight:bold}.clan-tab.active{background:#854d0e;border-color:#facc15;color:#fff}
+.clan-member{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #334155}.clan-member-main{min-width:0;display:flex;flex-direction:column;gap:3px}.clan-member-main strong{font-size:12px;color:#fff;overflow-wrap:anywhere}.clan-member-main small{font-size:10px;color:#cbd5e1}.clan-chat-list{height:250px;max-height:42vh;overflow:auto;background:#0b1220;border:1px solid #475569;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:7px;text-align:left}.clan-chat-msg{background:#263449;border-radius:9px;padding:7px 9px;max-width:92%;font-size:12px;color:#fff;overflow-wrap:anywhere;white-space:pre-wrap}.clan-chat-msg.mine{background:#075985;align-self:flex-end}.clan-chat-msg small{display:block;color:#cbd5e1;font-size:9px;margin-bottom:3px}.clan-chat-compose{display:flex;align-items:center;gap:6px;margin-top:7px}.clan-chat-compose input{flex:1;min-width:0;margin:0}.clan-chat-compose button{margin:0}.clan-pill{display:inline-block;padding:3px 7px;background:#334155;border-radius:20px;color:#fde68a;font-size:10px;font-weight:bold}.clan-muted{font-size:10px!important;color:#94a3b8!important;line-height:1.4}.clan-option{display:flex;align-items:center;gap:5px;font-size:11px;color:#e2e8f0;padding:4px 0}.clan-option input{width:auto;margin:0}
 </style>
 </head>
 <body>
@@ -315,7 +322,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button id="homeNavFriends"><span>👥</span>Arkadaşlar</button>
     <button id="homeNavDeck"><span>🃏</span>Deste</button>
     <button id="homeNavMarket"><span>🛒</span>Market</button>
-    <button id="homeNavClan" disabled><span>🔒</span>Klan</button>
+    <button id="homeNavClan"><span>⚔️</span>Klan</button>
    </div>
    <button id="openBoxShop" style="display:none" aria-hidden="true"></button>
    <button class="action home-code" id="openCode">🔐 Kod gir</button>
@@ -367,6 +374,11 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button type="button" class="action panel-back" id="friendBack" onclick="window.__royalFriendBack && window.__royalFriendBack()">← Ana menü</button>
   </div>
 
+  <div id="clanPanel" style="display:none">
+   <div class="clan-panel-title"><h2>⚔️ KLANLAR</h2><span id="clanMemberBadge"></span></div>
+   <div id="clanPanelBody"></div>
+   <button type="button" class="action panel-back" id="clanBack">← Ana menü</button>
+  </div>
    <div id="emojiChoice" style="display:none">
    <h2>🎭 EMOJİLERİNİ SEÇ</h2>
    <p>Maçta kullanmak için en az 1, en fazla 4 emoji seçebilirsin.</p>
@@ -622,6 +634,8 @@ const freeEmoteIds=['luck','bravo','easy'];
 let profilePlayerName='',nameChangeUsed=false,unlockedEmotes=freeEmoteIds.slice(),selectedEmotes=[];
 let playerId='',playerXp=0,playerFriends=[],achievementStats={matches:0,wins:0,cards:0,boxes:0,friends:0,level:1};
 let friendChatPeer=null,friendChatPeerReady=false,activeChatFriendId='',friendChatHistory={};
+let clanStore={clans:[]},clanActiveTab='chat';
+try{const storedClans=JSON.parse(localStorage.getItem('royalAIClanStore')||'{"clans":[]}');if(storedClans&&Array.isArray(storedClans.clans))clanStore=storedClans;}catch(e){clanStore={clans:[]};}
 const friendChatConnections=new Map();
 try{
  const savedChats=JSON.parse(localStorage.getItem('royalAIChatHistory')||'{}');
