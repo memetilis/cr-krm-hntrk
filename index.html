@@ -322,7 +322,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <input id="friendDisplayName" maxlength="20" placeholder="Görünen ad (isteğe bağlı)" autocomplete="off">
    <button class="start" id="addFriendButton">➕ Arkadaş ekle</button>
    <p id="friendStatus" class="deck-status">Arkadaşların bu cihazda saklanır. Cihazlar arası davet için çevrim içi sunucu gerekir.</p>
-   <div id="friendList"></div><button class="action panel-back" id="friendBack">← Ana menü</button>
+   <div id="friendList"></div><button type="button" class="action panel-back" id="friendBack" onclick="window.__royalFriendBack && window.__royalFriendBack()">← Ana menü</button>
   </div>
 
    <div id="emojiChoice" style="display:none">
@@ -2318,7 +2318,23 @@ $('homeFriends').onclick=$('homeNavFriends').onclick=()=>{$('openFriends').click
 $('homeDeck').onclick=$('homeNavDeck').onclick=()=>{$('chooseAI').click();};
 $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('achievementBack').onclick=()=>{ $('achievementPanel').style.display='none';$('modeChoice').style.display='block'; };
-$('friendBack').onclick=()=>{ $('friendPanel').style.display='none';$('modeChoice').style.display='block'; };
+function returnHomeFromFriends(){
+ $('friendPanel').style.display='none';
+ $('dailyPanel').style.display='none';
+ $('achievementPanel').style.display='none';
+ $('boxShop').style.display='none';
+ $('emojiChoice').style.display='none';
+ $('deckSetup').style.display='none';
+ $('codeChoice').style.display='none';
+ $('editChoice').style.display='none';
+ $('nameChoice').style.display='none';
+ $('modeChoice').style.display='block';
+ $('welcome').style.display='flex';
+ updateHomeHeader();
+}
+window.__royalFriendBack=returnHomeFromFriends;
+$('friendBack').type='button';
+$('friendBack').onclick=returnHomeFromFriends;
 $('addFriendButton').onclick=addFriendById;
 $('friendIdInput').addEventListener('keydown',e=>{if(e.key==='Enter')addFriendById();});
 $('copyPlayerId').onclick=copyPlayerId;
