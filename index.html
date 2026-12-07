@@ -817,7 +817,7 @@ function addFriendById(){
  if(id.toLowerCase()===playerId.toLowerCase()){$('friendStatus').textContent='Kendi ID numaranı arkadaş olarak ekleyemezsin.';return;}
  if(playerFriends.some(f=>f.id.toLowerCase()===id.toLowerCase())){$('friendStatus').textContent='Bu arkadaş zaten listende.';return;}
  playerFriends.push({id,name});$('friendIdInput').value='';$('friendDisplayName').value='';
- $('friendStatus').textContent=name+' arkadaş listene eklendi. Liste şimdilik bu cihazda saklanır.';
+ $('friendStatus').textContent=name+' arkadaş listene eklendi. Sohbet için arkadaşının da seni eklemesi ve oyununun açık olması gerekir.';
  saveProfile();renderFriendList();recordProgress('friends',1);
 }
 function copyPlayerId(){
@@ -856,7 +856,7 @@ function refreshChatConnectionStatus(friend){
  if(!friend||activeChatFriendId!==friend.id)return;
  const list=friendChatConnections.get(friend.id)||[];
  if(list.some(c=>c&&c.open))setChatConnectionStatus('🟢 Bağlandı · Mesaj gönderebilirsin.');
- else if(friendChatPeerReady)setChatConnectionStatus('🟡 Bağlantı bekleniyor. Arkadaşının da oyunu açık ve sohbeti etkin olmalı.');
+ else if(friendChatPeerReady)setChatConnectionStatus('🟡 Bağlantı bekleniyor. Arkadaşının da oyunu açık olmalı.');
  else setChatConnectionStatus('🟡 Sohbet bağlantısı hazırlanıyor…');
 }
 function receiveFriendChatMessage(friend,data){
@@ -897,7 +897,7 @@ function ensureFriendChatPeer(){
    if(!friend){try{conn.close();}catch(e){}return;}
    bindFriendChatConnection(conn,friend);
   });
-  friendChatPeer.on('disconnected',()=>{friendChatPeerReady=false;const friend=activeChatFriend();if(friend)refreshChatConnectionStatus(friend);});
+  friendChatPeer.on('disconnected',()=>{friendChatPeerReady=false;const friend=activeChatFriend();if(friend)refreshChatConnectionStatus(friend);try{if(friendChatPeer&&!friendChatPeer.destroyed)friendChatPeer.reconnect();}catch(e){}});
   friendChatPeer.on('error',error=>{
    friendChatPeerReady=false;
    const detail=error&&error.type==='id-taken'?'Bu ID başka bir sekmede kullanılıyor. Diğer sekmeyi kapatıp yenile.':'Bağlantı hatası: '+(error&&error.type?error.type:'tekrar dene');
