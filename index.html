@@ -23,7 +23,30 @@ body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif}
 .friend-info{display:flex;flex-direction:column;gap:3px;text-align:left;min-width:0}
 .friend-info strong{color:#fff;font-size:13px;overflow-wrap:anywhere}
 .friend-info small{color:#cbd5e1;font-size:10px;overflow-wrap:anywhere}
-.friend-remove{margin:0;padding:7px 10px;background:#7f1d1d;color:#fff}
+
+.friend-remove{margin:0;padding:7px 9px;background:#7f1d1d;color:#fff}
+.friend-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.friend-chat-open{margin:0;padding:7px 9px;background:#0d9488;color:#fff}
+.chat-section-title{margin:13px 0 5px;color:#fde68a;text-align:left;font-size:14px}
+.chat-conversation-head{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #475569}
+.chat-conversation-head>div{display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}
+.chat-conversation-head strong{color:#facc15;font-size:15px;overflow-wrap:anywhere}
+.chat-conversation-head small{color:#cbd5e1;font-size:10px;overflow-wrap:anywhere}
+.chat-connection-status{margin:7px 0;color:#cbd5e1;font-size:11px;text-align:left}
+.chat-messages{height:260px;max-height:42vh;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:10px;background:#0b1220;border:1px solid #475569;border-radius:10px;text-align:left}
+.chat-empty{margin:auto;color:#94a3b8;font-size:12px;text-align:center}
+.chat-msg{display:flex;flex-direction:column;max-width:86%;gap:3px}
+.chat-msg.mine{align-self:flex-end;align-items:flex-end}
+.chat-msg.theirs{align-self:flex-start;align-items:flex-start}
+.chat-msg-bubble{padding:8px 10px;border-radius:12px;background:#263449;color:#fff;font-size:13px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-msg.mine .chat-msg-bubble{background:#075985}
+.chat-msg-time{font-size:9px;color:#94a3b8;padding:0 3px}
+.chat-compose{display:flex;align-items:center;gap:6px;margin-top:8px}
+.chat-compose input{min-width:0;flex:1;margin:0}
+.chat-compose button{flex-shrink:0;width:auto;margin:0;padding:10px 12px}
+.chat-footnote{font-size:10px!important;color:#94a3b8!important;text-align:left;line-height:1.4}
+@media(max-width:390px){.friend-item{gap:6px;padding:7px}.friend-actions{gap:4px}.friend-chat-open,.friend-remove{padding:7px 6px;font-size:10px}}
+
 .panel-back{margin-top:12px}
 .legendary-box{border-color:#facc15!important;background:linear-gradient(140deg,#713f12,#3b2b13)!important}
 .hotseat-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 2px;padding:7px 10px;border:1px solid #a78bfa;border-radius:10px;background:#261d43}
@@ -315,14 +338,33 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button class="action panel-back" id="achievementBack">← Ana menü</button>
   </div>
   <div id="friendPanel" style="display:none">
-   <h2>👥 ARKADAŞLAR</h2><p>Değiştirilemeyen oyuncu ID'n:</p>
-   <div class="player-id-box"><strong id="playerIdText"></strong><button class="action" id="copyPlayerId">Kopyala</button></div>
-   <p id="playerLevelText" class="deck-status"></p><p id="friendCount" class="deck-status">0 arkadaş</p>
-   <input id="friendIdInput" maxlength="32" placeholder="Arkadaş ID'si (örn. EndUrableMEssi)" autocomplete="off">
-   <input id="friendDisplayName" maxlength="20" placeholder="Görünen ad (isteğe bağlı)" autocomplete="off">
-   <button class="start" id="addFriendButton">➕ Arkadaş ekle</button>
-   <p id="friendStatus" class="deck-status">Arkadaşların bu cihazda saklanır. Cihazlar arası davet için çevrim içi sunucu gerekir.</p>
-   <div id="friendList"></div><button type="button" class="action panel-back" id="friendBack" onclick="window.__royalFriendBack && window.__royalFriendBack()">← Ana menü</button>
+   <div id="friendDirectory">
+    <h2>💬 ARKADAŞLARLA SOHBET</h2>
+    <p>Arkadaşının ID'sini ekle; ikiniz de çevrim içiyken sohbet edebilirsiniz.</p>
+    <p class="deck-status">Senin oyuncu ID'n</p>
+    <div class="player-id-box"><strong id="playerIdText"></strong><button class="action" id="copyPlayerId">Kopyala</button></div>
+    <p id="playerLevelText" class="deck-status"></p><p id="friendCount" class="deck-status">0 arkadaş</p>
+    <input id="friendIdInput" maxlength="32" placeholder="Arkadaşının oyuncu ID'si" autocomplete="off">
+    <input id="friendDisplayName" maxlength="20" placeholder="Arkadaşının görünen adı (isteğe bağlı)" autocomplete="off">
+    <button class="start" id="addFriendButton">➕ Arkadaş ekle</button>
+    <p id="friendStatus" class="deck-status">Sohbet için iki tarafın da birbirini eklemesi ve oyunun açık olması gerekir.</p>
+    <h3 class="chat-section-title">Arkadaş listen</h3>
+    <div id="friendList"></div>
+   </div>
+   <div id="friendConversation" style="display:none">
+    <div class="chat-conversation-head">
+     <button type="button" class="action" id="chatBackToDirectory">← Arkadaşlar</button>
+     <div><strong id="chatFriendName">Arkadaş</strong><small id="chatFriendId"></small></div>
+    </div>
+    <p id="chatConnectionStatus" class="chat-connection-status">Bağlantı kuruluyor…</p>
+    <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+    <div class="chat-compose">
+     <input id="chatMessageInput" maxlength="500" placeholder="Mesajını yaz…" autocomplete="off">
+     <button type="button" class="start" id="sendChatMessage">Gönder</button>
+    </div>
+    <p class="chat-footnote">Mesajlar arkadaşınla doğrudan bağlantı üzerinden iletilir. Sohbet geçmişi bu cihazda saklanır.</p>
+   </div>
+   <button type="button" class="action panel-back" id="friendBack" onclick="window.__royalFriendBack && window.__royalFriendBack()">← Ana menü</button>
   </div>
 
    <div id="emojiChoice" style="display:none">
@@ -579,6 +621,12 @@ const emojiCatalog=[
 const freeEmoteIds=['luck','bravo','easy'];
 let profilePlayerName='',nameChangeUsed=false,unlockedEmotes=freeEmoteIds.slice(),selectedEmotes=[];
 let playerId='',playerXp=0,playerFriends=[],achievementStats={matches:0,wins:0,cards:0,boxes:0,friends:0,level:1};
+let friendChatPeer=null,friendChatPeerReady=false,activeChatFriendId='',friendChatHistory={};
+const friendChatConnections=new Map();
+try{
+ const savedChats=JSON.parse(localStorage.getItem('royalAIChatHistory')||'{}');
+ if(savedChats&&typeof savedChats==='object'&&!Array.isArray(savedChats))friendChatHistory=savedChats;
+}catch(e){friendChatHistory={};}
 let claimedAchievements=[],dailyQuestDate='',dailyQuestProgress={},dailyQuestClaimed={},dailyQuestIds=[];
 let hotseatMode=false,hotseatTurn='p',hotseatSelectedP='',hotseatSelectedE='',localDuelFlow=false,localDeckOne=[],localDeckTwo=[],localPlayerOneName='',localPlayerTwoName='';
 let emojiFlowCallback=null,emoteBubbleTimer=null;
@@ -742,7 +790,7 @@ function openProgressPanel(which){
  $('friendPanel').style.display='none';$('dailyPanel').style.display='none';$('achievementPanel').style.display='none';
  if(which==='daily')$('dailyPanel').style.display='block';
  else if(which==='achievements')$('achievementPanel').style.display='block';
- else $('friendPanel').style.display='block';
+ else{$('friendPanel').style.display='block';$('friendDirectory').style.display='block';$('friendConversation').style.display='none';activeChatFriendId='';ensureFriendChatPeer();}
  refreshProgressPanels();renderFriendList();
 }
 function renderFriendList(){
@@ -753,11 +801,14 @@ function renderFriendList(){
   const name=document.createElement('strong');name.textContent=friend.name||friend.id;
   const id=document.createElement('small');id.textContent='ID: '+friend.id;
   info.append(name,id);
+  const actions=document.createElement('div');actions.className='friend-actions';
+  const chat=document.createElement('button');chat.type='button';chat.className='action friend-chat-open';chat.textContent='💬 Sohbet';
+  chat.onclick=()=>openFriendChat(friend);
   const remove=document.createElement('button');remove.type='button';remove.className='action friend-remove';remove.textContent='Sil';
   remove.onclick=()=>{playerFriends.splice(index,1);saveProfile();renderFriendList();};
-  row.append(info,remove);list.appendChild(row);
+  actions.append(chat,remove);row.append(info,actions);list.appendChild(row);
  });
- if(!playerFriends.length){const empty=document.createElement('p');empty.className='deck-status';empty.textContent='Henüz arkadaş eklemedin.';list.appendChild(empty);}
+ if(!playerFriends.length){const empty=document.createElement('p');empty.className='deck-status';empty.textContent="Henüz arkadaş eklemedin. Yukarıdan arkadaşının ID'sini ekleyebilirsin.";list.appendChild(empty);}
  refreshProgressPanels();
 }
 function addFriendById(){
@@ -775,9 +826,134 @@ function copyPlayerId(){
  else $('friendStatus').textContent='Oyuncu ID: '+value;
 }
 
+function saveFriendChatHistory(){
+ try{localStorage.setItem('royalAIChatHistory',JSON.stringify(friendChatHistory));}catch(e){}
+}
+function activeChatFriend(){
+ return playerFriends.find(f=>f.id===activeChatFriendId)||null;
+}
+function setChatConnectionStatus(message){
+ const el=$('chatConnectionStatus');if(el)el.textContent=message;
+}
+function renderFriendChatMessages(){
+ const box=$('chatMessages');if(!box)return;
+ box.innerHTML='';
+ const messages=Array.isArray(friendChatHistory[activeChatFriendId])?friendChatHistory[activeChatFriendId]:[];
+ if(!messages.length){
+  const empty=document.createElement('p');empty.className='chat-empty';empty.textContent='Henüz mesaj yok. İlk mesajı sen gönder!';
+  box.appendChild(empty);return;
+ }
+ messages.forEach(message=>{
+  const line=document.createElement('div');line.className='chat-msg '+(message.from===playerId?'mine':'theirs');
+  const bubble=document.createElement('div');bubble.className='chat-msg-bubble';bubble.textContent=message.text;
+  const time=document.createElement('small');time.className='chat-msg-time';
+  const date=new Date(Number(message.time)||Date.now());time.textContent=date.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  line.append(bubble,time);box.appendChild(line);
+ });
+ box.scrollTop=box.scrollHeight;
+}
+function refreshChatConnectionStatus(friend){
+ if(!friend||activeChatFriendId!==friend.id)return;
+ const list=friendChatConnections.get(friend.id)||[];
+ if(list.some(c=>c&&c.open))setChatConnectionStatus('🟢 Bağlandı · Mesaj gönderebilirsin.');
+ else if(friendChatPeerReady)setChatConnectionStatus('🟡 Bağlantı bekleniyor. Arkadaşının da oyunu açık ve sohbeti etkin olmalı.');
+ else setChatConnectionStatus('🟡 Sohbet bağlantısı hazırlanıyor…');
+}
+function receiveFriendChatMessage(friend,data){
+ if(!data||data.type!=='royalai_chat_message'||data.from!==friend.id||typeof data.text!=='string')return;
+ const textValue=data.text.trim().slice(0,500);if(!textValue)return;
+ const messages=Array.isArray(friendChatHistory[friend.id])?friendChatHistory[friend.id]:(friendChatHistory[friend.id]=[]);
+ if(messages.some(m=>m&&m.id===data.id))return;
+ messages.push({id:String(data.id||('msg-'+Date.now())),from:friend.id,text:textValue,time:Number(data.time)||Date.now()});
+ friendChatHistory[friend.id]=messages.slice(-100);saveFriendChatHistory();
+ if(activeChatFriendId===friend.id)renderFriendChatMessages();
+}
+function bindFriendChatConnection(conn,friend){
+ if(!conn||!friend)return;
+ let list=friendChatConnections.get(friend.id)||[];
+ if(!list.includes(conn)){list.push(conn);friendChatConnections.set(friend.id,list);}
+ conn.on('open',()=>refreshChatConnectionStatus(friend));
+ conn.on('data',data=>receiveFriendChatMessage(friend,data));
+ conn.on('close',()=>{
+  const current=friendChatConnections.get(friend.id)||[];
+  friendChatConnections.set(friend.id,current.filter(c=>c!==conn));
+  refreshChatConnectionStatus(friend);
+ });
+ conn.on('error',()=>refreshChatConnectionStatus(friend));
+}
+function ensureFriendChatPeer(){
+ if(typeof Peer==='undefined'){
+  if($('friendStatus'))$('friendStatus').textContent='Sohbet bağlantı kütüphanesi yüklenemedi. Sayfayı yenile.';
+  return;
+ }
+ if(friendChatPeer&&!friendChatPeer.destroyed)return;
+ if(!playerId)return;
+ try{
+  friendChatPeerReady=false;
+  friendChatPeer=new Peer(playerId,{debug:0});
+  friendChatPeer.on('open',()=>{friendChatPeerReady=true;const friend=activeChatFriend();if(friend)refreshChatConnectionStatus(friend);});
+  friendChatPeer.on('connection',conn=>{
+   const friend=playerFriends.find(f=>f.id.toLowerCase()===String(conn.peer||'').toLowerCase());
+   if(!friend){try{conn.close();}catch(e){}return;}
+   bindFriendChatConnection(conn,friend);
+  });
+  friendChatPeer.on('disconnected',()=>{friendChatPeerReady=false;const friend=activeChatFriend();if(friend)refreshChatConnectionStatus(friend);});
+  friendChatPeer.on('error',error=>{
+   friendChatPeerReady=false;
+   const detail=error&&error.type==='id-taken'?'Bu ID başka bir sekmede kullanılıyor. Diğer sekmeyi kapatıp yenile.':'Bağlantı hatası: '+(error&&error.type?error.type:'tekrar dene');
+   if($('friendStatus'))$('friendStatus').textContent=detail;
+   if(activeChatFriend())setChatConnectionStatus(detail);
+   friendChatPeer=null;
+  });
+ }catch(e){
+  friendChatPeer=null;friendChatPeerReady=false;
+  if($('friendStatus'))$('friendStatus').textContent='Sohbet başlatılamadı. Sayfayı yenileyip tekrar dene.';
+ }
+}
+function openFriendChat(friend){
+ if(!friend||!playerFriends.some(f=>f.id===friend.id))return;
+ activeChatFriendId=friend.id;
+ $('friendDirectory').style.display='none';$('friendConversation').style.display='block';
+ $('chatFriendName').textContent=friend.name||friend.id;$('chatFriendId').textContent='ID: '+friend.id;
+ renderFriendChatMessages();ensureFriendChatPeer();
+ const existing=(friendChatConnections.get(friend.id)||[]).some(c=>c&&!c._closed);
+ if(!existing&&friendChatPeer){
+  try{
+   const conn=friendChatPeer.connect(friend.id,{reliable:true,serialization:'json'});
+   bindFriendChatConnection(conn,friend);
+   setChatConnectionStatus('🟡 Arkadaşına bağlanılıyor…');
+  }catch(e){setChatConnectionStatus('Bağlantı başlatılamadı. Tekrar dene.');}
+ }else refreshChatConnectionStatus(friend);
+ $('chatMessageInput').focus();
+}
+function closeFriendChatView(){
+ activeChatFriendId='';
+ $('friendConversation').style.display='none';$('friendDirectory').style.display='block';
+}
+function sendFriendChatMessage(){
+ const friend=activeChatFriend();if(!friend)return;
+ const input=$('chatMessageInput'),textValue=input.value.trim().slice(0,500);if(!textValue)return;
+ const connections=(friendChatConnections.get(friend.id)||[]).filter(c=>c&&c.open);
+ if(!connections.length){
+  setChatConnectionStatus('Henüz bağlanmadı. Arkadaşının da oyunu açık olmalı; tekrar bağlanmayı dene.');
+  ensureFriendChatPeer();
+  return;
+ }
+ const message={type:'royalai_chat_message',id:playerId+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),from:playerId,text:textValue,time:Date.now()};
+ let sent=false;
+ connections.forEach(conn=>{try{conn.send(message);sent=true;}catch(e){}});
+ if(!sent){setChatConnectionStatus('Mesaj gönderilemedi. Bağlantıyı yeniden dene.');return;}
+ const messages=Array.isArray(friendChatHistory[friend.id])?friendChatHistory[friend.id]:(friendChatHistory[friend.id]=[]);
+ messages.push({id:message.id,from:playerId,text:textValue,time:message.time});
+ friendChatHistory[friend.id]=messages.slice(-100);saveFriendChatHistory();
+ input.value='';renderFriendChatMessages();setChatConnectionStatus('🟢 Mesaj gönderildi.');
+}
+
+
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'💬',title:'Arkadaşlarla sohbet',detail:'Arkadaş ID’leriyle eklenen kişilerle çevrim içi doğrudan mesajlaşma ve bu cihazda sohbet geçmişi eklendi.'},
  {icon:'👥',title:'Aynı cihazda 2 kişilik maç',detail:'İki oyuncu aynı anda kendi kart elini kullanır. Üst ve alt sahalar ayrıdır; emoji çubuğu kapalıdır.'},
  {icon:'🆔',title:'Oyuncu ID ve arkadaş defteri',detail:'Her oyuncu için sabit ID ve bu cihazda saklanan arkadaş listesi eklendi.'},
  {icon:'🏅',title:'Günlük görevler ve başarımlar',detail:'Maç, galibiyet ve kart kullanma görevleriyle altın; başarımlarla ek ödüller kazan.'},
@@ -2327,6 +2503,7 @@ $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice'
 $('achievementBack').onclick=()=>{ $('achievementPanel').style.display='none';$('modeChoice').style.display='block'; };
 function returnHomeFromFriends(){
  $('friendPanel').style.display='none';
+ $('friendConversation').style.display='none';$('friendDirectory').style.display='block';activeChatFriendId='';
  $('dailyPanel').style.display='none';
  $('achievementPanel').style.display='none';
  $('boxShop').style.display='none';
@@ -2342,6 +2519,9 @@ function returnHomeFromFriends(){
 window.__royalFriendBack=returnHomeFromFriends;
 $('friendBack').type='button';
 $('friendBack').onclick=returnHomeFromFriends;
+$('chatBackToDirectory').onclick=closeFriendChatView;
+$('sendChatMessage').onclick=sendFriendChatMessage;
+$('chatMessageInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendFriendChatMessage();}});
 $('addFriendButton').onclick=addFriendById;
 $('friendIdInput').addEventListener('keydown',e=>{if(e.key==='Enter')addFriendById();});
 $('copyPlayerId').onclick=copyPlayerId;
