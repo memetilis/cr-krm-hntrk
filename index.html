@@ -1123,9 +1123,9 @@ function clanApplyReceivedCards(c){
  let changed=false;
  Object.keys(me.receivedCards).forEach(key=>{
   const count=Number(me.receivedCards[key])||0;
-  if(count>0&&specs[key]){if(!unlockedCards.includes(key))unlockedCards.push(key);cardCopies[key]=(Number(cardCopies[key])||0)+count;me.receivedCards[key]=0;changed=true;}
+  if(count>0&&specs[key]){const base=clanCardCount(key);if(!unlockedCards.includes(key))unlockedCards.push(key);cardCopies[key]=base+count;me.receivedCards[key]=0;changed=true;}
  });
- if(changed)saveProfile();
+ if(changed){saveProfile();clanSave();}
 }
 function renderClanScreen(){clanProcess();const c=clanCurrent();if(!c){$('clanMemberBadge').textContent='';renderClanLanding();return;}clanApplyReceivedCards(c);renderClanDashboard(c);}
 
@@ -3037,6 +3037,8 @@ $('mode').onclick=()=>{
  $('mode').textContent='YZ: '+['Kolay','Normal','Zor'][level];
 };
 saveProfile();profileText();refreshBoxShop();updateProfileMenuButton();refreshProgressPanels();renderFriendList();
+const activeClanAtStartup=clanCurrent();
+if(activeClanAtStartup){const activeMember=clanMe(activeClanAtStartup);if(activeMember&&activeMember.role==='president'){activeMember.lastSeen=Date.now();clanSave();}}
 $('playerName').value=profilePlayerName;$('onlinePlayerName').value=profilePlayerName;
 renderPicker();
 updateHud();
