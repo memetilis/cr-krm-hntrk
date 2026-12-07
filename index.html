@@ -3038,7 +3038,16 @@ $('mode').onclick=()=>{
 };
 saveProfile();profileText();refreshBoxShop();updateProfileMenuButton();refreshProgressPanels();renderFriendList();
 const activeClanAtStartup=clanCurrent();
-if(activeClanAtStartup){const activeMember=clanMe(activeClanAtStartup);if(activeMember&&activeMember.role==='president'){activeMember.lastSeen=Date.now();clanSave();}}
+if(activeClanAtStartup){
+ const activeMember=clanMe(activeClanAtStartup),now=Date.now();
+ if(activeMember&&activeMember.role==='president'){
+  if(now-Number(activeMember.lastSeen||activeMember.joinedAt||now)>=30*CLAN_DAY&&!activeClanAtStartup.presidentElection){
+   activeClanAtStartup.presidentElection={started:now,ends:now+CLAN_DAY,candidates:[],votes:{}};
+   activeClanAtStartup.messages.push({from:'ROYAL AI',text:'Başkan 30 gündür oyuna girmedi. 24 saatlik seçim başladı.',time:now,system:true});
+  }
+  activeMember.lastSeen=now;clanSave();
+ }
+}
 $('playerName').value=profilePlayerName;$('onlinePlayerName').value=profilePlayerName;
 renderPicker();
 updateHud();
