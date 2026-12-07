@@ -636,6 +636,13 @@ try{
  unlockedEmotes=Array.from(new Set([...freeEmoteIds,...oldUnlockedEmotes.filter(id=>validEmoteIds.includes(id))]));
  selectedEmotes=Array.isArray(saved.selectedEmotes)?Array.from(new Set(saved.selectedEmotes.filter(id=>unlockedEmotes.includes(id)))).slice(0,4):[];
 }catch(e){unlockedCards=starterCards.slice();cardCopies={};profilePlayerName='';nameChangeUsed=false;unlockedEmotes=freeEmoteIds.slice();selectedEmotes=[];}
+try{
+ const separatelySavedName=localStorage.getItem('royalAIPlayerName');
+ if(!profilePlayerName&&separatelySavedName)profilePlayerName=separatelySavedName.trim().slice(0,16);
+}catch(e){}
+function persistPlayerName(name){
+ try{localStorage.setItem('royalAIPlayerName',String(name||'').trim().slice(0,16));}catch(e){}
+}
 function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestIds,dailyQuestProgress,dailyQuestClaimed}))}catch(e){}}
 function localDayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function makePlayerId(){
@@ -824,7 +831,7 @@ function saveInitialPlayerName(){
  const value=$('startPlayerName').value.trim().replace(/\s+/g,' ');
  if(!isAllowedPlayerName(value)){$('nameStatus').textContent='Bu isim uygun değil. 3–16 karakterli, kurallara uygun başka bir isim dene.';return;}
  profilePlayerName=value;pName=value;$('playerName').value=value;
- saveProfile();updateProfileMenuButton();updateHomeHeader();profileText();
+ persistPlayerName(value);saveProfile();updateProfileMenuButton();updateHomeHeader();profileText();
  $('nameChoice').style.display='none';$('modeChoice').style.display='block';
 }
 window.__royalSaveName=saveInitialPlayerName;
@@ -843,7 +850,7 @@ function saveChangedPlayerName(){
  if(nameChangeUsed)coins-=1000;
  nameChangeUsed=true;profilePlayerName=value;pName=value;
  $('playerName').value=value;$('onlinePlayerName').value=value;
- saveProfile();profileText();updateProfileMenuButton();$('nameEditOverlay').style.display='none';
+ persistPlayerName(value);saveProfile();profileText();updateProfileMenuButton();$('nameEditOverlay').style.display='none';
 }
 function emojiVisualHTML(item,extraClass='emoji-picture'){
  return item.image?'<img class="'+extraClass+'" src="'+item.image+'" alt="'+item.label+'">':'<span class="'+extraClass+' emoji-symbol">'+item.icon+'</span>';
