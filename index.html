@@ -347,6 +347,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button class="pick-card" id="goldBox">🥇 ALTIN KUTU<br><span class="cost">300 altın · 3 kart</span></button>
     <button class="pick-card legendary-box" id="legendaryBox">🌟 EFSANEVİ KUTU<br><span class="cost">400 altın · 2 yeni kart</span></button>
    </div>
+   <button class="action" id="marketEmojiButton" style="width:100%;margin:8px 0;background:#0d9488">🎭 Emoji Sandığı · 50 altın</button>
    <div id="boxAnimation" class="box-animation" aria-live="polite">
     <div class="box-animation-card">
      <div id="boxAnimIcon" class="box-unlock-stage"><span class="box-unlock-lock">🔒</span></div>
@@ -822,7 +823,7 @@ function saveInitialPlayerName(){
  const value=$('startPlayerName').value.trim().replace(/\s+/g,' ');
  if(!isAllowedPlayerName(value)){$('nameStatus').textContent='Bu isim uygun değil. 3–16 karakterli, kurallara uygun başka bir isim dene.';return;}
  profilePlayerName=value;pName=value;$('playerName').value=value;
- saveProfile();updateProfileMenuButton();\nfunction updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profilePlayerName||'Oyuncu';const t=$('homeTrophyCount');if(t)t.textContent=String(trophies||0);const g=$('homeGoldCount');if(g)g.textContent=String(coins||0);}\nupdateHomeHeader();profileText();
+ saveProfile();updateProfileMenuButton();updateHomeHeader();profileText();
  $('nameChoice').style.display='none';$('modeChoice').style.display='block';
 }
 function openNameEditor(){
@@ -2299,7 +2300,8 @@ $('openBoxShop').onclick=()=>{
  $('woodBox').disabled=coins<100;$('silverBox').disabled=coins<150;$('goldBox').disabled=coins<300;
  $('legendaryBox').disabled=coins<400||!allCards.some(k=>!unlockedCards.includes(k));
 };
-$('boxBack').onclick=()=>{$('boxShop').style.display='none';$('modeChoice').style.display='block';};\n$('marketEmojiButton').onclick=()=>{ $('boxShop').style.display='none';openEmojiPicker(null); };
+$('boxBack').onclick=()=>{$('boxShop').style.display='none';$('modeChoice').style.display='block';};
+$('marketEmojiButton').onclick=()=>{ $('boxShop').style.display='none';openEmojiPicker(null); };
 $('woodBox').onclick=()=>openCardBox('wood');
 $('silverBox').onclick=()=>openCardBox('silver');
 $('goldBox').onclick=()=>openCardBox('gold');
@@ -2308,7 +2310,8 @@ $('newsToggle').onclick=()=>{const open=$('seasonNews').style.display!=='block';
 $('newsClose').onclick=()=>{$('seasonNews').style.display='none';$('newsToggle').setAttribute('aria-expanded','false');};
 $('openDaily').onclick=()=>openProgressPanel('daily');
 $('openAchievements').onclick=()=>openProgressPanel('achievements');
-$('openFriends').onclick=()=>openProgressPanel('friends');\n$('homeMarket').onclick=$('homeNavMarket').onclick=()=>{$('openBoxShop').click();};\n$('homeFriends').onclick=$('homeNavFriends').onclick=()=>{$('openFriends').click();};\n$('homeDeck').onclick=$('homeNavDeck').onclick=()=>{$('chooseAI').click();};
+$('openFriends').onclick=()=>openProgressPanel('friends');
+$('homeMarket').onclick=$('homeNavMarket').onclick=()=>{$('openBoxShop').click();};\n$('homeFriends').onclick=$('homeNavFriends').onclick=()=>{$('openFriends').click();};\n$('homeDeck').onclick=$('homeNavDeck').onclick=()=>{$('chooseAI').click();};
 $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('achievementBack').onclick=()=>{ $('achievementPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('friendBack').onclick=()=>{ $('friendPanel').style.display='none';$('modeChoice').style.display='block'; };
@@ -2332,6 +2335,8 @@ if(profilePlayerName){
  $('nameChoice').style.display='block';$('modeChoice').style.display='none';
 }
 updateProfileMenuButton();
+function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profilePlayerName||'Oyuncu';const t=$('homeTrophyCount');if(t)t.textContent=String(trophies||0);const g=$('homeGoldCount');if(g)g.textContent=String(coins||0);}
+updateHomeHeader();
 
 let gameMode='ai';
 $('chooseAI').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
