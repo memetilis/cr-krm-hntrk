@@ -259,7 +259,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <h2>👤 OYUNCU ADI</h2>
    <p>Oyuna başlamadan önce kendine bir oyuncu adı belirle.</p>
    <input id="startPlayerName" maxlength="16" placeholder="Oyuncu adın (zorunlu)" autocomplete="off">
-   <button class="start" id="savePlayerName">DEVAM ET</button>
+   <button class="start" id="savePlayerName" type="button" onclick="if(window.__royalSaveName){window.__royalSaveName()}else{document.getElementById('nameStatus').textContent='Oyun yüklenemedi. Sayfayı Ctrl+F5 ile yenile.'}">DEVAM ET</button>
    <p id="nameStatus" class="deck-status">Uygunsuz isimlere izin verilmez.</p>
   </div>
   <div id="modeChoice" style="display:none" class="home-screen">
@@ -821,6 +821,7 @@ function isAllowedPlayerName(value){
  return !blocked.some(t=>t.length>=4&&compactNoDigits.includes(t));
 }
 function saveInitialPlayerName(){
+ window.__royalSaveName=saveInitialPlayerName;
  const value=$('startPlayerName').value.trim().replace(/\s+/g,' ');
  if(!isAllowedPlayerName(value)){$('nameStatus').textContent='Bu isim uygun değil. 3–16 karakterli, kurallara uygun başka bir isim dene.';return;}
  profilePlayerName=value;pName=value;$('playerName').value=value;
