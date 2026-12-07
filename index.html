@@ -840,6 +840,95 @@ function copyPlayerId(){
  else $('friendStatus').textContent='Oyuncu ID: '+value;
 }
 
+
+const CLAN_DAY=86400000;
+function clanSave(){try{localStorage.setItem('royalAIClanStore',JSON.stringify(clanStore));}catch(e){}}
+function clanEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function clanCurrent(){return clanStore.clans.find(c=>c.members.some(m=>m.id===playerId))||null;}
+function clanMe(c){return c&&c.members.find(m=>m.id===playerId)||null;}
+function clanManager(m){return !!m&&(m.role==='president'||m.role==='deputy');}
+function clanEligible(m){return !!m&&Date.now()-Number(m.joinedAt||0)>=7*CLAN_DAY;}
+function clanFind(id){return clanStore.clans.find(c=>c.id===id)||null;}
+function clanNoticeSet(msg){const e=$('clanNotice');if(e)e.textContent=msg;}
+function clanCardCount(k){if(!unlockedCards.includes(k))return 0;return Number(cardCopies[k])>0?Number(cardCopies[k]):1;}
+function clanProcess(){
+ const now=Date.now();
+ clanStore.clans=clanStore.clans.filter(c=>{
+  c.members=Array.isArray(c.members)?c.members:[];
+  c.messages=(Array.isArray(c.messages)?c.messages:[]).slice(-100);
+  c.invites=(Array.isArray(c.invites)?c.invites:[]).filter(i=>i.expires>Date.now());
+  c.applications=Array.isArray(c.applications)?c.applications:[];
+  c.requests=(Array.isArray(c.requests)?c.requests:[]).filter(r=>r.expires>Date.now()&&r.remaining>0);
+  if(!c.members.length){if(!c.emptySince)c.emptySince=now;return now-c.emptySince<CLAN_DAY;}
+  c.emptySince=null;
+  const president=c.members.find(m=>m.role==='president');
+  if(president&&now-Number(president.lastSeen||president.joinedAt||now)>=30*CLAN_DAY&&!c.presidentElection){c.presidentElection={started:now,ends:now+CLAN_DAY,candidates:[],votes:{}};c.messages.push({from:'ROYAL AI',text:'Başkan 30 gündür oyuna girmedi. 24 saatlik seçim başladı.',time:now,system:true});}
+  if(c.deputyElection&&now>=c.deputyElection.ends){
+   const e=c.deputyElection;
+   const rank=e.candidates.map(id=>({m:c.members.find(x=>x.id===id),votes:Object.values(e.votes).filter(a=>Array.isArray(a)&&a.includes(id)).length})).filter(x=>x.m).sort((a,b)=>b.votes-a.votes||a.m.joinedAt-b.m.joinedAt);
+   c.members.forEach(m=>{if(m.role==='deputy')m.role='member';});rank.filter(x=>x.votes>0).slice(0,2).forEach(x=>x.m.role='deputy');c.deputyElection=null;
+  }
+  if(c.presidentElection&&now>=c.presidentElection.ends){
+   const e=c.presidentElection;
+   const rank=e.candidates.map(id=>({m:c.members.find(x=>x.id===id),votes:Object.values(e.votes).filter(v=>v===id).length})).filter(x=>x.m).sort((a,b)=>b.votes-a.votes||a.m.joinedAt-b.m.joinedAt);
+   if(rank.length){c.members.forEach(m=>{if(m.role==='president')m.role='member';});rank[0].m.role='president';rank[0].m.lastSeen=now;c.presidentElection=null;}
+   else c.presidentElection=null;
+  }
+  return true;
+ });
+ clanSave();
+}
+function openClanPanel(){
+ $('modeChoice').style.display='none';$('friendPanel').style.display='none';$('dailyPanel').style.display='none';$('achievementPanel').style.display='none';$('boxShop').style.display='none';$('emojiChoice').style.display='none';$('deckSetup').style.display='none';$('codeChoice').style.display='none';$('clanPanel').style.display='block';$('welcome').style.display='flex';clanActiveTab='chat';clanProcess();renderClanScreen();
+}
+function clanReturnHome(){$('clanPanel').style.display='none';$('welcome').style.display='flex';$('modeChoice').style.display='block';}
+function clanCreate(){
+ if(clanCurrent()){clanNoticeSet('Zaten bir klana üyesin.');return;}
+ const name=$('clanCreateName').value.trim().replace(/\s+/g,' '),desc=$('clanCreateDescription').value.trim().slice(0,120),emblem=$('clanCreateEmblem').value,raw=$('clanCreateMin').value.trim(),min=raw===''?null:Math.max(0,Number(raw)||0),join=$('clanCreateJoin').value;
+ if(name.length<3||name.length>20){clanNoticeSet('Klan adı 3–20 karakter olmalı.');return;}
+ if(clanStore.clans.some(c=>c.name.toLocaleLowerCase('tr-TR')===name.toLocaleLowerCase('tr-TR'))){clanNoticeSet('Bu klan adı kullanımda.');return;}
+ const now=Date.now(),id='CL-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ clanStore.clans.push({id,name,desc,emblem,min,join,createdAt:now,emptySince:null,members:[{id:playerId,name:profilePlayerName||pName,role:'president',joinedAt:now,lastSeen:now,donated:[],lastRequest:0}],messages:[{from:'ROYAL AI',text:'Klan kuruldu! Hoş geldin.',time:now,system:true}],invites:[],applications:[],requests:[],deputyElection:null,presidentElection:null});
+ clanSave();renderClanScreen();
+}
+function clanJoin(id){
+ const c=clanFind(id);if(!c)return;
+ if(clanCurrent()){clanNoticeSet('Aynı anda yalnızca bir klana katılabilirsin.');return;}
+ if(c.members.length>=20){clanNoticeSet('Klan dolu.');return;}
+ if(c.min!=null&&trophies<c.min){clanNoticeSet('Katılmak için en az '+c.min+' kupa gerekiyor.');return;}
+ if(c.join==='invite'){clanNoticeSet('Bu klana yalnızca davetle katılabilirsin.');return;}
+ if(c.join==='request'){if(c.applications.some(a=>a.id===playerId)){clanNoticeSet('Başvurun zaten bekliyor.');return;}c.applications.push({id:playerId,name:profilePlayerName||pName,trophies,at:Date.now()});clanSave();clanNoticeSet('Başvurun gönderildi.');renderClanScreen();return;}
+ c.members.push({id:playerId,name:profilePlayerName||pName,role:'member',joinedAt:Date.now(),lastSeen:Date.now(),donated:[],lastRequest:0});c.messages.push({from:'ROYAL AI',text:(profilePlayerName||pName)+' klana katıldı.',time:Date.now(),system:true});clanSave();renderClanScreen();
+}
+function clanAcceptInvite(id){
+ const c=clanFind(id);if(!c||clanCurrent())return;
+ const invite=c.invites.find(i=>i.id===playerId&&i.expires>Date.now());if(!invite)return;
+ if(c.members.length>=20||(c.min!=null&&trophies<c.min)){clanNoticeSet('Klan dolu veya kupa şartını karşılamıyorsun.');return;}
+ c.invites=c.invites.filter(i=>i!==invite);c.members.push({id:playerId,name:profilePlayerName||pName,role:'member',joinedAt:Date.now(),lastSeen:Date.now(),donated:[],lastRequest:0});clanSave();renderClanScreen();
+}
+function renderClanLanding(){
+ let html='<div class="clan-local-warning">⚠️ İlk sürüm verileri bu tarayıcıda saklar. Farklı cihazların aynı klanı görmesi için çevrim içi veritabanı bağlantısı gerekir.</div>';
+ html+='<div class="clan-card"><h3>＋ Ücretsiz klan kur</h3><p>En fazla 20 üye. Kupa şartı isteğe bağlı.</p><input id="clanCreateName" maxlength="20" placeholder="Klan adı (3–20 karakter)"><textarea id="clanCreateDescription" maxlength="120" placeholder="Klan açıklaması"></textarea><div class="clan-grid-two"><select id="clanCreateEmblem"><option>👑</option><option>🐉</option><option>⚔️</option><option>🛡️</option><option>🔥</option><option>🌟</option></select><input id="clanCreateMin" type="number" min="0" placeholder="Min. kupa (isteğe bağlı)"></div><select id="clanCreateJoin"><option value="open">Herkes katılabilir</option><option value="request">Başvuru gerekli</option><option value="invite">Yalnızca davetli</option></select><button class="start" id="clanCreateButton">Ücretsiz klan kur</button></div><div class="clan-card"><h3>🔎 Klan ara</h3><input id="clanSearch" placeholder="Klan adı ara"><div id="clanResults"></div></div><div class="clan-card"><h3>📨 Gelen davetler</h3><div id="clanIncoming"></div></div>';
+ $('clanPanelBody').innerHTML=html;$('clanCreateButton').onclick=clanCreate;$('clanSearch').addEventListener('input',renderClanResults);renderClanResults();renderClanIncoming();
+}
+function renderClanResults(){
+ const box=$('clanResults');if(!box)return;box.innerHTML='';
+ const q=$('clanSearch').value.trim().toLocaleLowerCase('tr-TR'),rows=clanStore.clans.filter(c=>c.name.toLocaleLowerCase('tr-TR').includes(q));
+ if(!rows.length){box.innerHTML='<p class="clan-muted">Bu tarayıcıda eşleşen klan yok.</p>';return;}
+ rows.forEach(c=>{const row=document.createElement('div');row.className='clan-card clan-member';const info=document.createElement('div');info.innerHTML='<strong>'+clanEsc(c.emblem)+' '+clanEsc(c.name)+'</strong><small>'+c.members.length+'/20 · '+(c.join==='open'?'Açık':c.join==='request'?'Başvurulu':'Davetli')+(c.min!=null?' · '+c.min+' kupa':'')+'</small><p>'+clanEsc(c.desc||'')+'</p>';const b=document.createElement('button');b.className='clan-button primary';b.textContent=c.join==='open'?'Katıl':c.join==='request'?'Başvur':'Davetli';b.disabled=!!clanCurrent()||c.members.length>=20||c.join==='invite';b.onclick=()=>clanJoin(c.id);row.append(info,b);box.append(row);});
+}
+function renderClanIncoming(){
+ const box=$('clanIncoming');if(!box)return;box.innerHTML='';
+ const rows=clanStore.clans.filter(c=>c.invites.some(i=>i.id===playerId&&i.expires>Date.now()));
+ if(!rows.length){box.innerHTML='<p class="clan-muted">Bekleyen davetin yok.</p>';return;}
+ rows.forEach(c=>{const b=document.createElement('button');b.className='clan-button good';b.textContent=c.name+' · Kabul et';b.onclick=()=>clanAcceptInvite(c.id);box.append(b);});
+}
+function clanSendMessage(){
+ const c=clanCurrent(),input=$('clanMessageInput');if(!c||!input)return;const value=input.value.trim().slice(0,300);if(!value)return;
+ c.messages.push({from:playerId,name:profilePlayerName||pName,text:value,time:Date.now()});c.messages=c.messages.slice(-100);clanSave();renderClanScreen();
+}
+function renderClanScreen(){clanProcess();const c=clanCurrent();if(!c){$('clanMemberBadge').textContent='';renderClanLanding();return;}renderClanDashboard(c);}
+
 function saveFriendChatHistory(){
  try{localStorage.setItem('royalAIChatHistory',JSON.stringify(friendChatHistory));}catch(e){}
 }
