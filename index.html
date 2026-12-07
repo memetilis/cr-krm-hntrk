@@ -178,6 +178,30 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 @keyframes boxRattle{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-9deg) translateY(-5px)}75%{transform:rotate(9deg) translateY(-5px)}}
 @keyframes boxPop{0%{transform:scale(1) rotate(0)}55%{transform:scale(1.5) rotate(-10deg)}100%{transform:scale(1.25) rotate(0);filter:drop-shadow(0 0 24px #fde68a)}}
 @keyframes boxRewards{to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Main home screen redesign */
+.home-screen{max-height:82vh;overflow-y:auto;text-align:left}
+.home-player-bar{display:grid;grid-template-columns:1.25fr .8fr .9fr;gap:7px;margin:0 0 12px}
+.home-player-bar>div{background:#172337;border:1px solid #475569;border-radius:10px;padding:8px 7px;min-width:0}
+.home-player-bar small{display:block;color:#94a3b8;font-size:9px;font-weight:bold;letter-spacing:.7px;margin-bottom:4px}
+.home-player-bar strong{display:block;color:#f8fafc;font-size:13px;overflow-wrap:anywhere}
+.home-hero{padding:13px 10px 12px;text-align:center;border:1px solid #64748b;border-radius:15px;background:linear-gradient(145deg,#263b59,#101827 70%);margin-bottom:10px}
+.home-arena-emblem{font-size:36px;line-height:1.1}
+.home-hero h2{margin:5px 0;color:#facc15;font-size:22px}
+.home-hero p{margin:4px 0 11px;color:#cbd5e1;font-size:12px}
+.home-battle-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.home-battle-buttons .start{font-size:13px;padding:12px 5px}
+.home-online{background:#0ea5e9!important;color:#082f49!important}
+.home-screen .welcome-tip{font-size:10px;margin:8px 2px;color:#cbd5e1}
+.home-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.home-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:78px;padding:10px;border:1px solid #475569;border-radius:11px;background:#1b293e;color:#fff;text-align:left;cursor:pointer}
+.home-tile>span{font-size:20px}.home-tile strong{font-size:13px}.home-tile small{font-size:10px;color:#cbd5e1}
+.home-tile.home-locked{opacity:.65;cursor:not-allowed;border-style:dashed}
+.home-bottom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px -2px 0;padding:7px 4px;background:#0b1220;border:1px solid #334155;border-radius:12px}
+.home-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 1px;border:0;border-radius:8px;background:transparent;color:#e2e8f0;font-size:10px;font-weight:bold;cursor:pointer}
+.home-bottom-nav button span{font-size:20px}.home-bottom-nav button:disabled{opacity:.55;cursor:not-allowed}
+.home-code{width:100%;margin-top:9px}
+@media(max-width:370px){.home-player-bar strong{font-size:11px}.home-tile{min-height:72px;padding:8px}.home-battle-buttons .start{font-size:11px}}
 </style>
 </head>
 <body>
@@ -238,25 +262,45 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button class="start" id="savePlayerName">DEVAM ET</button>
    <p id="nameStatus" class="deck-status">Uygunsuz isimlere izin verilmez.</p>
   </div>
-  <div id="modeChoice" style="display:none">
-   <h2>⚔️ ROYAL AI</h2>
-   <p>Nasıl oynamak istersin?</p>
-   <p class="welcome-tip">💡 Kart açıklamalarına ulaşmak için telefonda basılı tut, bilgisayarda sağ tıkla.</p>
-   <button class="start" id="chooseAI">🤖 YZ'ye Karşı</button>
-   <button class="start" id="chooseOnline" style="margin-top:8px;background:#38bdf8">🌐 Online</button>
-   <button class="start" id="openBoxShop" style="margin-top:8px;background:#a855f7">🎁 Kart Kutuları</button>
-   <button class="start" id="openEmojiCollection" style="margin-top:8px;background:#0d9488">🎭 Emojiler</button>
-   <button class="start" id="chooseLocalDuel" style="margin-top:8px;background:#e879f9">👥 Aynı Cihazda 2 Kişi · İnternetsiz</button>
-   <button class="action" id="openDaily" style="margin-top:8px">📅 Günlük görevler</button>
-   <button class="action" id="openAchievements" style="margin-top:6px">🏅 Başarımlar</button>
-   <button class="action" id="openFriends" style="margin-top:6px">👥 Arkadaşlar / ID</button>
-   <button class="action" id="openCode" style="margin-top:10px">🔐 Kod gir</button>
+  <div id="modeChoice" style="display:none" class="home-screen">
+   <div class="home-player-bar">
+    <div><small>OYUNCU</small><strong>👤 <span id="homePlayerName">Oyuncu</span></strong></div>
+    <div><small>KUPA</small><strong>🏆 <span id="homeTrophyCount">0</span></strong></div>
+    <div><small>ALTIN</small><strong>🪙 <span id="homeGoldCount">100</span></strong></div>
+   </div>
+   <div class="home-hero">
+    <div class="home-arena-emblem">👑</div>
+    <h2>ROYAL AI</h2>
+    <p>Yeni bir savaşa hazır mısın?</p>
+    <div class="home-battle-buttons">
+     <button class="start" id="chooseAI">🤖 YZ'ye Karşı</button>
+     <button class="start home-online" id="chooseOnline">🌐 Online</button>
+    </div>
+   </div>
+   <p class="welcome-tip">💡 Kart açıklamaları: telefonda basılı tut, bilgisayarda sağ tıkla.</p>
+   <div class="home-shortcuts">
+    <button class="home-tile" id="homeDeck"><span>🃏</span><strong>Deste</strong><small>8 kartını düzenle</small></button>
+    <button class="home-tile" id="homeMarket"><span>🛒</span><strong>Market</strong><small>Kutu ve emojiler</small></button>
+    <button class="home-tile" id="openFriends"><span>👥</span><strong>Arkadaşlar</strong><small>Arkadaş ekle ve listele</small></button>
+    <button class="home-tile home-locked" id="homeClan" disabled><span>🔒</span><strong>Klan</strong><small>Şimdilik kilitli</small></button>
+    <button class="home-tile" id="chooseLocalDuel"><span>👥</span><strong>2 Kişi</strong><small>Aynı cihazda</small></button>
+    <button class="home-tile" id="openDaily"><span>📅</span><strong>Günlük görev</strong><small>Ödüllerini al</small></button>
+    <button class="home-tile" id="openAchievements"><span>🏅</span><strong>Başarımlar</strong><small>İlerlemeni gör</small></button>
+    <button class="home-tile" id="openEmojiCollection"><span>🎭</span><strong>Emojiler</strong><small>Maç emojileri</small></button>
+   </div>
+   <div class="home-bottom-nav">
+    <button id="homeNavFriends"><span>👥</span>Arkadaşlar</button>
+    <button id="homeNavDeck"><span>🃏</span>Deste</button>
+    <button id="homeNavMarket"><span>🛒</span>Market</button>
+    <button id="homeNavClan" disabled><span>🔒</span>Klan</button>
+   </div>
+   <button class="action home-code" id="openCode">🔐 Kod gir</button>
    <div id="codeEntry" style="display:none;margin-top:10px">
     <input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false">
     <button class="action" id="checkCode">Kodu onayla</button>
     <p id="codeStatus" class="deck-status"></p>
    </div>
-   <p id="onlineNote" class="deck-status">Online'a bas, 8 kartını seç ve zorunlu oyuncu adını gir. Sistem seni otomatik eşleştirsin.</p>
+   <p id="onlineNote" class="deck-status">Online modu için bağlantı altyapısı geliştirme aşamasında.</p>
   </div>
   <div id="dailyPanel" style="display:none">
    <h2>📅 GÜNLÜK GÖREVLER</h2>
@@ -294,8 +338,8 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button class="action" id="emojiBack" style="margin-top:8px">← Ana menü</button>
   </div>
   <div id="boxShop" style="display:none">
-   <h2>🎁 KART KUTULARI</h2>
-   <p>Bir kutu seç, altınla satın al ve içinden çıkan rastgele kartı koleksiyonuna ekle.</p>
+   <h2>🛒 MARKET</h2>
+   <p>Altınlarınla kart kutuları aç veya emoji sandığını kullan.</p>
    <p id="boxGoldStatus" class="deck-status">🪙 Altın: 100</p>
    <div class="deck-grid">
     <button class="pick-card" id="woodBox">📦 TAHTA KUTU<br><span class="cost">100 altın · 1 kart</span></button>
@@ -756,7 +800,7 @@ function renderRoyalNews(){
 }
 renderRoyalNews();
 
-function profileText(){if($('record'))$('record').textContent='🏆 '+trophies+' kupa · ⭐ Sv. '+currentPlayerLevel()+' · ✅ '+wins+' galibiyet · ❌ '+losses+' mağlubiyet · 🪙 '+coins+' altın';refreshProgressPanels();}
+function profileText(){updateHomeHeader();if($('record'))$('record').textContent='🏆 '+trophies+' kupa · ⭐ Sv. '+currentPlayerLevel()+' · ✅ '+wins+' galibiyet · ❌ '+losses+' mağlubiyet · 🪙 '+coins+' altın';refreshProgressPanels();}
 function updateProfileMenuButton(){
  const button=$('profileMenuButton');if(!button)return;
  button.style.display=profilePlayerName?'inline-block':'none';
@@ -778,7 +822,7 @@ function saveInitialPlayerName(){
  const value=$('startPlayerName').value.trim().replace(/\s+/g,' ');
  if(!isAllowedPlayerName(value)){$('nameStatus').textContent='Bu isim uygun değil. 3–16 karakterli, kurallara uygun başka bir isim dene.';return;}
  profilePlayerName=value;pName=value;$('playerName').value=value;
- saveProfile();updateProfileMenuButton();profileText();
+ saveProfile();updateProfileMenuButton();\nfunction updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profilePlayerName||'Oyuncu';const t=$('homeTrophyCount');if(t)t.textContent=String(trophies||0);const g=$('homeGoldCount');if(g)g.textContent=String(coins||0);}\nupdateHomeHeader();profileText();
  $('nameChoice').style.display='none';$('modeChoice').style.display='block';
 }
 function openNameEditor(){
@@ -2255,7 +2299,7 @@ $('openBoxShop').onclick=()=>{
  $('woodBox').disabled=coins<100;$('silverBox').disabled=coins<150;$('goldBox').disabled=coins<300;
  $('legendaryBox').disabled=coins<400||!allCards.some(k=>!unlockedCards.includes(k));
 };
-$('boxBack').onclick=()=>{$('boxShop').style.display='none';$('modeChoice').style.display='block';};
+$('boxBack').onclick=()=>{$('boxShop').style.display='none';$('modeChoice').style.display='block';};\n$('marketEmojiButton').onclick=()=>{ $('boxShop').style.display='none';openEmojiPicker(null); };
 $('woodBox').onclick=()=>openCardBox('wood');
 $('silverBox').onclick=()=>openCardBox('silver');
 $('goldBox').onclick=()=>openCardBox('gold');
@@ -2264,7 +2308,7 @@ $('newsToggle').onclick=()=>{const open=$('seasonNews').style.display!=='block';
 $('newsClose').onclick=()=>{$('seasonNews').style.display='none';$('newsToggle').setAttribute('aria-expanded','false');};
 $('openDaily').onclick=()=>openProgressPanel('daily');
 $('openAchievements').onclick=()=>openProgressPanel('achievements');
-$('openFriends').onclick=()=>openProgressPanel('friends');
+$('openFriends').onclick=()=>openProgressPanel('friends');\n$('homeMarket').onclick=$('homeNavMarket').onclick=()=>{$('openBoxShop').click();};\n$('homeFriends').onclick=$('homeNavFriends').onclick=()=>{$('openFriends').click();};\n$('homeDeck').onclick=$('homeNavDeck').onclick=()=>{$('chooseAI').click();};
 $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('achievementBack').onclick=()=>{ $('achievementPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('friendBack').onclick=()=>{ $('friendPanel').style.display='none';$('modeChoice').style.display='block'; };
