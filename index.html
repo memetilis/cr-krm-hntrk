@@ -295,7 +295,6 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button id="homeNavClan" disabled><span>🔒</span>Klan</button>
    </div>
    <button id="openBoxShop" style="display:none" aria-hidden="true"></button>
-   <button id="openEmojiCollection" style="display:none" aria-hidden="true"></button>
    <button class="action home-code" id="openCode">🔐 Kod gir</button>
    <div id="codeEntry" style="display:none;margin-top:10px">
     <input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false">
@@ -2313,7 +2312,9 @@ $('newsClose').onclick=()=>{$('seasonNews').style.display='none';$('newsToggle')
 $('openDaily').onclick=()=>openProgressPanel('daily');
 $('openAchievements').onclick=()=>openProgressPanel('achievements');
 $('openFriends').onclick=()=>openProgressPanel('friends');
-$('homeMarket').onclick=$('homeNavMarket').onclick=()=>{$('openBoxShop').click();};\n$('homeFriends').onclick=$('homeNavFriends').onclick=()=>{$('openFriends').click();};\n$('homeDeck').onclick=$('homeNavDeck').onclick=()=>{$('chooseAI').click();};
+$('homeMarket').onclick=$('homeNavMarket').onclick=()=>{$('openBoxShop').click();};
+$('homeFriends').onclick=$('homeNavFriends').onclick=()=>{$('openFriends').click();};
+$('homeDeck').onclick=$('homeNavDeck').onclick=()=>{$('chooseAI').click();};
 $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('achievementBack').onclick=()=>{ $('achievementPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('friendBack').onclick=()=>{ $('friendPanel').style.display='none';$('modeChoice').style.display='block'; };
