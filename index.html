@@ -821,13 +821,13 @@ function isAllowedPlayerName(value){
  return !blocked.some(t=>t.length>=4&&compactNoDigits.includes(t));
 }
 function saveInitialPlayerName(){
- window.__royalSaveName=saveInitialPlayerName;
  const value=$('startPlayerName').value.trim().replace(/\s+/g,' ');
  if(!isAllowedPlayerName(value)){$('nameStatus').textContent='Bu isim uygun değil. 3–16 karakterli, kurallara uygun başka bir isim dene.';return;}
  profilePlayerName=value;pName=value;$('playerName').value=value;
  saveProfile();updateProfileMenuButton();updateHomeHeader();profileText();
  $('nameChoice').style.display='none';$('modeChoice').style.display='block';
 }
+window.__royalSaveName=saveInitialPlayerName;
 function openNameEditor(){
  if(!profilePlayerName)return;
  $('newPlayerName').value=profilePlayerName;
