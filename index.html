@@ -376,6 +376,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 
   <div id="clanPanel" style="display:none">
    <div class="clan-panel-title"><h2>⚔️ KLANLAR</h2><span id="clanMemberBadge"></span></div>
+   <p id="clanNotice" class="deck-status"></p>
    <div id="clanPanelBody"></div>
    <button type="button" class="action panel-back" id="clanBack">← Ana menü</button>
   </div>
@@ -960,7 +961,7 @@ function clanInvite(){
 function clanReviewApp(id,accept){
  const c=clanCurrent(),me=c&&clanMe(c);if(!c||!clanManager(me))return;
  const app=c.applications.find(a=>a.id===id);if(!app)return;c.applications=c.applications.filter(a=>a!==app);
- if(accept&&c.members.length<20&&(c.min==null||Number(app.trophies||0)>=c.min))c.members.push({id:app.id,name:app.name,role:'member',joinedAt:Date.now(),lastSeen:Date.now(),donated:[],lastRequest:0});
+ if(accept&&c.members.length<20&&!clanStore.clans.some(x=>x.id!==c.id&&x.members.some(m=>m.id===app.id))&&(c.min==null||Number(app.trophies||0)>=c.min))c.members.push({id:app.id,name:app.name,role:'member',joinedAt:Date.now(),lastSeen:Date.now(),donated:[],lastRequest:0});
  clanSave();renderClanScreen();
 }
 function clanSaveSettings(){
@@ -982,7 +983,7 @@ function clanDonate(id){
  const c=clanCurrent(),me=c&&clanMe(c),r=c&&c.requests.find(x=>x.id===id);if(!me||!r||r.playerId===playerId)return;
  me.donated=(me.donated||[]).filter(t=>Date.now()-t<CLAN_DAY);if(me.donated.length>=8){clanNoticeSet('24 saatte en fazla 8 kart bağışlayabilirsin.');return;}
  const count=clanCardCount(r.card);if(count<=1){clanNoticeSet('Son kartını bağışlayamazsın. Bu karttan en az 2 tane gerekli.');return;}
- cardCopies[r.card]=count-1;me.donated.push(Date.now());r.remaining--;if(r.remaining<=0)c.requests=c.requests.filter(x=>x!==r);
+ cardCopies[r.card]=count-1;me.donated.push(Date.now());const receiver=c.members.find(m=>m.id===r.playerId);if(receiver){receiver.receivedCards=receiver.receivedCards||{};receiver.receivedCards[r.card]=(Number(receiver.receivedCards[r.card])||0)+1;}r.remaining--;if(r.remaining<=0)c.requests=c.requests.filter(x=>x!==r);
  saveProfile();c.messages.push({from:'ROYAL AI',text:(profilePlayerName||pName)+' kart bağışladı: '+specs[r.card].name,time:Date.now(),system:true});clanSave();renderClanScreen();
 }
 function renderClanAdmin(){
@@ -1239,6 +1240,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'⚔️',title:'Klan sistemi',detail:'Klan kurma, sohbet, üyeler, seçimler, davetler ve kart bağışlarının ilk sürümü eklendi.'},
  {icon:'💬',title:'Arkadaşlarla sohbet',detail:'Arkadaş ID’leriyle eklenen kişilerle çevrim içi doğrudan mesajlaşma ve bu cihazda sohbet geçmişi eklendi.'},
  {icon:'👥',title:'Aynı cihazda 2 kişilik maç',detail:'İki oyuncu aynı anda kendi kart elini kullanır. Üst ve alt sahalar ayrıdır; emoji çubuğu kapalıdır.'},
  {icon:'🆔',title:'Oyuncu ID ve arkadaş defteri',detail:'Her oyuncu için sabit ID ve bu cihazda saklanan arkadaş listesi eklendi.'},
