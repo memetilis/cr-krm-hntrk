@@ -909,8 +909,18 @@ function clanAcceptInvite(id){
 }
 function renderClanLanding(){
  let html='<div class="clan-local-warning">⚠️ İlk sürüm verileri bu tarayıcıda saklar. Farklı cihazların aynı klanı görmesi için çevrim içi veritabanı bağlantısı gerekir.</div>';
- html+='<div class="clan-card"><h3>＋ Ücretsiz klan kur</h3><p>En fazla 20 üye. Kupa şartı isteğe bağlı.</p><input id="clanCreateName" maxlength="20" placeholder="Klan adı (3–20 karakter)"><textarea id="clanCreateDescription" maxlength="120" placeholder="Klan açıklaması"></textarea><div class="clan-grid-two"><select id="clanCreateEmblem"><option>👑</option><option>🐉</option><option>⚔️</option><option>🛡️</option><option>🔥</option><option>🌟</option></select><input id="clanCreateMin" type="number" min="0" placeholder="Min. kupa (isteğe bağlı)"></div><select id="clanCreateJoin"><option value="open">Herkes katılabilir</option><option value="request">Başvuru gerekli</option><option value="invite">Yalnızca davetli</option></select><button class="start" id="clanCreateButton">Ücretsiz klan kur</button></div><div class="clan-card"><h3>🔎 Klan ara</h3><input id="clanSearch" placeholder="Klan adı ara"><div id="clanResults"></div></div><div class="clan-card"><h3>📨 Gelen davetler</h3><div id="clanIncoming"></div></div>';
- $('clanPanelBody').innerHTML=html;$('clanCreateButton').onclick=clanCreate;$('clanSearch').addEventListener('input',renderClanResults);renderClanResults();renderClanIncoming();
+ html+='<div class="clan-card"><h3>🌍 Herkese açık klanlar</h3><p>Katılımı açık olan ve henüz dolmayan klanlar burada listelenir.</p><div id="clanPublicResults"></div></div><div class="clan-card"><h3>＋ Ücretsiz klan kur</h3><p>En fazla 20 üye. Kupa şartı isteğe bağlı.</p><input id="clanCreateName" maxlength="20" placeholder="Klan adı (3–20 karakter)"><textarea id="clanCreateDescription" maxlength="120" placeholder="Klan açıklaması"></textarea><div class="clan-grid-two"><select id="clanCreateEmblem"><option>👑</option><option>🐉</option><option>⚔️</option><option>🛡️</option><option>🔥</option><option>🌟</option></select><input id="clanCreateMin" type="number" min="0" placeholder="Min. kupa (isteğe bağlı)"></div><select id="clanCreateJoin"><option value="open">Herkes katılabilir</option><option value="request">Başvuru gerekli</option><option value="invite">Yalnızca davetli</option></select><button class="start" id="clanCreateButton">Ücretsiz klan kur</button></div><div class="clan-card"><h3>🔎 Klan ara</h3><input id="clanSearch" placeholder="Klan adı ara"><div id="clanResults"></div></div><div class="clan-card"><h3>📨 Gelen davetler</h3><div id="clanIncoming"></div></div>';
+ $('clanPanelBody').innerHTML=html;$('clanCreateButton').onclick=clanCreate;$('clanSearch').addEventListener('input',renderClanResults);renderPublicClanResults();renderClanResults();renderClanIncoming();
+}
+function renderPublicClanResults(){
+ const box=$('clanPublicResults');if(!box)return;box.innerHTML='';
+ const rows=clanStore.clans.filter(c=>c.join==='open'&&c.members.length<20).sort((a,b)=>b.createdAt-a.createdAt);
+ if(!rows.length){box.innerHTML='<p class="clan-muted">Şu anda katılıma açık klan bulunmuyor.</p>';return;}
+ rows.forEach(c=>{
+  const row=document.createElement('div');row.className='clan-card clan-member';
+  const info=document.createElement('div');info.innerHTML='<strong>'+clanEsc(c.emblem)+' '+clanEsc(c.name)+'</strong><small>'+c.members.length+'/20 üye'+(c.min!=null?' · '+c.min+' kupa gerekli':' · Kupa şartı yok')+'</small><p>'+clanEsc(c.desc||'Açıklama yok')+'</p>';
+  const b=document.createElement('button');b.className='clan-button primary';b.textContent='Katıl';b.disabled=!!clanCurrent()||(c.min!=null&&trophies<c.min);b.onclick=()=>clanJoin(c.id);row.append(info,b);box.append(row);
+ });
 }
 function renderClanResults(){
  const box=$('clanResults');if(!box)return;box.innerHTML='';
