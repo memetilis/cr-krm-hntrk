@@ -880,6 +880,12 @@ function clanProcess(){
  clanSave();
 }
 function openClanPanel(){
+ const currentClanForLock=clanCurrent();
+ if(currentClanForLock&&currentClanForLock.join!=='invite'){
+  currentClanForLock.join='invite';
+  currentClanForLock.messages.push({from:'ROYAL AI',text:'Klan yeniden kilitlendi. Artık yalnızca davetle katılım mümkün.',time:Date.now(),system:true});
+  clanSave();
+ }
  $('modeChoice').style.display='none';$('friendPanel').style.display='none';$('dailyPanel').style.display='none';$('achievementPanel').style.display='none';$('boxShop').style.display='none';$('emojiChoice').style.display='none';$('deckSetup').style.display='none';$('codeChoice').style.display='none';$('clanPanel').style.display='block';$('welcome').style.display='flex';clanActiveTab='chat';clanProcess();renderClanScreen();
 }
 function clanReturnHome(){$('clanPanel').style.display='none';$('welcome').style.display='flex';$('modeChoice').style.display='block';}
@@ -909,7 +915,7 @@ function clanAcceptInvite(id){
 }
 function renderClanLanding(){
  let html='<div class="clan-local-warning">⚠️ İlk sürüm verileri bu tarayıcıda saklar. Farklı cihazların aynı klanı görmesi için çevrim içi veritabanı bağlantısı gerekir.</div>';
- html+='<div class="clan-card"><h3>🌍 Herkese açık klanlar</h3><p>Katılımı açık olan ve henüz dolmayan klanlar burada listelenir.</p><div id="clanPublicResults"></div></div><div class="clan-card"><h3>＋ Ücretsiz klan kur</h3><p>En fazla 20 üye. Kupa şartı isteğe bağlı.</p><input id="clanCreateName" maxlength="20" placeholder="Klan adı (3–20 karakter)"><textarea id="clanCreateDescription" maxlength="120" placeholder="Klan açıklaması"></textarea><div class="clan-grid-two"><select id="clanCreateEmblem"><option>👑</option><option>🐉</option><option>⚔️</option><option>🛡️</option><option>🔥</option><option>🌟</option></select><input id="clanCreateMin" type="number" min="0" placeholder="Min. kupa (isteğe bağlı)"></div><select id="clanCreateJoin"><option value="open">Herkes katılabilir</option><option value="request">Başvuru gerekli</option><option value="invite">Yalnızca davetli</option></select><button class="start" id="clanCreateButton">Ücretsiz klan kur</button></div><div class="clan-card"><h3>🔎 Klan ara</h3><input id="clanSearch" placeholder="Klan adı ara"><div id="clanResults"></div></div><div class="clan-card"><h3>📨 Gelen davetler</h3><div id="clanIncoming"></div></div>';
+ html+='<div class="clan-card"><h3>🌍 Herkese açık klanlar</h3><p>Katılımı açık olan ve henüz dolmayan klanlar burada listelenir.</p><div id="clanPublicResults"></div></div><div class="clan-card"><h3>＋ Ücretsiz klan kur</h3><p>En fazla 20 üye. Kupa şartı isteğe bağlı.</p><input id="clanCreateName" maxlength="20" placeholder="Klan adı (3–20 karakter)"><textarea id="clanCreateDescription" maxlength="120" placeholder="Klan açıklaması"></textarea><div class="clan-grid-two"><select id="clanCreateEmblem"><option>👑</option><option>🐉</option><option>⚔️</option><option>🛡️</option><option>🔥</option><option>🌟</option></select><input id="clanCreateMin" type="number" min="0" placeholder="Min. kupa (isteğe bağlı)"></div><select id="clanCreateJoin"><option value="invite" selected>🔒 Yalnızca davetli</option><option value="request">Başvuru gerekli</option><option value="open">Herkes katılabilir</option></select><button class="start" id="clanCreateButton">Ücretsiz klan kur</button></div><div class="clan-card"><h3>🔎 Klan ara</h3><input id="clanSearch" placeholder="Klan adı ara"><div id="clanResults"></div></div><div class="clan-card"><h3>📨 Gelen davetler</h3><div id="clanIncoming"></div></div>';
  $('clanPanelBody').innerHTML=html;$('clanCreateButton').onclick=clanCreate;$('clanSearch').addEventListener('input',renderClanResults);renderPublicClanResults();renderClanResults();renderClanIncoming();
 }
 function renderPublicClanResults(){
@@ -1267,6 +1273,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'🔒',title:'Klan kilidi',detail:'Mevcut klanın yeniden yalnızca davetle katılıma kapatıldı. Yeni klanlar da varsayılan olarak kilitli başlar.'},
  {icon:'⚔️',title:'Klan sistemi',detail:'Klan kurma, sohbet, üyeler, seçimler, davetler ve kart bağışlarının ilk sürümü eklendi.'},
  {icon:'💬',title:'Arkadaşlarla sohbet',detail:'Arkadaş ID’leriyle eklenen kişilerle çevrim içi doğrudan mesajlaşma ve bu cihazda sohbet geçmişi eklendi.'},
  {icon:'👥',title:'Aynı cihazda 2 kişilik maç',detail:'İki oyuncu aynı anda kendi kart elini kullanır. Üst ve alt sahalar ayrıdır; emoji çubuğu kapalıdır.'},
