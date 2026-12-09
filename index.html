@@ -421,6 +421,39 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  .home-about-card{max-height:68px;padding:4px 7px}.home-about-card p{font-size:6.5px;margin-top:2px}
  .home-mode-button{min-height:40px;max-height:44px}.home-bottom-nav{padding:2px}.home-code{padding:3px}
 }
+
+/* Market revamp */
+.market-screen{width:100%;text-align:left}
+.market-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.market-heading h2{margin:0;color:#facc15;text-align:left}
+.market-heading p{font-size:12px;color:#cbd5e1;margin:4px 0 0}
+.market-balance{display:flex;align-items:center;gap:5px;padding:8px 10px;background:linear-gradient(145deg,#3b2f16,#1c2432);border:1px solid #ca8a04;border-radius:10px;color:#fde68a;white-space:nowrap}
+.market-balance strong{font-size:17px}.market-balance small{font-size:8px;color:#fcd34d}
+.market-section-head{display:flex;align-items:center;justify-content:space-between;margin:9px 0 3px;color:#fde68a;font-size:12px}
+.market-section-head span{color:#94a3b8;font-size:9px}
+.market-screen>#boxGoldStatus{margin:4px 0 8px;text-align:left}
+.market-box-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.market-box-card{position:relative;display:flex;min-width:0;min-height:118px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 5px;background:linear-gradient(145deg,#334155,#172033);border:1px solid #64748b;border-radius:13px;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0b1220}
+.market-box-art{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:#ffffff15;font-size:32px;filter:drop-shadow(0 4px 3px #0008)}
+.market-box-card strong{font-size:11px;letter-spacing:.3px}
+.market-box-card small{font-size:9px;color:#cbd5e1}
+.market-box-card b{font-size:13px;color:#fde68a}
+.market-box-card:disabled{opacity:.43;filter:grayscale(.55);cursor:not-allowed;box-shadow:none}
+.market-wood{border-color:#b88752;background:linear-gradient(145deg,#654626,#2a211b)}
+.market-silver{border-color:#cbd5e1;background:linear-gradient(145deg,#64748b,#263449)}
+.market-gold{border-color:#facc15;background:linear-gradient(145deg,#854d0e,#35250d)}
+.market-diamond{border-color:#67e8f9;background:linear-gradient(145deg,#155e75,#172554)}
+.market-legendary{grid-column:1/-1;min-height:105px;border-color:#c084fc;background:linear-gradient(115deg,#581c87,#312e81,#172554)}
+.market-legendary .market-box-art{background:#c084fc25}
+.market-legendary em{position:absolute;right:7px;top:7px;padding:3px 5px;border-radius:5px;background:#a855f7;color:#fff;font-size:7px;font-style:normal;font-weight:900}
+.market-emoji-button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:11px 12px;background:linear-gradient(90deg,#0f766e,#115e59);border:1px solid #5eead4;border-radius:10px;color:#fff;font-size:12px;font-weight:bold}
+.market-emoji-button span{color:#ccfbf1;font-size:11px}
+.market-collection-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px}
+.market-collection-heading h3{margin:0;color:#fde68a;font-size:14px}
+.market-collection-heading .deck-status{margin:0;font-size:10px;text-align:right}
+.market-collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.market-collection-grid .pick-card{min-height:55px}
+@media(max-width:390px){.market-box-grid{gap:6px}.market-box-card{min-height:105px;padding:7px 4px}.market-box-art{width:38px;height:38px;font-size:28px}.market-box-card strong{font-size:10px}.market-box-card small{font-size:8px}.market-box-card b{font-size:12px}.market-legendary{min-height:94px}.market-emoji-button{padding:9px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -559,17 +592,18 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button class="start" id="emojiContinue" disabled>DEVAM ET</button>
    <button class="action" id="emojiBack" style="margin-top:8px">← Ana menü</button>
   </div>
-  <div id="boxShop" style="display:none">
-   <h2>🛒 MARKET</h2>
-   <p>Altınlarınla kart kutuları aç veya emoji sandığını kullan.</p>
+  <div id="boxShop" class="market-screen" style="display:none">
+   <div class="market-heading"><div><h2>🛒 MARKET</h2><p>Kutunu seç, kart koleksiyonunu büyüt.</p></div><div class="market-balance">🪙 <strong id="marketGoldCount">100</strong><small>ALTIN</small></div></div>
+   <div class="market-section-head"><strong>KART KUTULARI</strong><span>5 FARKLI KUTU</span></div>
    <p id="boxGoldStatus" class="deck-status">🪙 Altın: 100</p>
-   <div class="deck-grid">
-    <button class="pick-card" id="woodBox">📦 TAHTA KUTU<br><span class="cost">100 altın · 1 kart</span></button>
-    <button class="pick-card" id="silverBox">🥈 GÜMÜŞ KUTU<br><span class="cost">150 altın · 2 kart</span></button>
-    <button class="pick-card" id="goldBox">🥇 ALTIN KUTU<br><span class="cost">300 altın · 3 kart</span></button>
-    <button class="pick-card legendary-box" id="legendaryBox">🌟 EFSANEVİ KUTU<br><span class="cost">400 altın · 2 yeni kart</span></button>
+   <div class="market-box-grid">
+    <button class="market-box-card market-wood" id="woodBox" type="button"><span class="market-box-art">📦</span><strong>TAHTA KUTU</strong><small>1 kart çıkar</small><b>🪙 100</b></button>
+    <button class="market-box-card market-silver" id="silverBox" type="button"><span class="market-box-art">🥈</span><strong>GÜMÜŞ KUTU</strong><small>2 kart çıkar</small><b>🪙 150</b></button>
+    <button class="market-box-card market-gold" id="goldBox" type="button"><span class="market-box-art">🥇</span><strong>ALTIN KUTU</strong><small>3 kart çıkar</small><b>🪙 200</b></button>
+    <button class="market-box-card market-diamond" id="diamondBox" type="button"><span class="market-box-art">💎</span><strong>ELMAS KUTU</strong><small>4 kart çıkar</small><b>🪙 275</b></button>
+    <button class="market-box-card market-legendary" id="legendaryBox" type="button"><span class="market-box-art">🌟</span><strong>EFSANEVİ KUTU</strong><small>4 yeni kart çıkar</small><b>🪙 350</b><em>SADECE YENİ KART</em></button>
    </div>
-   <button class="action" id="marketEmojiButton" style="width:100%;margin:8px 0;background:#0d9488">🎭 Emoji Sandığı · 50 altın</button>
+   <button class="market-emoji-button" id="marketEmojiButton" type="button">🎭 Emoji Sandığı <span>🪙 50 altın</span></button>
    <div id="boxAnimation" class="box-animation" aria-live="polite">
     <div class="box-animation-card">
      <div id="boxAnimIcon" class="box-unlock-stage"><span class="box-unlock-lock">🔒</span></div>
@@ -579,9 +613,8 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     </div>
    </div>
    <p id="boxResult" class="deck-status">Kutudan çıkan kartlar burada görünecek.</p>
-   <h3 style="color:#fde68a;margin:12px 0 5px">🃏 Kart Koleksiyonum</h3>
-   <p id="collectionStatus" class="deck-status"></p>
-   <div id="collectionGrid" class="deck-grid"></div>
+   <div class="market-collection-heading"><h3>🃏 Kart Koleksiyonum</h3><p id="collectionStatus" class="deck-status"></p></div>
+   <div id="collectionGrid" class="market-collection-grid"></div>
    <button class="action" id="boxBack" style="margin-top:8px">← Ana menü</button>
   </div>
   <div id="codeChoice" style="display:none">
@@ -1311,14 +1344,18 @@ function renderCardCollection(){
 }
 function refreshBoxShop(){
  $('boxGoldStatus').textContent='🪙 Altın: '+coins;
+ const balance=$('marketGoldCount');if(balance)balance.textContent=String(coins);
  renderCardCollection();
- if($('legendaryBox'))$('legendaryBox').disabled=coins<400||!allCards.some(k=>!unlockedCards.includes(k));
+ const prices={woodBox:100,silverBox:150,goldBox:200,diamondBox:275,legendaryBox:350};
+ Object.entries(prices).forEach(([id,price])=>{const button=$(id);if(button)button.disabled=coins<price;});
+ const locked=allCards.filter(k=>!unlockedCards.includes(k));
+ if($('legendaryBox'))$('legendaryBox').disabled=coins<350||locked.length<4;
 }
 let boxAnimationTimers=[];
 function showBoxOpeningAnimation(boxType,rewards){
  boxAnimationTimers.forEach(clearTimeout);boxAnimationTimers=[];
  const el=$('boxAnimation');
- const icon=boxType==='legendary'?'🌟📦':boxType==='gold'?'🥇📦':boxType==='silver'?'🥈📦':'📦';
+ const icon=boxType==='legendary'?'🌟📦':boxType==='diamond'?'💎📦':boxType==='gold'?'🥇📦':boxType==='silver'?'🥈📦':'📦';
  $('boxAnimIcon').innerHTML='<span class="box-unlock-lock">🔒</span>'+['✨','⭐','💫','🟡','✨','⭐','💫','🟡'].map((p,i)=>'<span class="unlock-particle" style="--dx:'+((i%4-1.5)*82)+'px;--dy:'+((Math.floor(i/4)-.5)*115)+'px;animation-delay:'+(i*.035)+'s">'+p+'</span>').join('');
  $('boxAnimTitle').textContent='KUTU AÇILIYOR!';
  $('boxAnimSubtitle').textContent='Bakalım içinden ne çıkacak…';
@@ -1337,10 +1374,10 @@ function showBoxOpeningAnimation(boxType,rewards){
  },3800));
 }
 function openCardBox(boxType){
- const boxes={wood:{price:100,count:1,name:'Tahta Kutu'},silver:{price:150,count:2,name:'Gümüş Kutu'},gold:{price:300,count:3,name:'Altın Kutu'},legendary:{price:400,count:2,name:'Efsanevi Kutu'}};
+ const boxes={wood:{price:100,count:1,name:'Tahta Kutu'},silver:{price:150,count:2,name:'Gümüş Kutu'},gold:{price:200,count:3,name:'Altın Kutu'},diamond:{price:275,count:4,name:'Elmas Kutu'},legendary:{price:350,count:4,name:'Efsanevi Kutu'}};
  const box=boxes[boxType];if(!box)return;
  const lockedBefore=allCards.filter(k=>!unlockedCards.includes(k));
- if(boxType==='legendary'&&lockedBefore.length<2){$('boxResult').textContent='Efsanevi Kutu için en az 2 kilitli kart kalmalı.';return;}
+ if(boxType==='legendary'&&lockedBefore.length<4){$('boxResult').textContent='Efsanevi Kutu için en az 4 açılmamış kart kalmalı.';return;}
  if(coins<box.price){$('boxResult').textContent='Yeterli altının yok! '+box.price+' altın gerekiyor.';return;}
  coins-=box.price;
  const rewards=[];
@@ -1363,7 +1400,7 @@ function openCardBox(boxType){
  recordProgress('boxes',1);
  saveProfile();profileText();refreshBoxShop();
  $('boxResult').textContent='🎉 '+box.name+' açıldı! '+rewards.join('  |  ');
- $('woodBox').disabled=coins<100;$('silverBox').disabled=coins<150;$('goldBox').disabled=coins<300;
+ refreshBoxShop();
  showBoxOpeningAnimation(boxType,rewards);
 }
 function makeTowers(){
@@ -2673,14 +2710,14 @@ function loop(t){
 $('openBoxShop').onclick=()=>{
  $('modeChoice').style.display='none';$('boxShop').style.display='block';
  refreshBoxShop();$('boxResult').textContent='Bir kutu seç. İçinden rastgele kartlar çıkacak.';
- $('woodBox').disabled=coins<100;$('silverBox').disabled=coins<150;$('goldBox').disabled=coins<300;
- $('legendaryBox').disabled=coins<400||!allCards.some(k=>!unlockedCards.includes(k));
+ refreshBoxShop();
 };
 $('boxBack').onclick=()=>{$('boxShop').style.display='none';$('modeChoice').style.display='block';};
 $('marketEmojiButton').onclick=()=>{ $('boxShop').style.display='none';openEmojiPicker(null); };
 $('woodBox').onclick=()=>openCardBox('wood');
 $('silverBox').onclick=()=>openCardBox('silver');
 $('goldBox').onclick=()=>openCardBox('gold');
+$('diamondBox').onclick=()=>openCardBox('diamond');
 $('legendaryBox').onclick=()=>openCardBox('legendary');
 $('newsToggle').onclick=()=>{const open=$('seasonNews').style.display!=='block';$('seasonNews').style.display=open?'block':'none';$('newsToggle').setAttribute('aria-expanded',String(open));};
 $('newsClose').onclick=()=>{$('seasonNews').style.display='none';$('newsToggle').setAttribute('aria-expanded','false');};
