@@ -603,6 +603,136 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 }
 
 
+
+/* Arkadaşlar ekranı: ID, çevrim içi/çevrim dışı liste, dostluk maçları ve ID ile ekleme */
+#welcome:has(#friendPanel[style*="display: block"]){padding:0}
+#welcome:has(#friendPanel[style*="display: block"]) .panel{
+ width:min(100%,920px);height:100dvh;max-height:100dvh;min-height:0;
+ overflow:hidden;padding:clamp(6px,1vh,12px);border-radius:0;display:flex;align-items:stretch;
+}
+#friendPanel.friends-screen[style*="display: block"]{display:flex!important}
+.friends-screen{width:100%;height:100%;min-height:0;min-width:0;display:flex;flex-direction:column;gap:7px;overflow:hidden;text-align:left}
+.friends-directory{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:7px;overflow:hidden}
+.friends-id-line{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid #6387b2;border-radius:9px;background:linear-gradient(145deg,#1b3b61,#10243d)}
+.friends-id-line>div{display:flex;min-width:0;flex-direction:column;gap:2px}
+.friends-id-line small{font-size:8px;color:#bfdbfe;font-weight:900;letter-spacing:1px}
+.friends-id-line strong{color:#fde68a;font-size:12px;overflow-wrap:anywhere}
+.friends-copy-id{flex:0 0 auto;padding:6px 9px;border:1px solid #84a9d2;border-radius:7px;background:#254a70;color:#fff;font-size:8px;font-weight:900}
+.friends-main{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(92px,.9fr);gap:7px;flex:1 1 auto;min-height:0}
+.friends-list-column{display:flex;min-width:0;min-height:0;flex-direction:column;gap:5px;padding:7px;border:1px solid #52789f;border-radius:10px;background:#142a45;overflow:hidden}
+.friends-list-column h2{margin:0;padding:2px 2px 5px;border-bottom:1px solid #5b7592;color:#fde68a;font-size:12px;line-height:1.15}
+.friends-list-groups{display:flex;min-height:0;flex:1 1 auto;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.friends-group{display:flex;flex-direction:column;gap:3px}
+.friends-group-title{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0;color:#dbeafe;font-size:9px;font-weight:900}
+.friends-group-title strong{display:flex;align-items:center;gap:5px}
+.friends-group-title small{color:#94a3b8;font-size:8px}
+.friends-group.online .friends-group-title strong:before{content:"";width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80}
+.friends-group.offline .friends-group-title strong:before{content:"";width:7px;height:7px;border-radius:50%;background:#64748b}
+.friends-group-empty{margin:0;padding:4px 6px;border:1px dashed #435b78;border-radius:6px;color:#91a4bc;font-size:8px}
+.friends-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:5px 5px;border:1px solid #496987;border-radius:7px;background:#203d5b}
+.friends-row-info{display:flex;min-width:0;flex-direction:column;gap:2px}
+.friends-row-info strong{color:#fff;font-size:9px;line-height:1.1;overflow-wrap:anywhere}
+.friends-row-info small{color:#b8cce2;font-size:7px;line-height:1.1;overflow-wrap:anywhere}
+.friends-row-actions{display:flex;align-items:center;gap:3px}
+.friends-row-actions button{padding:5px 6px;border:1px solid #55799d;border-radius:6px;background:#294e70;color:#fff;font-size:7px;font-weight:900}
+.friends-row-actions .friends-chat-action{background:#0d766e;border-color:#2dd4bf}
+.friends-row-actions .friends-delete-action{background:#7f1d1d;border-color:#f87171}
+.friends-row-actions .friends-id-action{background:#334155}
+.friends-duel-column{display:flex;min-width:0;min-height:0;flex-direction:column;gap:5px;padding:7px 5px;border:1px solid #806d3e;border-radius:10px;background:linear-gradient(160deg,#40371f,#252b35);overflow:hidden}
+.friends-duel-column h3{margin:0;text-align:center;color:#fde68a;font-size:9px;line-height:1.2}
+.friends-locked-list{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:4px}
+.friends-locked-option{display:flex;flex:1 1 0;min-height:0;align-items:center;justify-content:center;flex-direction:column;gap:2px;border:1px solid #665b40;border-radius:6px;background:#302f2a;color:#b8b4a6}
+.friends-locked-option span{font-size:16px;line-height:1}
+.friends-locked-option strong{font-size:7px;line-height:1.1;text-align:center}
+.friends-duel-column>small{flex:0 0 auto;text-align:center;color:#c5b68c;font-size:7px;font-weight:bold}
+.friends-add-panel{display:flex;flex:0 0 auto;flex-direction:column;gap:4px;padding:7px 8px;border:1px solid #6987a5;border-radius:9px;background:linear-gradient(145deg,#243b56,#172a40)}
+.friends-add-heading{display:flex;align-items:center;justify-content:space-between}
+.friends-add-heading h3{margin:0;color:#fde68a;font-size:11px}
+.friends-add-heading span{display:grid;place-items:center;width:24px;height:24px;border:1px solid #6da9d4;border-radius:50%;background:#164e78;color:#fff;font-size:20px;font-weight:bold}
+.friends-add-row{display:grid;grid-template-columns:auto minmax(0,1fr) 34px;align-items:center;gap:5px}
+.friends-add-row label{color:#dbeafe;font-size:10px;font-weight:900}
+.friends-add-row input{min-width:0;margin:0;padding:7px 8px;font-size:12px}
+.friends-add-row button{width:34px;height:34px;padding:0;border:1px solid #86c8ff;border-radius:8px;background:#0878b9;color:#fff;font-size:22px;font-weight:bold}
+.friends-add-panel p{margin:0;color:#bcd0e3;font-size:8px;line-height:1.2}
+.friends-status{flex:0 0 auto;min-height:12px;margin:0;padding:0 3px;color:#fde68a;font-size:8px;font-weight:bold;line-height:1.2}
+.friends-bottom-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 0 auto;margin-top:0;padding:4px;gap:4px}
+.friends-bottom-nav button{padding:4px 2px;font-size:9px}
+.friends-bottom-nav button span{font-size:18px}
+.friends-conversation{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;overflow:hidden}
+.friends-conversation[style*="display: block"]{display:flex!important}
+.friends-conversation .chat-messages{height:auto;max-height:none;flex:1 1 auto;min-height:0}
+.friends-conversation .chat-compose{flex:0 0 auto}
+@media(max-width:480px){
+ .friends-screen{gap:5px}
+ .friends-directory{gap:5px}
+ .friends-id-line{padding:5px 7px}
+ .friends-id-line small{font-size:7px}
+ .friends-id-line strong{font-size:10px}
+ .friends-copy-id{padding:5px 7px;font-size:7px}
+ .friends-main{grid-template-columns:minmax(0,2.3fr) minmax(76px,.85fr);gap:4px}
+ .friends-list-column{padding:5px 4px;gap:4px}
+ .friends-list-column h2{font-size:10px;padding-bottom:4px}
+ .friends-list-groups{gap:4px}
+ .friends-group{gap:2px}
+ .friends-group-title{font-size:8px}
+ .friends-group-title small{font-size:7px}
+ .friends-row{gap:3px;padding:4px 3px}
+ .friends-row-info strong{font-size:8px}
+ .friends-row-info small{font-size:6px}
+ .friends-row-actions{gap:2px}
+ .friends-row-actions button{padding:4px 4px;font-size:6px}
+ .friends-duel-column{padding:5px 3px;gap:4px}
+ .friends-duel-column h3{font-size:8px}
+ .friends-locked-option span{font-size:14px}
+ .friends-locked-option strong{font-size:6px}
+ .friends-add-panel{padding:5px 6px;gap:3px}
+ .friends-add-heading h3{font-size:10px}
+ .friends-add-heading span{width:21px;height:21px;font-size:17px}
+ .friends-add-row{grid-template-columns:auto minmax(0,1fr) 29px;gap:4px}
+ .friends-add-row input{padding:6px;font-size:11px}
+ .friends-add-row button{width:29px;height:30px;font-size:19px}
+ .friends-add-panel p{font-size:7px}
+ .friends-status{font-size:7px;min-height:10px}
+ .friends-bottom-nav{padding:3px;gap:3px}
+ .friends-bottom-nav button{font-size:8px;padding:3px 1px}
+ .friends-bottom-nav button span{font-size:16px}
+}
+@media(max-height:700px){
+ .friends-screen{gap:3px}
+ .friends-directory{gap:3px}
+ .friends-id-line{padding:4px 6px}
+ .friends-main{gap:3px}
+ .friends-list-column{padding:4px 3px;gap:3px}
+ .friends-list-groups{gap:3px}
+ .friends-row{padding:3px}
+ .friends-row-actions button{padding:3px}
+ .friends-add-panel{padding:4px 5px}
+ .friends-locked-option span{font-size:12px}
+ .friends-status{min-height:9px}
+ .friends-bottom-nav{padding:2px}
+}
+@media(min-width:700px){
+ .friends-id-line{padding:10px 13px}
+ .friends-id-line strong{font-size:15px}
+ .friends-main{grid-template-columns:minmax(0,2.7fr) minmax(150px,.8fr);gap:10px}
+ .friends-list-column{padding:12px}
+ .friends-list-column h2{font-size:16px}
+ .friends-row{padding:9px 10px}
+ .friends-row-info strong{font-size:13px}
+ .friends-row-info small{font-size:10px}
+ .friends-row-actions button{padding:7px 9px;font-size:9px}
+ .friends-duel-column{padding:10px}
+ .friends-duel-column h3{font-size:12px}
+ .friends-locked-option span{font-size:21px}
+ .friends-locked-option strong{font-size:9px}
+ .friends-add-panel{padding:11px}
+ .friends-add-heading h3{font-size:15px}
+ .friends-add-row input{padding:10px;font-size:15px}
+ .friends-add-panel p{font-size:10px}
+ .friends-bottom-nav button{font-size:11px}
+ .friends-bottom-nav button span{font-size:22px}
+}
+
 </style>
 </head>
 <body>
@@ -721,21 +851,43 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <p class="deck-status">Görevleri tamamla, altın kazan!</p><div id="achievementList"></div>
    <button class="action panel-back" id="achievementBack">← Ana menü</button>
   </div>
-  <div id="friendPanel" style="display:none">
-   <div id="friendDirectory">
-    <h2>💬 ARKADAŞLARLA SOHBET</h2>
-    <p>Arkadaşının ID'sini ekle; ikiniz de çevrim içiyken sohbet edebilirsiniz.</p>
-    <p class="deck-status">Senin oyuncu ID'n</p>
-    <div class="player-id-box"><strong id="playerIdText"></strong><button class="action" id="copyPlayerId">Kopyala</button></div>
-    <p id="playerLevelText" class="deck-status"></p><p id="friendCount" class="deck-status">0 arkadaş</p>
-    <input id="friendIdInput" maxlength="32" placeholder="Arkadaşının oyuncu ID'si" autocomplete="off">
-    <input id="friendDisplayName" maxlength="20" placeholder="Arkadaşının görünen adı (isteğe bağlı)" autocomplete="off">
-    <button class="start" id="addFriendButton">➕ Arkadaş ekle</button>
-    <p id="friendStatus" class="deck-status">Sohbet için iki tarafın da birbirini eklemesi ve oyunun açık olması gerekir.</p>
-    <h3 class="chat-section-title">Arkadaş listen</h3>
-    <div id="friendList"></div>
+  <div id="friendPanel" class="friends-screen" style="display:none">
+   <div id="friendDirectory" class="friends-directory">
+    <div class="friends-id-line">
+     <div><small>OYUNCU ID'N</small><strong>ID: <span id="playerIdText"></span></strong></div>
+     <button type="button" class="friends-copy-id" id="copyPlayerId">KOPYALA</button>
+    </div>
+    <div class="friends-main">
+     <section class="friends-list-column">
+      <h2>ARKADAŞLAR BÖLÜMÜ</h2>
+      <div id="friendList" class="friends-list-groups"></div>
+     </section>
+     <aside class="friends-duel-column">
+      <h3>DOSTLUK MAÇLARI</h3>
+      <div class="friends-locked-list">
+       <div class="friends-locked-option"><span>🔒</span><strong>Normal</strong></div>
+       <div class="friends-locked-option"><span>🔒</span><strong>2.0 İksir</strong></div>
+       <div class="friends-locked-option"><span>🔒</span><strong>3.0 İksir</strong></div>
+       <div class="friends-locked-option"><span>🔒</span><strong>4.0 İksir</strong></div>
+       <div class="friends-locked-option"><span>🔒</span><strong>Özel</strong></div>
+       <div class="friends-locked-option"><span>🔒</span><strong>Turnuva</strong></div>
+      </div>
+      <small>Yakında</small>
+     </aside>
+    </div>
+    <section class="friends-add-panel">
+     <div class="friends-add-heading"><h3>Yeni Arkadaş</h3><span>＋</span></div>
+     <div class="friends-add-row">
+      <label for="friendIdInput">ID:</label>
+      <input id="friendIdInput" maxlength="32" placeholder="Oyuncu ID'sini yaz" autocomplete="off">
+      <button type="button" id="addFriendButton" aria-label="Arkadaş ekle">＋</button>
+     </div>
+     <input id="friendDisplayName" maxlength="20" value="" autocomplete="off" hidden>
+     <p>Arkadaşın çevrim içiyse herkese açık oyuncu adı otomatik görünür. Çevrim dışıysa ID'si görünür.</p>
+    </section>
+    <p id="friendStatus" class="friends-status">Arkadaş eklemek için oyuncu ID'sini yaz.</p>
    </div>
-   <div id="friendConversation" style="display:none">
+   <div id="friendConversation" class="friends-conversation" style="display:none">
     <div class="chat-conversation-head">
      <button type="button" class="action" id="chatBackToDirectory">← Arkadaşlar</button>
      <div><strong id="chatFriendName">Arkadaş</strong><small id="chatFriendId"></small></div>
@@ -746,9 +898,14 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
      <input id="chatMessageInput" maxlength="500" placeholder="Mesajını yaz…" autocomplete="off">
      <button type="button" class="start" id="sendChatMessage">Gönder</button>
     </div>
-    <p class="chat-footnote">Mesajlar arkadaşınla doğrudan bağlantı üzerinden iletilir. Sohbet geçmişi bu cihazda saklanır.</p>
+    <p class="chat-footnote">Mesajlar doğrudan bağlantı üzerinden iletilir. Sohbet geçmişi bu cihazda saklanır.</p>
    </div>
-   <button type="button" class="action panel-back" id="friendBack" onclick="window.__royalFriendBack && window.__royalFriendBack()">← Ana menü</button>
+   <div class="home-bottom-nav friends-bottom-nav">
+    <button type="button" id="friendsNavMarket"><span>🛒</span>Market</button>
+    <button type="button" id="friendsNavDeck"><span>🃏</span>Deste</button>
+    <button type="button" id="friendsNavBattle"><span>⚔️</span>Savaş</button>
+   </div>
+   <button type="button" class="action panel-back" id="friendBack" style="display:none">← Ana menü</button>
   </div>
 
    <div id="emojiChoice" style="display:none">
@@ -1190,35 +1347,68 @@ function openProgressPanel(which){
  $('friendPanel').style.display='none';$('dailyPanel').style.display='none';$('achievementPanel').style.display='none';
  if(which==='daily')$('dailyPanel').style.display='block';
  else if(which==='achievements')$('achievementPanel').style.display='block';
- else{$('friendPanel').style.display='block';$('friendDirectory').style.display='block';$('friendConversation').style.display='none';activeChatFriendId='';ensureFriendChatPeer();}
+ else{
+  $('friendPanel').style.display='block';$('friendDirectory').style.display='flex';$('friendConversation').style.display='none';activeChatFriendId='';
+  ensureFriendChatPeer();
+ }
  refreshProgressPanels();renderFriendList();
+}
+function friendIsOnline(friend){
+ const list=friendChatConnections.get(friend.id)||[];
+ return list.some(conn=>conn&&conn.open);
+}
+function copyFriendId(id){
+ const status=$('friendStatus');
+ const done=()=>{if(status)status.textContent='Arkadaş ID kopyalandı: '+id;};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(done).catch(()=>{if(status)status.textContent='Arkadaş ID: '+id;});
+ else if(status)status.textContent='Arkadaş ID: '+id;
 }
 function renderFriendList(){
  const list=$('friendList');if(!list)return;list.innerHTML='';
- playerFriends.forEach((friend,index)=>{
-  const row=document.createElement('div');row.className='friend-item';
-  const info=document.createElement('div');info.className='friend-info';
-  const name=document.createElement('strong');name.textContent=friend.name||friend.id;
-  const id=document.createElement('small');id.textContent='ID: '+friend.id;
-  info.append(name,id);
-  const actions=document.createElement('div');actions.className='friend-actions';
-  const chat=document.createElement('button');chat.type='button';chat.className='action friend-chat-open';chat.textContent='💬 Sohbet';
-  chat.onclick=()=>openFriendChat(friend);
-  const remove=document.createElement('button');remove.type='button';remove.className='action friend-remove';remove.textContent='Sil';
-  remove.onclick=()=>{playerFriends.splice(index,1);saveProfile();renderFriendList();};
-  actions.append(chat,remove);row.append(info,actions);list.appendChild(row);
+ const groups=[
+  {name:'Online',online:true,friends:playerFriends.filter(friendIsOnline)},
+  {name:'Offline',online:false,friends:playerFriends.filter(friend=>!friendIsOnline(friend))}
+ ];
+ groups.forEach(group=>{
+  const section=document.createElement('section');section.className='friends-group '+(group.online?'online':'offline');
+  const heading=document.createElement('div');heading.className='friends-group-title';
+  const label=document.createElement('strong');label.textContent=group.name;
+  const count=document.createElement('small');count.textContent=String(group.friends.length);
+  heading.append(label,count);section.appendChild(heading);
+  if(!group.friends.length){
+   const empty=document.createElement('p');empty.className='friends-group-empty';
+   empty.textContent=group.online?'Çevrim içi arkadaş yok.':'Liste boş.';
+   section.appendChild(empty);
+  }else group.friends.forEach(friend=>{
+   const row=document.createElement('article');row.className='friends-row';
+   const info=document.createElement('div');info.className='friends-row-info';
+   const name=document.createElement('strong');name.textContent=friend.name||friend.id;
+   const id=document.createElement('small');id.textContent=friend.id;
+   info.append(name,id);
+   const actions=document.createElement('div');actions.className='friends-row-actions';
+   const chat=document.createElement('button');chat.type='button';chat.className='friends-chat-action';chat.textContent='Sohbet';
+   chat.onclick=()=>openFriendChat(friend);
+   const remove=document.createElement('button');remove.type='button';remove.className='friends-delete-action';remove.textContent='Sil';
+   remove.onclick=()=>{playerFriends=playerFriends.filter(item=>item.id!==friend.id);friendChatConnections.delete(friend.id);saveProfile();renderFriendList();};
+   const copy=document.createElement('button');copy.type='button';copy.className='friends-id-action';copy.textContent='ID';
+   copy.onclick=()=>copyFriendId(friend.id);
+   actions.append(chat,remove,copy);row.append(info,actions);section.appendChild(row);
+  });
+  list.appendChild(section);
  });
- if(!playerFriends.length){const empty=document.createElement('p');empty.className='deck-status';empty.textContent="Henüz arkadaş eklemedin. Yukarıdan arkadaşının ID'sini ekleyebilirsin.";list.appendChild(empty);}
  refreshProgressPanels();
 }
 function addFriendById(){
- const id=$('friendIdInput').value.trim(),name=$('friendDisplayName').value.trim()||id;
+ const id=$('friendIdInput').value.trim();
  if(!/^[A-Za-z0-9_-]{3,32}$/.test(id)){$('friendStatus').textContent='ID 3–32 karakter olmalı; harf, rakam, _ ve - kullan.';return;}
  if(id.toLowerCase()===playerId.toLowerCase()){$('friendStatus').textContent='Kendi ID numaranı arkadaş olarak ekleyemezsin.';return;}
  if(playerFriends.some(f=>f.id.toLowerCase()===id.toLowerCase())){$('friendStatus').textContent='Bu arkadaş zaten listende.';return;}
- playerFriends.push({id,name});$('friendIdInput').value='';$('friendDisplayName').value='';
- $('friendStatus').textContent=name+' arkadaş listene eklendi. Sohbet için arkadaşının da seni eklemesi ve oyununun açık olması gerekir.';
+ const friend={id,name:id};playerFriends.push(friend);
+ $('friendIdInput').value='';
+ $('friendStatus').textContent=id+' eklendi. Arkadaşın çevrim içiyse açık oyuncu adı alınacak.';
  saveProfile();renderFriendList();recordProgress('friends',1);
+ ensureFriendChatPeer();
+ if(friendChatPeerReady)connectFriendPresence(friend);
 }
 function copyPlayerId(){
  const value=playerId;
@@ -1261,7 +1451,13 @@ function refreshChatConnectionStatus(friend){
  else setChatConnectionStatus('🟡 Sohbet bağlantısı hazırlanıyor…');
 }
 function receiveFriendChatMessage(friend,data){
- if(!data||data.type!=='royalai_chat_message'||data.from!==friend.id||typeof data.text!=='string')return;
+ if(!data||data.from!==friend.id)return;
+ if(data.type==='royalai_presence'){
+  const publicName=typeof data.name==='string'?data.name.trim().slice(0,16):'';
+  if(publicName&&publicName!==friend.name){friend.name=publicName;saveProfile();renderFriendList();}
+  return;
+ }
+ if(data.type!=='royalai_chat_message'||typeof data.text!=='string')return;
  const textValue=data.text.trim().slice(0,500);if(!textValue)return;
  const messages=Array.isArray(friendChatHistory[friend.id])?friendChatHistory[friend.id]:(friendChatHistory[friend.id]=[]);
  if(messages.some(m=>m&&m.id===data.id))return;
@@ -1273,14 +1469,33 @@ function bindFriendChatConnection(conn,friend){
  if(!conn||!friend)return;
  let list=friendChatConnections.get(friend.id)||[];
  if(!list.includes(conn)){list.push(conn);friendChatConnections.set(friend.id,list);}
- conn.on('open',()=>refreshChatConnectionStatus(friend));
+ conn.on('open',()=>{
+  try{conn.send({type:'royalai_presence',from:playerId,name:profilePlayerName});}catch(e){}
+  refreshChatConnectionStatus(friend);renderFriendList();
+ });
  conn.on('data',data=>receiveFriendChatMessage(friend,data));
  conn.on('close',()=>{
   const current=friendChatConnections.get(friend.id)||[];
   friendChatConnections.set(friend.id,current.filter(c=>c!==conn));
-  refreshChatConnectionStatus(friend);
+  refreshChatConnectionStatus(friend);renderFriendList();
  });
- conn.on('error',()=>refreshChatConnectionStatus(friend));
+ conn.on('error',()=>{
+  const current=friendChatConnections.get(friend.id)||[];
+  friendChatConnections.set(friend.id,current.filter(c=>c!==conn));
+  refreshChatConnectionStatus(friend);renderFriendList();
+ });
+}
+function connectFriendPresence(friend){
+ if(!friend||!friendChatPeer||!friendChatPeerReady)return;
+ const current=friendChatConnections.get(friend.id)||[];
+ if(current.some(c=>c&&!c._closed&&c.peer===friend.id))return;
+ try{
+  const conn=friendChatPeer.connect(friend.id,{reliable:true,serialization:'json',metadata:{playerName:profilePlayerName}});
+  bindFriendChatConnection(conn,friend);
+ }catch(e){}
+}
+function connectAllFriendPresence(){
+ playerFriends.forEach(connectFriendPresence);
 }
 function ensureFriendChatPeer(){
  if(typeof Peer==='undefined'){
@@ -1292,7 +1507,7 @@ function ensureFriendChatPeer(){
  try{
   friendChatPeerReady=false;
   friendChatPeer=new Peer(playerId,{debug:0});
-  friendChatPeer.on('open',()=>{friendChatPeerReady=true;const friend=activeChatFriend();if(friend)refreshChatConnectionStatus(friend);});
+  friendChatPeer.on('open',()=>{friendChatPeerReady=true;connectAllFriendPresence();const friend=activeChatFriend();if(friend)refreshChatConnectionStatus(friend);});
   friendChatPeer.on('connection',conn=>{
    const friend=playerFriends.find(f=>f.id.toLowerCase()===String(conn.peer||'').toLowerCase());
    if(!friend){try{conn.close();}catch(e){}return;}
@@ -3006,6 +3221,9 @@ $('deckTabBattle').onclick=openBattlePanel;
 $('deckTabFriends').onclick=()=>openProgressPanel('friends');
 $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('achievementBack').onclick=()=>{ $('achievementPanel').style.display='none';$('modeChoice').style.display='block'; };
+$('friendsNavMarket').onclick=openBoxShopPanel;
+$('friendsNavDeck').onclick=openDeckProfile;
+$('friendsNavBattle').onclick=openBattlePanel;
 function returnHomeFromFriends(){
  $('friendPanel').style.display='none';
  if($('clanPanel'))$('clanPanel').style.display='none';
