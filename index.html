@@ -202,33 +202,75 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 @keyframes boxPop{0%{transform:scale(1) rotate(0)}55%{transform:scale(1.5) rotate(-10deg)}100%{transform:scale(1.25) rotate(0);filter:drop-shadow(0 0 24px #fde68a)}}
 @keyframes boxRewards{to{opacity:1;transform:translateY(0) scale(1)}}
 
-/* Ana ekran: mobilde kaydırmasız, iki sütunlu düzen */
-.home-screen[style*="display: block"]{display:flex!important}.home-screen{height:calc(100dvh - 126px);max-height:760px;min-height:430px;overflow:hidden;display:flex;flex-direction:column;text-align:left;gap:8px}
-.home-player-bar{display:grid;grid-template-columns:1.2fr .65fr .75fr 1.25fr;gap:6px;margin:0;flex-shrink:0}
+/* Ana ekran: çizimdeki sütun düzeni, görünür haber metni, ekran kaydırması yok */
+#welcome:has(#modeChoice[style*="display: block"]){padding:0}
+#welcome:has(#modeChoice[style*="display: block"]) .panel{width:min(100%,920px);height:100dvh;max-height:100dvh;overflow:hidden;padding:clamp(8px,1.4vh,14px);border-radius:0;display:flex;align-items:stretch}
+.home-screen[style*="display: block"]{display:flex!important}
+.home-screen{height:100%;width:100%;max-height:none;min-height:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;gap:8px}
+.home-player-bar{display:grid;grid-template-columns:1.1fr .65fr .75fr 1.25fr;gap:6px;margin:0;flex-shrink:0}
 .home-player-bar>div{background:#172337;border:1px solid #475569;border-radius:9px;padding:7px 6px;min-width:0}
 .home-player-bar small{display:block;color:#94a3b8;font-size:9px;font-weight:bold;margin-bottom:3px}
 .home-player-bar strong{display:block;color:#f8fafc;font-size:11px;overflow-wrap:anywhere}
-.home-main-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:9px;flex:1;min-height:0}
+.home-main-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:10px;flex:1;min-height:0}
 .home-mode-column,.home-about-column{min-width:0;display:flex;flex-direction:column;gap:8px}
 .home-section-title{font-size:14px;color:#facc15;margin:0;padding:7px;background:#172337;border:1px solid #475569;border-radius:9px}
-.home-mode-button{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:7px;min-height:67px;padding:8px;background:linear-gradient(135deg,#263b59,#172337);border:1px solid #64748b;border-radius:11px;color:#fff;text-align:left;cursor:pointer}
-.home-mode-button>span{grid-row:1/3;font-size:26px;text-align:center}.home-mode-button strong{font-size:12px}.home-mode-button small{font-size:9px;color:#cbd5e1;margin-top:3px}
+.home-mode-button{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:7px;min-height:76px;padding:9px;background:linear-gradient(135deg,#263b59,#172337);border:1px solid #64748b;border-radius:11px;color:#fff;text-align:left;cursor:pointer}
+.home-mode-button>span{grid-row:1/3;font-size:27px;text-align:center}
+.home-mode-button strong{font-size:13px}.home-mode-button small{font-size:10px;color:#cbd5e1;margin-top:3px}
 .home-mode-online{background:linear-gradient(135deg,#075985,#172337);border-color:#38bdf8}
 .home-mode-note{margin-top:auto;padding:8px;background:#24364d;border-radius:8px;color:#fde68a;font-size:10px;line-height:1.35}
-.home-about-card{flex:1;min-height:0;padding:11px;background:linear-gradient(145deg,#263b59,#111827);border:1px solid #64748b;border-radius:12px;overflow:hidden}
-.home-about-heading{display:flex;align-items:center;gap:9px;border-bottom:1px solid #526178;padding-bottom:8px}
-.home-king-art{display:flex;align-items:center;justify-content:center;width:52px;height:52px;flex-shrink:0;border-radius:12px;background:radial-gradient(circle,#64748b,#172033);font-size:35px}
-.home-about-heading small{color:#93c5fd;font-size:8px;font-weight:bold}.home-about-heading h2{margin:3px 0;color:#facc15;font-size:19px}
-.home-about-card p{font-size:10px;line-height:1.45;color:#e2e8f0;margin:9px 0}
-.home-news-card{display:flex;align-items:center;gap:8px;width:100%;padding:9px;background:#3b2f16;border:1px solid #ca8a04;border-radius:10px;color:#fff;text-align:left;cursor:pointer}
-.home-news-card>span:first-child{font-size:22px}.home-news-card>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.home-news-card strong{font-size:11px;color:#fde68a}.home-news-card small{font-size:9px;color:#e2e8f0}.home-news-card b{font-size:20px;color:#fde68a}
-.home-extra-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.home-small-action{min-width:0;padding:7px 2px;background:#1b293e;border:1px solid #475569;border-radius:8px;color:#fff;font-size:8px;font-weight:bold}
-.home-bottom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:5px 4px;background:#0b1220;border:1px solid #334155;border-radius:11px;flex-shrink:0}
-.home-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 1px;border:0;border-radius:8px;background:transparent;color:#e2e8f0;font-size:10px;font-weight:bold;cursor:pointer}.home-bottom-nav button span{font-size:19px}
-.home-code{width:100%;margin:0;padding:6px;flex-shrink:0}#onlineNote{margin:0;font-size:9px;flex-shrink:0}#codeEntry{margin:0!important;flex-shrink:0}#codeEntry input{padding:6px;margin:2px 0}#codeEntry .action{padding:6px;margin:2px 0}#codeStatus{margin:1px 0;font-size:9px}
-@media(max-width:480px){.home-screen{height:calc(100dvh - 112px);min-height:0;gap:5px}.home-player-bar{gap:3px}.home-player-bar>div{padding:5px 3px}.home-player-bar small{font-size:7px}.home-player-bar strong{font-size:9px}.home-main-layout{gap:5px}.home-mode-column,.home-about-column{gap:5px}.home-section-title{font-size:11px;padding:6px}.home-mode-button{grid-template-columns:28px 1fr;min-height:58px;padding:5px;column-gap:4px}.home-mode-button>span{font-size:21px}.home-mode-button strong{font-size:10px}.home-mode-button small{font-size:8px}.home-mode-note{font-size:8px;padding:6px}.home-about-card{padding:7px}.home-king-art{width:40px;height:40px;font-size:27px}.home-about-heading h2{font-size:15px}.home-about-heading small{font-size:7px}.home-about-card p{font-size:8px;line-height:1.35;margin:6px 0}.home-news-card{padding:6px;gap:5px}.home-news-card>span:first-child{font-size:18px}.home-news-card strong{font-size:9px}.home-news-card small{font-size:7px}.home-small-action{font-size:7px;padding:6px 1px}.home-bottom-nav button{font-size:8px}.home-bottom-nav button span{font-size:17px}}
-@media(max-height:650px){.home-screen{height:calc(100dvh - 104px);gap:3px}.home-mode-button{min-height:49px;padding:4px}.home-about-card p{margin:4px 0;font-size:8px}.home-small-action{padding:4px 1px}.home-bottom-nav{padding:2px}.home-code{padding:4px}}
-@media(min-width:700px){.home-screen{height:calc(100vh - 150px);max-width:760px;margin:0 auto}.home-mode-button{min-height:78px}.home-about-card p{font-size:12px;line-height:1.6}}
+.home-about-card{flex:1;min-height:0;padding:12px;background:linear-gradient(145deg,#263b59,#111827);border:1px solid #64748b;border-radius:12px;overflow:hidden}
+.home-about-heading{display:flex;align-items:center;gap:10px;border-bottom:1px solid #526178;padding-bottom:9px}
+.home-king-art{display:flex;align-items:center;justify-content:center;width:58px;height:58px;flex-shrink:0;border-radius:12px;background:radial-gradient(circle,#64748b,#172033);font-size:39px}
+.home-about-heading small{color:#93c5fd;font-size:9px;font-weight:bold;letter-spacing:.6px}
+.home-about-heading h2{margin:3px 0;color:#facc15;font-size:21px}
+.home-about-card p{font-size:11px;line-height:1.5;color:#e2e8f0;margin:10px 0}
+.home-news-panel{flex:0 1 auto;min-height:0;padding:9px 10px;background:#3b2f16;border:1px solid #ca8a04;border-radius:11px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.home-news-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.home-news-heading strong{font-size:12px;color:#fde68a}.home-news-heading span{font-size:8px;color:#fcd34d;letter-spacing:.5px}
+.home-news-preview{display:flex;flex-direction:column;gap:6px;min-height:0}
+.home-news-entry{padding-top:6px;border-top:1px solid #80601f}
+.home-news-entry strong{display:block;color:#fff0b5;font-size:10px;line-height:1.25}
+.home-news-entry p{margin:3px 0 0;color:#f3e8c7;font-size:9px;line-height:1.35}
+.home-news-more{align-self:flex-end;background:transparent;border:0;color:#fde68a;font-size:9px;font-weight:bold;padding:3px 0;cursor:pointer}
+.home-bottom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:6px 4px;background:#0b1220;border:1px solid #334155;border-radius:11px;flex-shrink:0}
+.home-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 1px;border:0;border-radius:8px;background:transparent;color:#e2e8f0;font-size:10px;font-weight:bold;cursor:pointer}
+.home-bottom-nav button span{font-size:20px}
+.home-code{width:100%;margin:0;padding:7px;flex-shrink:0}
+#onlineNote{margin:0;font-size:9px;flex-shrink:0}
+#codeEntry{margin:0!important;flex-shrink:0}#codeEntry input{padding:6px;margin:2px 0}#codeEntry .action{padding:6px;margin:2px 0}#codeStatus{margin:1px 0;font-size:9px}
+@media(max-width:480px){
+ #welcome:has(#modeChoice[style*="display: block"]) .panel{padding:7px}
+ .home-screen{gap:5px}
+ .home-player-bar{grid-template-columns:1.1fr .65fr .72fr 1.25fr;gap:3px}
+ .home-player-bar>div{padding:5px 3px}.home-player-bar small{font-size:7px}.home-player-bar strong{font-size:9px}
+ .home-main-layout{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:5px}
+ .home-mode-column,.home-about-column{gap:5px}
+ .home-section-title{font-size:11px;padding:6px}
+ .home-mode-button{grid-template-columns:28px 1fr;min-height:58px;padding:5px;column-gap:4px}
+ .home-mode-button>span{font-size:21px}.home-mode-button strong{font-size:10px}.home-mode-button small{font-size:8px}
+ .home-mode-note{font-size:8px;padding:6px}
+ .home-about-card{padding:7px}.home-king-art{width:40px;height:40px;font-size:27px}
+ .home-about-heading h2{font-size:15px}.home-about-heading small{font-size:7px}
+ .home-about-card p{font-size:8px;line-height:1.35;margin:6px 0}
+ .home-news-panel{padding:6px;gap:4px}.home-news-heading strong{font-size:9px}.home-news-heading span{font-size:7px}
+ .home-news-entry{padding-top:4px}.home-news-entry strong{font-size:8px}.home-news-entry p{font-size:7px;line-height:1.25;margin-top:2px}
+ .home-news-more{font-size:8px;padding:1px 0}
+ .home-bottom-nav{padding:4px}.home-bottom-nav button{font-size:8px;padding:3px 1px}.home-bottom-nav button span{font-size:17px}
+ .home-code{padding:5px;font-size:10px}
+}
+@media(max-height:650px){
+ .home-screen{gap:3px}
+ .home-mode-button{min-height:49px;padding:4px}
+ .home-about-card p{margin:4px 0;font-size:8px}
+ .home-news-panel{gap:3px;padding:5px}
+ .home-news-entry{padding-top:3px}
+ .home-bottom-nav{padding:2px}.home-code{padding:4px}
+}
+@media(min-width:700px){
+ .home-mode-button{min-height:86px}
+ .home-about-card p{font-size:13px;line-height:1.6}
+}
 .clan-panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.clan-panel-title h2{margin:0;color:#facc15}.clan-panel-title span{font-size:11px;color:#cbd5e1;font-weight:bold}
 .clan-local-warning{padding:9px;background:#3b2f16;border:1px solid #a16207;border-radius:9px;color:#fde68a;font-size:11px;line-height:1.4;margin:8px 0}
 .clan-card{background:#172337;border:1px solid #475569;border-radius:11px;padding:11px;margin:9px 0;text-align:left}.clan-card h3{color:#facc15;margin:0 0 6px;font-size:15px}.clan-card p{color:#cbd5e1;font-size:12px;line-height:1.4;margin:5px 0}.clan-card input,.clan-card select,.clan-card textarea{margin:5px 0}.clan-card textarea{width:100%;min-height:58px;resize:vertical;padding:9px;border-radius:8px;border:1px solid #64748b;background:#111827;color:#fff;font:14px Arial}
@@ -316,11 +358,10 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
       <p>Merhaba! Ben MEMETİLİS. Clash Royale'i sevdiğim için kendi savaş oyunumu geliştirmeye başladım. Amacım; yeni kartlar, farklı oyun modları ve eğlenceli özelliklerle sürekli gelişen bir oyun yapmak.</p>
       <p>Bu oyundaki fikirler ve güncellemeler zamanla geliştirilmeye devam edecek. İyi eğlenceler!</p>
      </div>
-     <button class="home-news-card" id="homeNewsOpen"><span>📰</span><span><strong>HABERLER</strong><small>Son 10 güncellemenin metnini gör</small></span><b>›</b></button>
-     <div class="home-extra-actions">
-      <button class="home-small-action" id="homeDailyShortcut">📅 Günlük görev</button>
-      <button class="home-small-action" id="homeAchievementsShortcut">🏅 Başarımlar</button>
-      <button class="home-small-action" id="homeEmojiShortcut">🎭 Emojiler</button>
+     <div class="home-news-panel">
+      <div class="home-news-heading"><strong>📰 HABERLER</strong><span>SON 10 GÜNCELLEME</span></div>
+      <div id="homeNewsPreview" class="home-news-preview"></div>
+      <button class="home-news-more" id="homeNewsOpen">Tüm haberleri gör ›</button>
      </div>
     </section>
    </div>
@@ -328,6 +369,11 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button id="homeNavMarket"><span>🛒</span>Market</button><button id="homeNavDeck"><span>🃏</span>Deste</button><button id="homeNavBattle"><span>⚔️</span>Savaş</button><button id="homeNavFriends"><span>👥</span>Arkadaşlar</button>
    </div>
    <button id="openBoxShop" style="display:none" aria-hidden="true"></button>
+   <div hidden aria-hidden="true">
+    <button id="homeDeck"></button><button id="homeMarket"></button>
+    <button id="openFriends"></button><button id="openDaily"></button>
+    <button id="openAchievements"></button><button id="openEmojiCollection"></button>
+   </div>
    <button class="action home-code" id="openCode">🔐 Kod gir</button>
    <div id="codeEntry" style="display:none;margin-top:10px"><input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false"><button class="action" id="checkCode">Kodu onayla</button><p id="codeStatus" class="deck-status"></p></div>
    <p id="onlineNote" class="deck-status">Online modu için bağlantı altyapısı geliştirme aşamasında.</p>
@@ -988,6 +1034,16 @@ function renderRoyalNews(){
   li.append(title,detail);
   list.appendChild(li);
  });
+ const preview=$('homeNewsPreview');
+ if(preview){
+  preview.innerHTML='';
+  latest.slice(0,2).forEach(entry=>{
+   const item=document.createElement('article');item.className='home-news-entry';
+   const title=document.createElement('strong');title.textContent=entry.icon+' '+entry.title;
+   const detail=document.createElement('p');detail.textContent=entry.detail;
+   item.append(title,detail);preview.appendChild(item);
+  });
+ }
  const count=$('newsHistoryCount');
  if(count)count.textContent=latest.length+' / '+ROYAL_NEWS_LIMIT+' güncelleme gösteriliyor · En fazla 10 kayıt tutulur.';
 }
@@ -2516,7 +2572,7 @@ $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice'
 $('achievementBack').onclick=()=>{ $('achievementPanel').style.display='none';$('modeChoice').style.display='block'; };
 function returnHomeFromFriends(){
  $('friendPanel').style.display='none';
- $('clanPanel').style.display='none';
+ if($('clanPanel'))$('clanPanel').style.display='none';
  $('friendConversation').style.display='none';$('friendDirectory').style.display='block';activeChatFriendId='';
  $('dailyPanel').style.display='none';
  $('achievementPanel').style.display='none';
