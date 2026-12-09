@@ -202,81 +202,50 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 @keyframes boxPop{0%{transform:scale(1) rotate(0)}55%{transform:scale(1.5) rotate(-10deg)}100%{transform:scale(1.25) rotate(0);filter:drop-shadow(0 0 24px #fde68a)}}
 @keyframes boxRewards{to{opacity:1;transform:translateY(0) scale(1)}}
 
-/* Ana ekran: çizimdeki sütun düzeni, görünür haber metni, ekran kaydırması yok */
+/* Yenilenen ana ekran */
 #welcome:has(#modeChoice[style*="display: block"]){padding:0}
-#welcome:has(#modeChoice[style*="display: block"]) .panel{width:min(100%,920px);height:100dvh;max-height:100dvh;overflow:hidden;padding:clamp(8px,1.4vh,14px);border-radius:0;display:flex;align-items:stretch}
+#welcome:has(#modeChoice[style*="display: block"]) .panel{width:min(100%,920px);height:100dvh;max-height:100dvh;overflow:hidden;padding:clamp(8px,1.3vh,14px);border-radius:0;display:flex;align-items:stretch}
 .home-screen[style*="display: block"]{display:flex!important}
-.home-screen{height:100%;width:100%;max-height:none;min-height:0;overflow:hidden;display:flex;flex-direction:column;text-align:left;gap:8px}
-.home-player-bar{display:grid;grid-template-columns:1.1fr .65fr .75fr 1.25fr;gap:6px;margin:0;flex-shrink:0}
-.home-player-bar>div{background:#172337;border:1px solid #475569;border-radius:9px;padding:7px 6px;min-width:0}
-.home-player-bar small{display:block;color:#94a3b8;font-size:9px;font-weight:bold;margin-bottom:3px}
-.home-player-bar strong{display:block;color:#f8fafc;font-size:11px;overflow-wrap:anywhere}
-.home-main-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:10px;flex:1;min-height:0}
-.home-mode-column,.home-about-column{min-width:0;display:flex;flex-direction:column;gap:8px}
-.home-section-title{font-size:14px;color:#facc15;margin:0;padding:7px;background:#172337;border:1px solid #475569;border-radius:9px}
-.home-mode-button{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:7px;min-height:76px;padding:9px;background:linear-gradient(135deg,#263b59,#172337);border:1px solid #64748b;border-radius:11px;color:#fff;text-align:left;cursor:pointer}
-.home-mode-button>span{grid-row:1/3;font-size:27px;text-align:center}
-.home-mode-button strong{font-size:13px}.home-mode-button small{font-size:10px;color:#cbd5e1;margin-top:3px}
-.home-mode-online{background:linear-gradient(135deg,#075985,#172337);border-color:#38bdf8}
-.home-mode-note{margin-top:auto;padding:8px;background:#24364d;border-radius:8px;color:#fde68a;font-size:10px;line-height:1.35}
-.home-about-card{flex:1;min-height:0;padding:12px;background:linear-gradient(145deg,#263b59,#111827);border:1px solid #64748b;border-radius:12px;overflow:hidden}
-.home-about-heading{display:flex;align-items:center;gap:10px;border-bottom:1px solid #526178;padding-bottom:9px}
-.home-king-art{display:flex;align-items:center;justify-content:center;width:58px;height:58px;flex-shrink:0;border-radius:12px;background:radial-gradient(circle,#64748b,#172033);font-size:39px}
-.home-about-heading small{color:#93c5fd;font-size:9px;font-weight:bold;letter-spacing:.6px}
-.home-about-heading h2{margin:3px 0;color:#facc15;font-size:21px}
-.home-about-card p{font-size:11px;line-height:1.5;color:#e2e8f0;margin:10px 0}
-.home-news-panel{flex:0 1 auto;min-height:0;padding:9px 10px;background:#3b2f16;border:1px solid #ca8a04;border-radius:11px;color:#fff;display:flex;flex-direction:column;gap:6px}
-.home-news-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}
-.home-news-heading strong{font-size:12px;color:#fde68a}.home-news-heading span{font-size:8px;color:#fcd34d;letter-spacing:.5px}
-.home-news-preview{display:flex;flex-direction:column;gap:6px;min-height:0}
-.home-news-entry{padding-top:6px;border-top:1px solid #80601f}
-.home-news-entry strong{display:block;color:#fff0b5;font-size:10px;line-height:1.25}
-.home-news-entry p{margin:3px 0 0;color:#f3e8c7;font-size:9px;line-height:1.35}
-.home-news-more{align-self:flex-end;background:transparent;border:0;color:#fde68a;font-size:9px;font-weight:bold;padding:3px 0;cursor:pointer}
-.home-bottom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:6px 4px;background:#0b1220;border:1px solid #334155;border-radius:11px;flex-shrink:0}
-.home-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 1px;border:0;border-radius:8px;background:transparent;color:#e2e8f0;font-size:10px;font-weight:bold;cursor:pointer}
-.home-bottom-nav button span{font-size:20px}
-.home-code{width:100%;margin:0;padding:7px;flex-shrink:0}
-#onlineNote{margin:0;font-size:9px;flex-shrink:0}
-#codeEntry{margin:0!important;flex-shrink:0}#codeEntry input{padding:6px;margin:2px 0}#codeEntry .action{padding:6px;margin:2px 0}#codeStatus{margin:1px 0;font-size:9px}
-@media(max-width:480px){
- #welcome:has(#modeChoice[style*="display: block"]) .panel{padding:7px}
- .home-screen{gap:5px}
- .home-player-bar{grid-template-columns:1.1fr .65fr .72fr 1.25fr;gap:3px}
- .home-player-bar>div{padding:5px 3px}.home-player-bar small{font-size:7px}.home-player-bar strong{font-size:9px}
- .home-main-layout{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:5px}
- .home-mode-column,.home-about-column{gap:5px}
- .home-section-title{font-size:11px;padding:6px}
- .home-mode-button{grid-template-columns:28px 1fr;min-height:58px;padding:5px;column-gap:4px}
- .home-mode-button>span{font-size:21px}.home-mode-button strong{font-size:10px}.home-mode-button small{font-size:8px}
- .home-mode-note{font-size:8px;padding:6px}
- .home-about-card{padding:7px}.home-king-art{width:40px;height:40px;font-size:27px}
- .home-about-heading h2{font-size:15px}.home-about-heading small{font-size:7px}
- .home-about-card p{font-size:8px;line-height:1.35;margin:6px 0}
- .home-news-panel{padding:6px;gap:4px}.home-news-heading strong{font-size:9px}.home-news-heading span{font-size:7px}
- .home-news-entry{padding-top:4px}.home-news-entry strong{font-size:8px}.home-news-entry p{font-size:7px;line-height:1.25;margin-top:2px}
- .home-news-more{font-size:8px;padding:1px 0}
- .home-bottom-nav{padding:4px}.home-bottom-nav button{font-size:8px;padding:3px 1px}.home-bottom-nav button span{font-size:17px}
- .home-code{padding:5px;font-size:10px}
-}
-@media(max-height:650px){
- .home-screen{gap:3px}
- .home-mode-button{min-height:49px;padding:4px}
- .home-about-card p{margin:4px 0;font-size:8px}
- .home-news-panel{gap:3px;padding:5px}
- .home-news-entry{padding-top:3px}
- .home-bottom-nav{padding:2px}.home-code{padding:4px}
-}
-@media(min-width:700px){
- .home-mode-button{min-height:86px}
- .home-about-card p{font-size:13px;line-height:1.6}
-}
-.clan-panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.clan-panel-title h2{margin:0;color:#facc15}.clan-panel-title span{font-size:11px;color:#cbd5e1;font-weight:bold}
-.clan-local-warning{padding:9px;background:#3b2f16;border:1px solid #a16207;border-radius:9px;color:#fde68a;font-size:11px;line-height:1.4;margin:8px 0}
-.clan-card{background:#172337;border:1px solid #475569;border-radius:11px;padding:11px;margin:9px 0;text-align:left}.clan-card h3{color:#facc15;margin:0 0 6px;font-size:15px}.clan-card p{color:#cbd5e1;font-size:12px;line-height:1.4;margin:5px 0}.clan-card input,.clan-card select,.clan-card textarea{margin:5px 0}.clan-card textarea{width:100%;min-height:58px;resize:vertical;padding:9px;border-radius:8px;border:1px solid #64748b;background:#111827;color:#fff;font:14px Arial}
-.clan-button{background:#334155;color:#fff;border:1px solid #64748b;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:bold;cursor:pointer}.clan-button.primary{background:#ca8a04;color:#111827;border:0}.clan-button.good{background:#0f766e;color:#fff;border:0}.clan-button.danger{background:#991b1b;color:#fff;border:0}.clan-button:disabled{opacity:.4;cursor:not-allowed}
-.clan-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}.clan-tab{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:8px 2px;font-size:11px;font-weight:bold}.clan-tab.active{background:#854d0e;border-color:#facc15;color:#fff}
-.clan-member{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #334155}.clan-member-main{min-width:0;display:flex;flex-direction:column;gap:3px}.clan-member-main strong{font-size:12px;color:#fff;overflow-wrap:anywhere}.clan-member-main small{font-size:10px;color:#cbd5e1}.clan-chat-list{height:250px;max-height:42vh;overflow:auto;background:#0b1220;border:1px solid #475569;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:7px;text-align:left}.clan-chat-msg{background:#263449;border-radius:9px;padding:7px 9px;max-width:92%;font-size:12px;color:#fff;overflow-wrap:anywhere;white-space:pre-wrap}.clan-chat-msg.mine{background:#075985;align-self:flex-end}.clan-chat-msg small{display:block;color:#cbd5e1;font-size:9px;margin-bottom:3px}.clan-chat-compose{display:flex;align-items:center;gap:6px;margin-top:7px}.clan-chat-compose textarea{flex:1;min-width:0;min-height:42px;max-height:90px;resize:vertical;margin:0;padding:9px;border-radius:9px;border:1px solid #94a3b8;background:#111827;color:#fff;font:14px Arial,sans-serif;pointer-events:auto;user-select:text}.clan-chat-compose button{margin:0;align-self:stretch}.clan-pill{display:inline-block;padding:3px 7px;background:#334155;border-radius:20px;color:#fde68a;font-size:10px;font-weight:bold}.clan-muted{font-size:10px!important;color:#94a3b8!important;line-height:1.4}.clan-option{display:flex;align-items:center;gap:5px;font-size:11px;color:#e2e8f0;padding:4px 0}.clan-option input{width:auto;margin:0}
+.home-screen{height:100%;width:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:9px;text-align:left}
+.home-topline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;flex-shrink:0}
+.home-player-bar{display:grid;grid-template-columns:auto minmax(0,1.5fr) auto auto;gap:5px;min-width:0}
+.home-player-bar>div{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:6px 8px;background:linear-gradient(145deg,#1e3a66,#102443);border:1px solid #5684bd;border-radius:10px}
+.home-player-bar small{display:block;color:#b8d9ff;font-size:8px;font-weight:800}
+.home-player-bar strong{display:block;color:#fff;font-size:12px;overflow-wrap:anywhere}
+.home-level{align-items:center;text-align:center;color:#fff;font-size:20px}.home-level strong{font-size:17px;color:#fde68a}
+.home-player-name>strong{font-size:13px}.home-player-name>small:last-child{margin-top:3px;font-size:8px;color:#a9c6e8}
+.home-stat{text-align:center}.home-stat strong{color:#ffe28a;font-size:14px}
+.home-wallet{display:flex;align-items:center;gap:5px}.home-wallet>div,.home-wallet button{height:100%;min-width:56px;display:flex;align-items:center;justify-content:center;gap:4px;padding:7px;background:#10284b;border:1px solid #4b80b9;border-radius:10px;color:#fff;font-size:12px}.home-wallet button{min-width:38px;font-size:19px;cursor:pointer}
+.home-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:9px;flex:1;min-height:0}
+.home-arena-card{position:relative;min-height:170px;overflow:hidden;border:2px solid #6ea8df;border-radius:15px;background:linear-gradient(180deg,#64b7ef 0%,#b7e7ff 37%,#4c9e54 38%,#24633b 100%);box-shadow:0 5px 0 #102b52}
+.home-arena-shield{position:absolute;z-index:2;left:9px;top:8px;width:38px;height:42px;display:grid;place-items:center;background:linear-gradient(#3b82f6,#1e40af);border:2px solid #facc15;border-radius:9px;font-size:23px}
+.home-arena-sky{position:absolute;inset:12px 0 auto;display:flex;justify-content:space-around;font-size:42px;filter:drop-shadow(0 5px 3px #1238)}
+.home-arena-ground{position:absolute;left:8%;right:8%;top:34%;bottom:12%;border:5px solid #64748b;border-radius:15px;background:linear-gradient(90deg,#4d8e43 0 34%,#48a4d6 34% 66%,#4d8e43 66%);box-shadow:inset 0 0 0 3px #cbd5e1}
+.home-arena-river{position:absolute;left:35%;right:35%;top:0;bottom:0;background:linear-gradient(90deg,#38bdf8,#bae6fd,#0ea5e9);border-left:2px solid #e0f2fe;border-right:2px solid #e0f2fe}
+.home-arena-river:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 15px,#ffffff55 16px 18px)}
+.home-arena-tower{position:absolute;z-index:1;top:24%;font-size:35px;filter:drop-shadow(0 4px 2px #0007)}.home-arena-tower.blue{left:9%}.home-arena-tower.red{right:9%;filter:hue-rotate(125deg) drop-shadow(0 4px 2px #0007)}
+.home-arena-bridge{position:absolute;z-index:2;left:25%;right:25%;top:45%;height:17px;text-align:center;color:#713f12;background:repeating-linear-gradient(90deg,#b77932 0 13px,#f0c27a 14px 17px);border:2px solid #713f12;border-radius:3px;font-size:10px;line-height:12px}
+.home-arena-caption{position:absolute;z-index:3;left:50%;bottom:7px;transform:translateX(-50%);white-space:nowrap;padding:5px 12px;border:1px solid #facc15;border-radius:8px;background:#172554ef;color:#fff;font-size:11px;font-weight:900}
+.home-side-stack{display:flex;flex-direction:column;gap:8px;min-height:0}
+.home-news-panel{flex:1.2;min-height:0;overflow:hidden;padding:9px;background:linear-gradient(145deg,#174b9b,#10284b);border:1px solid #68a9ed;border-radius:12px;color:#fff;display:flex;flex-direction:column;gap:5px}
+.home-news-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}.home-news-heading strong{font-size:12px;color:#fff}.home-news-heading span{font-size:7px;color:#c8e4ff}
+.home-news-preview{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden}.home-news-entry{padding-top:5px;border-top:1px solid #ffffff35}.home-news-entry strong{display:block;color:#fff1b8;font-size:10px;line-height:1.2}.home-news-entry p{margin:2px 0 0;color:#e3f2ff;font-size:8px;line-height:1.25}
+.home-news-more{align-self:flex-end;margin-top:auto;background:transparent;border:0;color:#ffe28a;font-size:9px;font-weight:bold;padding:2px;cursor:pointer}
+.home-about-card{flex:.8;min-height:0;overflow:hidden;padding:8px;background:linear-gradient(145deg,#4933a0,#241b5c);border:1px solid #a78bfa;border-radius:12px}
+.home-about-heading{display:flex;align-items:center;gap:7px;border-bottom:1px solid #ffffff35;padding-bottom:5px}.home-king-art{display:grid;place-items:center;width:35px;height:35px;flex-shrink:0;border-radius:9px;background:radial-gradient(circle,#a5b4fc,#4338ca);font-size:24px}
+.home-about-heading small{color:#ddd6fe;font-size:7px;font-weight:bold}.home-about-heading h2{margin:2px 0;color:#fff;font-size:14px}.home-about-card p{font-size:8px;line-height:1.3;color:#f1edff;margin:6px 0}
+.home-modes{flex-shrink:0}.home-section-title{font-size:12px;color:#fff;margin:0 0 6px;padding:6px 9px;background:linear-gradient(90deg,#174b9b,#10284b);border:1px solid #5b91ca;border-radius:8px}
+.home-mode-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.home-mode-button{display:flex;min-width:0;min-height:78px;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 3px;background:linear-gradient(145deg,#1688d5,#07518d);border:1px solid #8bd5ff;border-radius:11px;color:#fff;text-align:center;box-shadow:0 4px 0 #092d55;cursor:pointer}
+.home-mode-button>span{font-size:25px;line-height:1.1}.home-mode-button strong{font-size:10px;line-height:1.15}.home-mode-button small{font-size:7px;color:#dbeafe;line-height:1.2}
+.home-mode-online{background:linear-gradient(145deg,#facc15,#b45309);border-color:#fff0a6;color:#422006}.home-mode-online small{color:#713f12}
+.home-mode-locked{background:linear-gradient(145deg,#475569,#1e293b);border-color:#64748b;color:#cbd5e1;box-shadow:0 4px 0 #0f172a;cursor:not-allowed}.home-mode-locked small{color:#94a3b8}
+.home-bottom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0;padding:5px;background:#0b1e3a;border:1px solid #4776aa;border-radius:12px;flex-shrink:0}
+.home-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 1px;border:1px solid #345c8a;border-radius:8px;background:linear-gradient(145deg,#1e4e87,#10284b);color:#fff;font-size:9px;font-weight:bold;cursor:pointer}.home-bottom-nav button span{font-size:20px}
+.home-code{width:100%;margin:0;padding:5px;flex-shrink:0;font-size:10px}#onlineNote{margin:0;font-size:8px;flex-shrink:0}#codeEntry{margin:0!important;flex-shrink:0}#codeEntry input{padding:5px;margin:2px 0}#codeEntry .action{padding:5px;margin:2px 0}#codeStatus{margin:1px 0;font-size:8px}
+@media(max-width:480px){#welcome:has(#modeChoice[style*="display: block"]) .panel{padding:6px}.home-screen{gap:6px}.home-topline{grid-template-columns:minmax(0,1fr) auto;gap:4px}.home-player-bar{grid-template-columns:auto minmax(0,1.3fr) auto;gap:3px}.home-player-bar>div{padding:5px 4px}.home-player-bar small{font-size:7px}.home-player-bar strong{font-size:10px}.home-player-bar .home-stat:last-child{display:none}.home-wallet{gap:3px}.home-wallet>div{min-width:43px;padding:4px;font-size:10px}.home-wallet button{min-width:30px;padding:3px;font-size:16px}.home-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:5px}.home-arena-card{min-height:145px}.home-arena-sky{font-size:32px}.home-arena-ground{left:5%;right:5%;top:37%;bottom:13%}.home-arena-tower{font-size:27px}.home-side-stack{gap:5px}.home-news-panel{padding:6px;gap:3px}.home-news-heading strong{font-size:10px}.home-news-heading span{font-size:6px}.home-news-entry{padding-top:3px}.home-news-entry strong{font-size:8px}.home-news-entry p{font-size:7px}.home-about-card{padding:6px}.home-king-art{width:29px;height:29px;font-size:20px}.home-about-heading h2{font-size:11px}.home-about-card p{font-size:7px;line-height:1.2;margin:4px 0}.home-mode-grid{gap:4px}.home-mode-button{min-height:66px;padding:4px 2px}.home-mode-button>span{font-size:21px}.home-mode-button strong{font-size:9px}.home-mode-button small{font-size:6px}.home-bottom-nav{padding:4px;gap:3px}.home-bottom-nav button{font-size:8px;padding:3px 1px}.home-bottom-nav button span{font-size:18px}}
+@media(max-height:700px){.home-screen{gap:4px}.home-hero{min-height:0}.home-arena-card{min-height:118px}.home-mode-button{min-height:56px}.home-news-panel{padding:5px}.home-about-card p{font-size:7px;margin:3px 0}.home-bottom-nav{padding:3px}.home-code{padding:4px}}
+@media(min-width:700px){.home-screen{gap:11px}.home-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}.home-arena-card{min-height:230px}.home-mode-button{min-height:90px}.home-mode-button>span{font-size:34px}.home-mode-button strong{font-size:13px}.home-mode-button small{font-size:10px}.home-news-entry strong{font-size:12px}.home-news-entry p{font-size:10px}.home-about-card p{font-size:11px}}
 </style>
 </head>
 <body>
@@ -338,45 +307,28 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <p id="nameStatus" class="deck-status">Uygunsuz isimlere izin verilmez.</p>
   </div>
   <div id="modeChoice" style="display:none" class="home-screen">
-   <div class="home-player-bar">
-    <div><small>OYUNCU</small><strong>👤 <span id="homePlayerName">Oyuncu</span></strong></div>
-    <div><small>KUPA</small><strong>🏆 <span id="homeTrophyCount">0</span></strong></div>
-    <div><small>ALTIN</small><strong>🪙 <span id="homeGoldCount">100</span></strong></div>
-    <div><small>GALİBİYET / MAĞLUBİYET</small><strong>✅ <span id="homeWins">0</span>　❌ <span id="homeLosses">0</span></strong></div>
-   </div>
-   <div class="home-main-layout">
-    <section class="home-mode-column">
-     <h2 class="home-section-title">⚔️ OYUN MODLARI</h2>
-     <button class="home-mode-button" id="chooseAI"><span>🤖</span><strong>YZ'ye karşı</strong><small>Bilgisayara karşı savaş</small></button>
-     <button class="home-mode-button home-mode-online" id="chooseOnline"><span>🌐</span><strong>Online</strong><small>Diğer oyuncularla savaş</small></button>
-     <button class="home-mode-button" id="chooseLocalDuel"><span>👥</span><strong>2 kişilik</strong><small>Aynı cihazda oyna</small></button>
-     <div class="home-mode-note">💡 Kart açıklamaları: telefonda basılı tut, bilgisayarda sağ tıkla.</div>
-    </section>
-    <section class="home-about-column">
-     <div class="home-about-card">
-      <div class="home-about-heading"><span class="home-king-art">👑</span><div><small>OYUNUN YAPIMCISI</small><h2>MEMETİLİS</h2></div></div>
-      <p>Merhaba! Ben MEMETİLİS. Clash Royale'i sevdiğim için kendi savaş oyunumu geliştirmeye başladım. Amacım; yeni kartlar, farklı oyun modları ve eğlenceli özelliklerle sürekli gelişen bir oyun yapmak.</p>
-      <p>Bu oyundaki fikirler ve güncellemeler zamanla geliştirilmeye devam edecek. İyi eğlenceler!</p>
-     </div>
-     <div class="home-news-panel">
-      <div class="home-news-heading"><strong>📰 HABERLER</strong><span>SON 10 GÜNCELLEME</span></div>
-      <div id="homeNewsPreview" class="home-news-preview"></div>
-      <button class="home-news-more" id="homeNewsOpen">Tüm haberleri gör ›</button>
-     </div>
+   <div class="home-topline"><div class="home-player-bar">
+    <div class="home-level">👑<span>OYUNCU</span><strong>14</strong></div>
+    <div class="home-player-name"><small>OYUNCU ADI</small><strong>👤 <span id="homePlayerName">Oyuncu</span></strong><small>ID: <span id="homePlayerId">—</span></small></div>
+    <div class="home-stat"><small>🏆 KUPA</small><strong id="homeTrophyCount">0</strong></div>
+    <div class="home-stat"><small>✅ / ❌</small><strong><span id="homeWins">0</span> / <span id="homeLosses">0</span></strong></div>
+   </div><div class="home-wallet"><div>🪙 <strong id="homeGoldCount">100</strong></div><div>💎 <strong id="homeGemCount">0</strong></div><button type="button" id="homeSettings" aria-label="Ses ayarları">⚙️</button></div></div>
+   <div class="home-hero">
+    <section class="home-arena-card" aria-label="Ana Kule arenası"><div class="home-arena-shield">👑</div><div class="home-arena-sky"><span>🏰</span><span>🏰</span></div><div class="home-arena-ground"><div class="home-arena-tower blue">🏯</div><div class="home-arena-river"></div><div class="home-arena-tower red">🏯</div><div class="home-arena-bridge">▰ ▰ ▰</div></div><div class="home-arena-caption">ANA KULE ARENASI</div></section>
+    <section class="home-side-stack"><div class="home-news-panel"><div class="home-news-heading"><strong>📣 HABERLER</strong><span>SON 10 GÜNCELLEME</span></div><div id="homeNewsPreview" class="home-news-preview"></div><button class="home-news-more" id="homeNewsOpen">Tüm haberleri gör ›</button></div>
+     <div class="home-about-card"><div class="home-about-heading"><span class="home-king-art">👑</span><div><small>OYUNUN YAPIMCISI</small><h2>MEMETİLİS</h2></div></div><p>Merhaba! Ben MEMETİLİS. Clash Royale sevgimle bu oyunu geliştiriyorum. Yeni kartlar ve özelliklerle Royal AI'ı büyütmeye devam ediyorum!</p></div>
     </section>
    </div>
-   <div class="home-bottom-nav">
-    <button id="homeNavMarket"><span>🛒</span>Market</button><button id="homeNavDeck"><span>🃏</span>Deste</button><button id="homeNavBattle"><span>⚔️</span>Savaş</button><button id="homeNavFriends"><span>👥</span>Arkadaşlar</button>
-   </div>
-   <button id="openBoxShop" style="display:none" aria-hidden="true"></button>
-   <div hidden aria-hidden="true">
-    <button id="homeDeck"></button><button id="homeMarket"></button>
-    <button id="openFriends"></button><button id="openDaily"></button>
-    <button id="openAchievements"></button><button id="openEmojiCollection"></button>
-   </div>
+   <section class="home-modes"><h2 class="home-section-title">⚔️ SAVAŞ MODLARI</h2><div class="home-mode-grid">
+    <button class="home-mode-button" id="chooseAI"><span>🤖</span><strong>YZ'ye Karşı</strong><small>Bilgisayara karşı savaş</small></button>
+    <button class="home-mode-button home-mode-online" id="chooseOnline"><span>🌐</span><strong>Online</strong><small>Diğer oyuncularla savaş</small></button>
+    <button class="home-mode-button" id="chooseLocalDuel"><span>👥</span><strong>2 Kişilik</strong><small>Aynı cihazda oyna</small></button>
+    <button class="home-mode-button home-mode-locked" type="button" disabled><span>🔒</span><strong>2x İksir</strong><small>Yakında</small></button>
+   </div></section>
+   <div class="home-bottom-nav"><button id="homeNavMarket"><span>🛒</span>Market</button><button id="homeNavDeck"><span>🃏</span>Deste</button><button id="homeNavBattle"><span>⚔️</span>Savaş</button><button id="homeNavFriends"><span>👥</span>Arkadaşlar</button></div>
+   <button id="openBoxShop" style="display:none" aria-hidden="true"></button><div hidden aria-hidden="true"><button id="homeDeck"></button><button id="homeMarket"></button><button id="openFriends"></button><button id="openDaily"></button><button id="openAchievements"></button><button id="openEmojiCollection"></button></div>
    <button class="action home-code" id="openCode">🔐 Kod gir</button>
-   <div id="codeEntry" style="display:none;margin-top:10px"><input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false"><button class="action" id="checkCode">Kodu onayla</button><p id="codeStatus" class="deck-status"></p></div>
-   <p id="onlineNote" class="deck-status">Online modu için bağlantı altyapısı geliştirme aşamasında.</p>
+   <div id="codeEntry" style="display:none;margin-top:10px"><input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false"><button class="action" id="checkCode">Kodu onayla</button><p id="codeStatus" class="deck-status"></p></div><p id="onlineNote" class="deck-status">Online modu için bağlantı altyapısı geliştirme aşamasında.</p>
   </div>
   <div id="dailyPanel" style="display:none">
    <h2>📅 GÜNLÜK GÖREVLER</h2>
@@ -1037,7 +989,7 @@ function renderRoyalNews(){
  const preview=$('homeNewsPreview');
  if(preview){
   preview.innerHTML='';
-  latest.slice(0,2).forEach(entry=>{
+  latest.slice(0,3).forEach(entry=>{
    const item=document.createElement('article');item.className='home-news-entry';
    const title=document.createElement('strong');title.textContent=entry.icon+' '+entry.title;
    const detail=document.createElement('p');detail.textContent=entry.detail;
@@ -2563,6 +2515,7 @@ $('openFriends').onclick=()=>openProgressPanel('friends');
 $('homeMarket').onclick=$('homeNavMarket').onclick=()=>{$('openBoxShop').click();};
 $('homeNavFriends').onclick=()=>{$('openFriends').click();};
 $('homeNavBattle').onclick=()=>{$('chooseAI').click();};
+$('homeSettings').onclick=()=>{$('soundToggle').click();};
 $('homeNewsOpen').onclick=()=>{$('newsToggle').click();};
 $('homeDeck').onclick=$('homeNavDeck').onclick=()=>{$('chooseAI').click();};
 $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice').style.display='block'; };
@@ -2609,7 +2562,7 @@ if(profilePlayerName){
  $('nameChoice').style.display='block';$('modeChoice').style.display='none';
 }
 updateProfileMenuButton();
-function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profilePlayerName||'Oyuncu';const t=$('homeTrophyCount');if(t)t.textContent=String(trophies||0);const g=$('homeGoldCount');if(g)g.textContent=String(coins||0);const w=$('homeWins');if(w)w.textContent=String(wins||0);const l=$('homeLosses');if(l)l.textContent=String(losses||0);}
+function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profilePlayerName||'Oyuncu';const id=$('homePlayerId');if(id)id.textContent=playerId||'—';const t=$('homeTrophyCount');if(t)t.textContent=String(trophies||0);const g=$('homeGoldCount');if(g)g.textContent=String(coins||0);const w=$('homeWins');if(w)w.textContent=String(wins||0);const l=$('homeLosses');if(l)l.textContent=String(losses||0);}
 updateHomeHeader();
 
 let gameMode='ai';
