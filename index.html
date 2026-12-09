@@ -3412,7 +3412,7 @@ function purchaseTowerTroop(){
  if(coins<100){$('boxResult').textContent='Kule Birliği için 100 altın gerekiyor.';return;}
  coins-=100;towerTroopOwned=true;
  saveProfile();profileText();updateHomeHeader();refreshBoxShop();
- $('boxResult').textContent='⚡ Kule Birliği satın alındı! Sıradaki maçta yalnızca sağ ve sol kulelerine takılacak. Ana Kule'ye takılmaz; yapay zekâ kullanamaz.';
+ $('boxResult').textContent='⚡ Kule Birliği satın alındı! Sıradaki maçta yalnızca sağ ve sol kulelerine takılacak. Ana Kuleye takılmaz; yapay zekâ kullanamaz.';
 }
 $('woodBox').onclick=()=>openCardBox('wood');
 $('silverBox').onclick=()=>openCardBox('silver');
