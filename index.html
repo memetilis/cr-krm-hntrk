@@ -1467,7 +1467,7 @@ function renderEmojiPicker(){
 }
 function openEmojiPicker(nextAction=null){
  emojiFlowCallback=typeof nextAction==='function'?nextAction:null;
- $('modeChoice').style.display='none';$('boxShop').style.display='none';
+ $('modeChoice').style.display='none';$('boxShop').style.display='none';$('deckProfilePanel').style.display='none';
  $('codeChoice').style.display='none';$('editChoice').style.display='none';$('deckSetup').style.display='none';
  if(!selectedEmotes.length)selectedEmotes=['luck'];
  $('emojiChoice').style.display='block';$('emojiChestStatus').textContent='Sandıktan 3 özel emojiden biri çıkar.';
