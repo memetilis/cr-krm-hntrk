@@ -60,7 +60,8 @@ body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif}
 .app.hotseat-active .battle-bottom,.app.hotseat-active #battleEmotes,.app.hotseat-active #emoteBubble,.app.hotseat-active .hotseat-controls{display:none!important}
 .app.hotseat-active #nextPreview{display:none!important}
 .app.hotseat-active #hand{margin-top:3px}
-.app.hotseat-active .hand .card{min-height:57px;font-size:11px;padding:5px 2px}
+.app.hotseat-active .hand .card.draggable-card{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.card.draggable-card:active{cursor:grabbing}.card-is-dragging{cursor:grabbing!important}
+.card{min-height:57px;font-size:11px;padding:5px 2px}
 .app.hotseat-active .hotseat-top-panel .hand{margin-top:3px}
 .app.hotseat-active .hint{margin:5px 0}
 @media(max-height:850px){.app.hotseat-active .hotseat-top-panel{padding:3px 5px 4px;margin:3px 0 5px}.app.hotseat-active .hand .card{min-height:50px;font-size:10px}}
@@ -91,6 +92,18 @@ body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif}
 .battle-emote-button .emoji-picture{width:29px;height:29px}
 .battle-emote-button .emoji-symbol{width:29px;height:29px;font-size:23px}
 .arena-stage{position:relative}
+.opponent-deck-reveal{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:10px;background:#071426ef;pointer-events:auto}
+.opponent-deck-reveal-panel{width:min(100%,340px);padding:12px;border:2px solid #facc15;border-radius:14px;background:linear-gradient(155deg,#243e61,#101d31);box-shadow:0 12px 35px #000b;text-align:center;color:#fff}
+.opponent-deck-reveal-panel>small{color:#93c5fd;font-size:8px;font-weight:900;letter-spacing:1px}
+.opponent-deck-reveal-panel h2{margin:4px 0 9px;color:#fde68a;font-size:17px}
+.opponent-deck-reveal-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.opponent-reveal-card{display:flex;min-width:0;min-height:62px;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:4px 2px;border:1px solid #6682a4;border-radius:8px;background:linear-gradient(145deg,#304d70,#172a43)}
+.opponent-reveal-card span{font-size:20px;line-height:1}
+.opponent-reveal-card strong{font-size:8px;line-height:1.1;overflow-wrap:anywhere}
+.opponent-reveal-card small{color:#fde68a;font-size:7px}
+.opponent-deck-reveal-panel p{margin:9px 0 0;color:#e2e8f0;font-size:11px}
+.opponent-deck-reveal-panel p strong{color:#facc15;font-size:19px}
+
 .emote-bubble{position:absolute;left:10px;top:10px;z-index:3;display:none;align-items:center;gap:8px;max-width:80%;padding:7px 11px;background:#f8fafc;color:#172033;border:2px solid #facc15;border-radius:13px;box-shadow:0 5px 18px #0009;font-size:12px;font-weight:bold;pointer-events:none}
 .emote-bubble.show{display:flex;animation:emoteIn .18s ease-out}
 .emote-bubble .emoji-picture{width:40px;height:40px}
@@ -777,7 +790,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  <div class="hotseat-hand-title" id="hotseatTopLabel">🔴 2. Oyuncu</div>
  <div id="hotseatTopHand" class="hand"></div>
 </div>
-<div class="arena-stage"><canvas id="arena" width="396" height="704"></canvas><div id="emoteBubble" class="emote-bubble"></div></div>
+<div class="arena-stage"><canvas id="arena" width="396" height="704"></canvas><div id="emoteBubble" class="emote-bubble"></div><div id="opponentDeckReveal" class="opponent-deck-reveal" style="display:none"><div class="opponent-deck-reveal-panel"><small>MAÇ ÖNCESİ GÖSTERİM</small><h2>RAKİBİN DESTESİ</h2><div id="opponentDeckRevealCards" class="opponent-deck-reveal-cards"></div><p>Maç başlıyor: <strong id="opponentDeckRevealCount">5</strong></p></div></div></div>
 <div class="battle-bottom"><div class="mana-box"><span id="manaLabel">🔵 Sen:</span> <strong id="mana">5.0</strong><span id="manaCap">/10</span></div><div class="mana-box"><span id="aiManaLabel">🔴 YZ:</span> <strong id="aimana">5.0</strong><span id="aiManaCap">/10</span></div></div>
 <div id="sandboxControls" class="sandbox-controls" style="display:none">
  <div id="sandboxSides" class="sandbox-sides" style="display:none">
@@ -957,7 +970,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button class="market-box-choice market-legendary" id="legendaryBox" type="button"><span>🌟</span><strong>Efsanevi Kutu</strong><b>350 🪙</b></button>
    </div>
    <div class="tower-troop-offer">
-    <div class="tower-troop-offer-info"><span>⚡</span><div><strong>KULE BİRLİĞİ</strong><small>500 can · Elektrikli saldırı · Yapay zekâ kullanamaz</small></div></div>
+    <div class="tower-troop-offer-info"><span>⚡</span><div><strong>KULE BİRLİĞİ</strong><small>Sağ/sol kulelerde · 500 can · YZ kullanamaz</small></div></div>
     <button type="button" id="buyTowerTroop">100 🪙 SATIN AL</button>
    </div>
    <div class="market-details-title">KUTU BİLGİLERİ</div>
@@ -1036,7 +1049,7 @@ const specs={
  freeze:{name:'Dondurma',icon:'❄️',cost:4,kind:'spell'},
  arrows:{name:'Ok Yağmuru',icon:'🏹',cost:3,kind:'spell'},
  miniPekka:{name:'Mini P.E.K.K.A',icon:'🤖',cost:4,hp:360,dmg:105,range:25,speed:34,rate:1.25,r:15,kind:'unit'},
- hogRider:{name:'Binici',icon:'🐗',cost:4,hp:300,dmg:57,range:27,speed:76,rate:1.15,r:15,kind:'unit'},
+ hogRider:{name:'Binici',icon:'🐗',cost:4,hp:300,dmg:57,range:27,speed:76,rate:1.15,r:15,kind:'unit',targetBuildingsOnly:true},
  musketeer:{name:'Silahşör',icon:'🎯',cost:4,hp:180,dmg:38,range:128,speed:27,rate:1.1,r:13,kind:'unit'},
  megaKnight:{name:'Mega Şövalye',icon:'🛡️',cost:7,hp:760,dmg:78,range:31,speed:23,rate:1.35,r:23,kind:'unit'},
  witch:{name:'Cadı',icon:'🧙',cost:5,hp:260,dmg:32,range:112,speed:25,rate:1.2,r:14,kind:'unit'},
@@ -1051,12 +1064,12 @@ const specs={
  furnace:{name:'Fırın',icon:'🔥',cost:4,hp:590,dmg:0,range:0,speed:0,rate:4.6,r:21,kind:'unit',building:true,deploy:.9},
  cannon:{name:'Top',icon:'💣',cost:3,hp:520,dmg:72,range:165,attackRange:165,speed:0,rate:1.15,r:19,kind:'unit',building:true,defense:true,deploy:.65},
  tesla:{name:'Tesla',icon:'⚡',cost:4,hp:460,dmg:86,range:180,attackRange:180,speed:0,rate:1.35,r:18,kind:'unit',building:true,defense:true,deploy:.7},
- bananaTower:{name:'Muz Kulesi',icon:'🍌',cost:5,hp:700,dmg:0,range:87.5,speed:0,rate:0,r:23,kind:'unit',building:true,aura:true,deploy:1.0},
+ bananaTower:{name:'Muz Kulesi',icon:'🍌',cost:5,hp:114,dmg:0,range:87.5,speed:0,rate:0,r:23,kind:'unit',building:true,aura:true,deploy:1.0},
  mortar:{name:'Havan',icon:'🏹',cost:4,hp:560,dmg:96,range:300,attackRange:300,speed:0,rate:3.1,r:22,kind:'unit',building:true,defense:true,deploy:.8},
  graveyard:{name:'Mezarlık',icon:'⚰️',cost:5,kind:'spell'},
  zap:{name:'Çarpma',icon:'⚡',cost:2,kind:'spell'},
  rocket:{name:'Roket',icon:'🚀',cost:6,kind:'spell'},
- skeletonArmy:{name:'Kuduzlar',icon:'💀',cost:4.3,hp:1,dmg:13,range:21,speed:42,rate:.7,r:8,kind:'unit',swarm:true},
+ skeletonArmy:{name:'Kuduzlar',icon:'💀',cost:2.7,hp:1,dmg:13,range:21,speed:38,rate:.7,r:8,kind:'unit',swarm:true},
  armySkeleton:{name:'Ordu İskeleti',icon:'💀',cost:0,hp:1,dmg:13,range:21,speed:42,rate:.7,r:8,kind:'unit'},
  mirror:{name:'Ayna',icon:'🪞',cost:1,kind:'spell',mirror:true},
  log:{name:'Tomruk',icon:'🪵',cost:2,kind:'spell',range:242},
@@ -1070,6 +1083,8 @@ const specs={
  coffeeSpell:{name:'Kahve',icon:'☕',cost:5,kind:'spell',range:132,duration:2},
  coffeeSpirit:{name:'Kahve Ruhu',icon:'☕',cost:1,hp:75,dmg:24,range:62,speed:90,rate:.4,r:9,kind:'unit',spirit:'coffee',deploy:.18},
  iceWizard:{name:'Buzcu',icon:'🧙‍♂️',cost:4,hp:300,dmg:45,range:112,attackRange:112,speed:25,rate:1.4,r:14,kind:'unit',ranged:true,deploy:.6},
+ electroWizard:{name:'Elektro Büyücü',icon:'⚡🧙',cost:4,hp:265,dmg:58,range:122,attackRange:122,speed:25,rate:1.65,r:15,kind:'unit',ranged:true,deploy:.7},
+ iceGolem:{name:'Buz Golemi',icon:'🧊',cost:2,hp:720,dmg:42,range:25,speed:25,rate:1.6,r:21,kind:'unit',deploy:.8},
  goblinCage:{name:'Goblin Kafesi',icon:'🔒',cost:4,hp:820,dmg:0,range:0,speed:0,rate:0,r:22,kind:'unit',building:true,cage:true,deploy:.75},
  goblinBrawler:{name:'Goblin Dövüşçüsü',icon:'👹',cost:0,hp:233,dmg:78,range:27,speed:43,rate:1.15,r:17,kind:'unit',deploy:.15},
  ertugrul:{name:'ERTUĞRUL',icon:'🖕',cost:6,hp:316,dmg:270,range:26,speed:35,rate:.7,r:19,kind:'unit',deploy:3},
@@ -1097,6 +1112,8 @@ const cardInfoNotes={
  fireSpirit:'Düşmanlara doğru sıçrayıp patlar ve küçük bir alana hasar verir.',
  iceSpirit:'Bir düşmana ve yakınındaki düşmanlara sıçrayarak alan hasarı verir; hedefleri 2 saniye dondurur.',
  iceWizard:'Uzaktan buz parçaları fırlatır. İsabet ettiği düşmanı 2 saniyeliğine %10 yavaşlatır.',
+ electroWizard:'Elektrik atışlarıyla iki düşmana zincirleme hasar verir ve onları kısa süre sersemletir.',
+ iceGolem:'Önde ilerleyen dayanıklı bir birliktir. Yok olduğunda çevresindeki düşmanları 2 saniyeliğine yavaşlatır.',
  goblinCage:'4 iksirlik savunma binasıdır. Normal maçlarda da kullanılabilir. Yıkılınca veya 20 saniye sonra içinden 233 canlı Goblin Dövüşçüsü çıkar.',
  goblinBrawler:'Goblin Kafesi yok edildiğinde ortaya çıkar. 233 canı vardır.',
  electroSpirit:'Elektrik saldırısıyla birden fazla düşmana sıçrar ve onları kısa süre durdurur.',
@@ -1107,12 +1124,12 @@ const cardInfoNotes={
  furnace:'Belirli aralıklarla Ateş Ruhları çıkararak sürekli saldırı desteği sağlar.',
  cannon:'Kara birliklerine ateş eden, zamanla aşınan savunma binasıdır.',
  tesla:'Menziline giren kara veya hava düşmanlarına elektrik saldırısı yapan savunma binasıdır.',
- bananaTower:'Yakınındaki dost birliklerin saldırı hızını artırır, düşmanların saldırı hızını düşürür.',
+ bananaTower:'Yakınındaki dost birliklerin saldırı hızını artırır, düşmanların saldırı hızını düşürür. 114 canı vardır; iki normal Binici vuruşunda yıkılır.',
  mortar:'Uzak mesafeden patlayıcı fırlatır. Birliklere ve kulelere alan hasarı verebilir.',
  graveyard:'Seçilen bölgede 5,2 saniye boyunca toplam 9 iskelet çıkarır.',
  zap:'Yakındaki düşmanlara anlık hasar verir ve birlikleri kısa süre durdurur.',
  rocket:'Seçilen noktaya roket yollar. Patladığında geniş bir alana yüksek hasar verir.',
- skeletonArmy:'15 Kuduzdan oluşur. Kalabalık saldırır ancak alan hasarına karşı hassastır.',
+ skeletonArmy:'4 Kuduzdan oluşur. Her biri kuleye yalnızca bir kez vurabilir; kule saldırısına karşı çok dayanıksızdır.',
  mirror:'En son oynadığın kartı kopyalar; kopya 1 fazla iksir gerektirir.',
  log:'Düz ilerleyerek yolundaki düşmanlara hasar verir ve geri iter. Menzili 11 karedir.',
  fisherman:'Kancasını düşman birliğine atıp kendine çeker; ardından yakın dövüş saldırısı yapar.',
@@ -1179,6 +1196,7 @@ let aiDeck=defaultAiDeck.slice();
 let aiHand=[],aiQueue=[],aiMana=5;
 let units=[],towers=[],arrows=[],projectiles=[],deployments=[],effects=[],graveyardZones=[],rollingLogs=[],rocketStrikes=[],coffeeZones=[],runnerZones=[];
 let mana=5,pName='Oyuncu',over=true,level=1,aiTimer=2.7,last=0;
+let opponentDeckRevealLeft=0;
 let matchTime=120,suddenDeath=false,poisonZones=[],themeIndex=0,matchResult='';
 const arenaThemes=[
  {name:'Orman',grass:'#65a85e',water:'#3b82a6',bridge:'#8b6a45',level:1},
@@ -1598,7 +1616,8 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
- {icon:'⚡',title:'Elektrikli Kule Birliği eklendi',detail:'Market fiyatı 100 altın. Her oyuncu kulesine 500 canlı elektrikli birlik takılır; 28 normal kule hasarının %60’ı (16,8) ile saldırır. Vuruş hızı 4×1,3 sn, 4×normal, 4×0,7 sn, 4×0,3 sn, 16×0,1 sn ve sonrasında mikro-saniyelik hasar paketi. 2 saniye ateş etmezse şarjı sıfırlanır. Yapay zekâ kullanamaz. Kart oynanınca sonraki kart otomatik seçilmez.'},
+ {icon:'⚡',title:'Kule ve kart savaş mekaniği güncellendi',detail:'Kule Birliği yalnızca sağ ve sol kulelere takılır. Kartlar sürükle-bırak ile oynanabilir; maçtan önce rakip destesi 5 saniye görünür. Elektro Büyücü ve Buz Golemi eklendi; Ertuğrul 2 kare geri iter; Muz Kulesi 2 Binici vuruşunda yıkılır; Kuduzlar 2,7 iksir ve 4 birlik oldu.'},
+ {icon:'⚡',title:'Elektrikli Kule Birliği eklendi',detail:'Market fiyatı 100 altın. Oyuncunun sağ ve sol kulelerine 500 canlı elektrikli birlik takılır; 28 normal kule hasarının %60’ı (16,8) ile saldırır. Vuruş hızı 4×1,3 sn, 4×normal, 4×0,7 sn, 4×0,3 sn, 16×0,1 sn ve sonrasında mikro-saniyelik hasar paketi. 2 saniye ateş etmezse şarjı sıfırlanır. Yapay zekâ kullanamaz. Kart oynanınca sonraki kart otomatik seçilmez.'},
  {icon:'👥',title:'Arkadaşlar ekranı yenilendi',detail:'ID ile arkadaş ekleme, Online/Offline listeleri, sohbet, silme ve ID kopyalama düğmeleri; dostluk maçları alanı eklendi.'},
  {icon:'🔧',title:'Ana ekran ve menü geçişleri düzeltildi',detail:'Önceki ana ekran düzeni geri getirildi. Deste, Market, Savaş ve Arkadaşlar geçişleri düzeltildi; kayıtlı oyuncu adı korunur.'},
  {icon:'⚔️',title:'Savaş ve deste ekranları yenilendi',detail:'Savaş sekmesine mod seçimi, oyuncu bilgileri ve haberler; Deste sekmesine 8 kartlık düzen, emojiler, ortalama iksir ve kilitli kart görünümü eklendi.'},
@@ -1839,7 +1858,7 @@ function makeTowers(){
   }
  });
  if(towerTroopOwned){
-  towers.filter(t=>t.team==='p').forEach(t=>Object.assign(t,{troopHp:500,troopMaxHp:500,troopHits:0,troopIdle:0,troopCooldown:1.3}));
+  towers.filter(t=>t.team==='p'&&t.kind==='side').forEach(t=>Object.assign(t,{troopHp:500,troopMaxHp:500,troopHits:0,troopIdle:0,troopCooldown:1.3}));
  }
 }
 function towerTroopInterval(hits){
@@ -2032,6 +2051,40 @@ function updateHud(){
   b.disabled=false;b.classList.toggle('unplayable',unavailable);b.setAttribute('aria-disabled',String(unavailable));
  });
 }
+let activeCardDrag=null,skipCardClickUntil=0;
+function attachCardDrag(button,k,team){
+ button.classList.add('draggable-card');
+ button.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  if(over)return;
+  activeCardDrag={key:k,team,startX:e.clientX,startY:e.clientY,pointerId:e.pointerId,moved:false};
+ });
+ button.addEventListener('click',e=>{
+  if(Date.now()<skipCardClickUntil){e.preventDefault();e.stopImmediatePropagation();}
+ },true);
+}
+document.addEventListener('pointermove',e=>{
+ if(!activeCardDrag||e.pointerId!==activeCardDrag.pointerId)return;
+ if(!activeCardDrag.moved&&Math.hypot(e.clientX-activeCardDrag.startX,e.clientY-activeCardDrag.startY)>9){
+  activeCardDrag.moved=true;document.body.classList.add('card-is-dragging');
+ }
+});
+document.addEventListener('pointerup',e=>{
+ const drag=activeCardDrag;if(!drag||e.pointerId!==drag.pointerId)return;
+ activeCardDrag=null;document.body.classList.remove('card-is-dragging');
+ if(!drag.moved)return;
+ skipCardClickUntil=Date.now()+450;
+ const rect=cv.getBoundingClientRect();
+ if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom){$('msg').textContent='Kartı arenanın üzerine sürükleyip bırak.';return;}
+ const x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height;
+ if(hotseatMode){
+  const destination=y<=305?'e':y>=405?'p':'';
+  if(!destination||destination!==drag.team){$('msg').textContent='Kartı kendi oyuncusunun sahasına bırak.';return;}
+  if(destination==='p')hotseatSelectedP=drag.key;else hotseatSelectedE=drag.key;
+ }
+ selected=drag.key;placePlayerCard(x,y);
+});
+document.addEventListener('pointercancel',()=>{activeCardDrag=null;document.body.classList.remove('card-is-dragging');});
 function renderSandboxHand(){
  const host=$('hand');host.innerHTML='';
  const deck=sandboxMode==='allEnemies'?sandboxSoloDeck:(sandboxSide==='p'?sandboxFriendDeck:sandboxEnemyDeck);
@@ -2039,7 +2092,7 @@ function renderSandboxHand(){
   const s=specs[k],b=document.createElement('button');
   b.type='button';b.className='card'+(selected===k?' selected':'');
   b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">∞ iksir</span>';
-  attachCardInfo(b,k);
+  attachCardInfo(b,k);attachCardDrag(b,k,'sandbox');
   b.onclick=()=>{selected=k;renderSandboxHand();};
   host.appendChild(b);
  });
@@ -2054,7 +2107,7 @@ function renderHand(){
    const spec=specs[k],b=document.createElement('button'),cost=cardCost(k,'e');
    b.type='button';b.className='card'+(hotseatSelectedE===k?' selected':'');
    b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
-   attachCardInfo(b,k);
+   attachCardInfo(b,k);attachCardDrag(b,k,'e');
    b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'e'))||aiMana<cardCost(k,'e'))return;hotseatSelectedE=k;renderHand();};
    top.appendChild(b);
   });
@@ -2062,7 +2115,7 @@ function renderHand(){
    const spec=specs[k],b=document.createElement('button'),cost=cardCost(k,'p');
    b.type='button';b.className='card'+(hotseatSelectedP===k?' selected':'');
    b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
-   attachCardInfo(b,k);
+   attachCardInfo(b,k);attachCardDrag(b,k,'p');
    b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'p'))||mana<cardCost(k,'p'))return;hotseatSelectedP=k;renderHand();};
    host.appendChild(b);
   });
@@ -2071,7 +2124,7 @@ function renderHand(){
  if((onlineRole==='guest'&&onlineStarted)||(hotseatMode&&hotseatTurn==='e')){
   $('nextPreview').innerHTML='Sonraki kart: <span>'+(aiQueue[0]?specs[aiQueue[0]].icon+' '+specs[aiQueue[0]].name:'—')+'</span>';
   host.innerHTML='';
-  aiHand.forEach(k=>{const s=specs[k],b=document.createElement('button');b.type='button';b.className='card'+(selected===k?' selected':'');const cost=cardCost(k,'e');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');attachCardInfo(b,k);b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'e'))||aiMana<cardCost(k,'e'))return;selected=k;renderHand();};host.appendChild(b);});renderBattleEmotes();updateHud();return;
+  aiHand.forEach(k=>{const s=specs[k],b=document.createElement('button');b.type='button';b.className='card'+(selected===k?' selected':'');const cost=cardCost(k,'e');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');attachCardInfo(b,k);attachCardDrag(b,k,'e');b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'e'))||aiMana<cardCost(k,'e'))return;selected=k;renderHand();};host.appendChild(b);});renderBattleEmotes();updateHud();return;
  }
  $('nextPreview').innerHTML='Sonraki kart: <span>'+(playerQueue[0]?specs[playerQueue[0]].icon+' '+specs[playerQueue[0]].name:'—')+'</span>';
  host.innerHTML='';
@@ -2080,7 +2133,7 @@ function renderHand(){
   b.type='button';
   b.className='card'+(selected===k?' selected':'');
   const cost=cardCost(k,'p');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
-  attachCardInfo(b,k);
+  attachCardInfo(b,k);attachCardDrag(b,k,'p');
   b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'p'))||mana<cardCost(k,'p'))return;selected=k;renderHand()};
   host.appendChild(b);
  });
@@ -2099,7 +2152,7 @@ function cycleAI(k){
 }
 function spawn(k,team,x,y,forcedCount){
  const actualKey=k==='skeletonArmy'?'armySkeleton':k;
- const s=specs[actualKey],count=forcedCount??(k==='skeletonArmy'?15:k==='skeleton'?3:1),wait=s.deploy??.58;
+ const s=specs[actualKey],count=forcedCount??(k==='skeletonArmy'?4:k==='skeleton'?3:1),wait=s.deploy??.58;
  if(sandboxMode){
   for(let i=0;i<count;i++){
    const offset=(i-(count-1)/2)*16;
@@ -2165,6 +2218,10 @@ function applyDamage(target,amount,source=null){
  if(target.coffeeStatus?.time>0)amount*=target.coffeeStatus.damageTaken||1;
  target.hp=Math.max(0,target.hp-amount);
  if(before>0&&target.hp<=0){
+  if(target.k==='iceGolem'){
+   units.filter(u=>u.team!==target.team&&u.hp>0&&!specs[u.k].building&&Math.hypot(u.x-target.x,u.y-target.y)<=78).forEach(u=>{u.iceSlow={time:2,speedMult:.9};});
+   effects.push({x:target.x,y:target.y,life:.8,spell:'iceGolemBurst'});
+  }
   if(target.k==='golem'&&!target.didSplit){target.didSplit=true;spawn('golemite',target.team,target.x-10,target.y,2);}
   if(target.k==='goblinCage')releaseGoblinCage(target);
  }
@@ -2217,7 +2274,7 @@ function cast(k,x,y,team){
 }
 
 function placePlayerCard(x,y){
- if(over||!selected)return;
+ if(over||(!selected&&!hotseatMode))return;
  const chosen=selected;
  if(hotseatMode){
   let team;
@@ -2349,6 +2406,35 @@ function attackCooldown(team,x,y,base,unit){
  if(unit?.coffeeStatus?.time>0)rate/=unit.coffeeStatus.attackSpeed||1;
  return rate;
 }
+function unitCrowdingFactor(unit){
+ let pressure=0;
+ for(const other of units){
+  if(other===unit||other.hp<=0||specs[other.k]?.building)continue;
+  const min=(specs[unit.k]?.r||12)+(specs[other.k]?.r||12)+5;
+  if(Math.hypot(other.x-unit.x,other.y-unit.y)<min)pressure++;
+ }
+ return Math.max(.42,1-pressure*.17);
+}
+function resolveUnitCrowding(){
+ for(let pass=0;pass<2;pass++){
+  for(let i=0;i<units.length;i++){
+   const a=units[i];if(a.hp<=0)continue;
+   for(let j=i+1;j<units.length;j++){
+    const b=units[j];if(b.hp<=0)continue;
+    const min=(specs[a.k]?.r||12)+(specs[b.k]?.r||12);
+    let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+    if(d>=min||(!d&&specs[a.k]?.building&&specs[b.k]?.building))continue;
+    if(d<.01){const angle=(i+1)*1.7+(j+1)*.9;dx=Math.cos(angle);dy=Math.sin(angle);d=1;}
+    const push=(min-d)+.6,ab=!!specs[a.k]?.building,bb=!!specs[b.k]?.building;
+    if(ab&&!bb){b.x+=dx/d*push;b.y+=dy/d*push;}
+    else if(bb&&!ab){a.x-=dx/d*push;a.y-=dy/d*push;}
+    else{a.x-=dx/d*push*.5;a.y-=dy/d*push*.5;b.x+=dx/d*push*.5;b.y+=dy/d*push*.5;}
+    a.x=Math.max(12,Math.min(W-12,a.x));a.y=Math.max(24,Math.min(H-24,a.y));
+    b.x=Math.max(12,Math.min(W-12,b.x));b.y=Math.max(24,Math.min(H-24,b.y));
+   }
+  }
+ }
+}
 function moveUnit(u,targetInfo,dt){
  const target=targetInfo.target;
  let dest={x:target.x,y:target.y};
@@ -2359,8 +2445,9 @@ function moveUnit(u,targetInfo,dt){
  const dx=dest.x-u.x,dy=dest.y-u.y,d=Math.max(1,Math.hypot(dx,dy));
  const s=specs[u.k];
  const speedMultiplier=(u.coffeeStatus?.time>0?(u.coffeeStatus.speedMult||1):1)*(u.runnerStatus?.time>0?(u.runnerStatus.speedMult||1):1)*(u.iceSlow?.time>0?(u.iceSlow.speedMult||1):1);
- u.x+=dx/d*s.speed*speedMultiplier*dt;
- u.y+=dy/d*s.speed*speedMultiplier*dt;
+ const crowdFactor=unitCrowdingFactor(u);
+ u.x+=dx/d*s.speed*speedMultiplier*crowdFactor*dt;
+ u.y+=dy/d*s.speed*speedMultiplier*crowdFactor*dt;
  u.y=Math.max(82,Math.min(660,u.y));
 }
 function updateUnits(dt){
@@ -2488,6 +2575,13 @@ function updateUnits(dt){
     }else{
      const hitDamage=unitDamage(u);
      applyDamage(info.target,hitDamage,u);
+     if(u.k==='ertugrul'&&!info.isTower&&info.target&&info.target.k&&info.target.hp>0){
+      const recoilDistance=CELL*2,rx=info.target.x-u.x,ry=info.target.y-u.y,rd=Math.max(1,Math.hypot(rx,ry));
+      info.target.x=Math.max(12,Math.min(W-12,info.target.x+rx/rd*recoilDistance));
+      info.target.y=Math.max(24,Math.min(H-24,info.target.y+ry/rd*recoilDistance));
+      effects.push({x:u.x,y:u.y,tx:info.target.x,ty:info.target.y,life:.28,spell:'knockback'});
+     }
+     if(u.k==='armySkeleton'&&info.isTower)u.hp=0;
      effects.push({x:info.target.x,y:info.target.y,life:.18,spell:'hit'});
      ertugrulChainStrike(u,info.target,hitDamage);
     }
@@ -2495,6 +2589,7 @@ function updateUnits(dt){
   }else moveUnit(u,info,dt);
  }
  units=units.filter(u=>u.hp>0);
+ resolveUnitCrowding();
 }
 function updateDeployAndProjectiles(dt){
  updateDeployments(dt);
@@ -2511,6 +2606,13 @@ function updateDeployAndProjectiles(dt){
   const tx=p.target.x,ty=p.target.y,dx=tx-p.x,dy=ty-p.y,d=Math.max(1,Math.hypot(dx,dy));
   if(d<=p.speed*dt+6){
    applyDamage(p.target,p.damage);
+   if(p.kind==='electroWizard'){
+    if(p.target.k)p.target.frozen=Math.max(p.target.frozen||0,.42);
+    const chained=units.filter(v=>v!==p.target&&v.team!==p.team&&v.hp>0&&Math.hypot(v.x-p.target.x,v.y-p.target.y)<=62)
+     .sort((a,b)=>Math.hypot(a.x-p.target.x,a.y-p.target.y)-Math.hypot(b.x-p.target.x,b.y-p.target.y))[0];
+    if(chained){applyDamage(chained,p.damage*.7);chained.frozen=Math.max(chained.frozen||0,.42);effects.push({x:p.target.x,y:p.target.y,tx:chained.x,ty:chained.y,life:.4,spell:'chain'});}
+    effects.push({x:p.target.x,y:p.target.y,life:.45,spell:'lightning'});
+   }
    if(p.kind==='iceWizard'&&p.target.k)p.target.iceSlow={time:2,speedMult:.9};
    if(p.splash)units.filter(u=>u.team!==p.team&&u.hp>0&&u!==p.target&&Math.hypot(u.x-tx,u.y-ty)<p.splash).forEach(u=>applyDamage(u,p.damage*.55));
    if(p.kind==='iceWizard')p.target.frozen=Math.max(p.target.frozen||0,.35);
@@ -2786,9 +2888,9 @@ function initializeOnlineMatch(){
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];towers=[];
  mana=5;aiMana=5;matchTime=120;suddenDeath=false;over=false;matchResult='';aiTimer=2.7;last=0;
  onlineSnapshotTimer=0;onlineSequence=0;onlineLastSequence=0;onlineGuestResultApplied=false;onlineStarted=true;
- makeTowers();$('app').classList.remove('sandbox-active');$('app').classList.add('online-active');$('again').textContent='↩ Online menü';$('sandboxControls').style.display='none';$('nextPreview').style.display='';
+ makeTowers();showOpponentDeckReveal(onlineRole==='guest'?onlineHostDeck:onlineGuestDeck);$('app').classList.remove('sandbox-active');$('app').classList.add('online-active');$('again').textContent='↩ Online menü';$('sandboxControls').style.display='none';$('nextPreview').style.display='';
  $('welcome').style.display='none';$('onlineDeckStatus').style.display='none';
- $('hint').textContent='ONLINE MAÇ · Mavi takım oda sahibidir, kırmızı takım misafirdir. Kart seçip arenaya dokun.';
+ $('hint').textContent='ONLINE MAÇ · Mavi takım oda sahibidir, kırmızı takım misafirdir. Kartları elinden arenaya sürükleyip bırak.';
  $('msg').textContent='🌐 Online maç başladı!';renderHand();renderBattleEmotes();updateHud();playSound('drop');
 }
 function startOnlineHostMatch(){
@@ -2940,7 +3042,7 @@ function startLocalDuel(){
  rollingLogs=[];rocketStrikes=[];coffeeZones=[];runnerZones=[];graveyardZones=[];
  units=[];towers=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];
  mana=5;aiMana=5;matchTime=120;suddenDeath=false;over=false;matchResult='';aiTimer=99;last=0;
- makeTowers();
+ makeTowers();showOpponentDeckReveal(aiDeck);
  $('app').classList.remove('sandbox-active','online-active');$('app').classList.add('match-active','hotseat-active');
  $('sandboxControls').style.display='none';$('hotseatControls').style.display='none';
  $('hotseatTopPanel').style.display='block';$('hotseatBottomLabel').style.display='block';
@@ -2950,8 +3052,30 @@ function startLocalDuel(){
  $('welcome').style.display='none';$('deckSetup').style.display='none';
  $('hint').textContent='İNTERNETSİZ 2 KİŞİLİK MAÇ · Üstteki oyuncu üst sahaya, alttaki oyuncu alt sahaya istediği zaman kart bırakabilir. İki el ve iksir birbirinden bağımsızdır.';
  $('again').textContent='↩ Menüye dön';
- $('msg').textContent=localPlayerOneName+' başladı. Kart seç ve kendi sahana bırak.';
+ $('msg').textContent=localPlayerOneName+' başladı. Kartı elinden kendi sahana sürükleyip bırak.';
  playSound('drop');renderHand();updateHud();
+}
+function showOpponentDeckReveal(deck){
+ const overlay=$('opponentDeckReveal'),cards=$('opponentDeckRevealCards');
+ if(!overlay||!Array.isArray(deck)||!deck.length)return;
+ cards.innerHTML='';
+ deck.slice(0,8).forEach(k=>{
+  const spec=specs[k];if(!spec)return;
+  const card=document.createElement('div');card.className='opponent-reveal-card';
+  const icon=document.createElement('span');icon.textContent=spec.icon;
+  const name=document.createElement('strong');name.textContent=spec.name;
+  const cost=document.createElement('small'),amount=cardCost(k,'e');
+  cost.textContent=Number.isFinite(amount)?amount+' iksir':'Büyü';
+  card.append(icon,name,cost);cards.appendChild(card);
+ });
+ opponentDeckRevealLeft=5;$('opponentDeckRevealCount').textContent='5';overlay.style.display='flex';
+}
+function updateOpponentDeckReveal(dt){
+ if(opponentDeckRevealLeft<=0)return false;
+ opponentDeckRevealLeft=Math.max(0,opponentDeckRevealLeft-dt);
+ $('opponentDeckRevealCount').textContent=String(Math.max(1,Math.ceil(opponentDeckRevealLeft)));
+ if(opponentDeckRevealLeft<=0){$('opponentDeckReveal').style.display='none';return false;}
+ return true;
 }
 function startMatch(){
  hotseatMode=false;localDuelFlow=false;$('hotseatControls').style.display='none';
@@ -2963,6 +3087,7 @@ function startMatch(){
  aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);aiMana=5;graveyardZones=[];lastPlayedCard='';aiLastPlayedCard='';
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];mana=5;aiMana=5;matchTime=120;suddenDeath=false;
  makeTowers();over=false;matchResult='';aiTimer=2.7;last=0;
+ showOpponentDeckReveal(aiDeck);
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
  $('welcome').style.display='none';$('hint').textContent='8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
  $('msg').textContent='Savaş başladı! Üç kuleyi koru.';
@@ -3033,6 +3158,7 @@ function updateSandbox(dt){
 }
 function update(dt){
  if(over)return;
+ if(opponentDeckRevealLeft>0){updateOpponentDeckReveal(dt);return;}
  if(onlineRole==='guest')return;
  if(sandboxMode){updateSandbox(dt);return;}
  matchTime-=dt;
@@ -3250,6 +3376,8 @@ function draw(){
   else if(e.spell==='logStart'){g.fillStyle='#a16207';g.fillRect(e.x-18,e.y-7,36,14)}
   else if(e.spell==='logHit'){g.strokeStyle='#d6d3d1';g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,8+(1-e.life/.32)*18,0,Math.PI*2);g.stroke()}
   else if(e.spell==='hook'){g.strokeStyle='#fef3c7';g.lineWidth=3;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.tx,e.ty);g.stroke();g.fillStyle='#f59e0b';g.beginPath();g.arc(e.tx,e.ty,6,0,Math.PI*2);g.fill()}
+  else if(e.spell==='iceGolemBurst'){g.strokeStyle='#bae6fd';g.lineWidth=5;g.beginPath();g.arc(e.x,e.y,70*(1-e.life/.8)+12,0,Math.PI*2);g.stroke();}
+  else if(e.spell==='knockback'){g.strokeStyle='#fbbf24';g.lineWidth=3;g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.tx,e.ty);g.stroke();}
   else if(e.spell==='chain'){g.strokeStyle='#facc15';g.lineWidth=4;g.beginPath();g.moveTo(e.x,e.y);g.lineTo((e.x+e.tx)/2+7,(e.y+e.ty)/2-8);g.lineTo(e.tx,e.ty);g.stroke()}
   else if(e.spell==='pump'){g.fillStyle='#c4b5fd';g.font='bold 16px Arial';g.textAlign='center';g.fillText('+1 💧',e.x,e.y-12)}
   else if(e.spell==='freeze'){g.strokeStyle='#bae6fd';g.lineWidth=6;g.beginPath();g.arc(e.x,e.y,75*(1-e.life/1.1)+12,0,Math.PI*2);g.stroke()}
@@ -3284,7 +3412,7 @@ function purchaseTowerTroop(){
  if(coins<100){$('boxResult').textContent='Kule Birliği için 100 altın gerekiyor.';return;}
  coins-=100;towerTroopOwned=true;
  saveProfile();profileText();updateHomeHeader();refreshBoxShop();
- $('boxResult').textContent='⚡ Kule Birliği satın alındı! Sıradaki maçta senin kulelerine takılacak. Yapay zekâ kullanamaz.';
+ $('boxResult').textContent='⚡ Kule Birliği satın alındı! Sıradaki maçta yalnızca sağ ve sol kulelerine takılacak. Ana Kule'ye takılmaz; yapay zekâ kullanamaz.';
 }
 $('woodBox').onclick=()=>openCardBox('wood');
 $('silverBox').onclick=()=>openCardBox('silver');
