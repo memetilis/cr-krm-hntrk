@@ -603,153 +603,6 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 }
 
 
-/* Savaş sekmesi: çizimdeki profil/haberler, sol mod listesi, açıklama ve alt sekmeler */
-#welcome:has(#modeChoice[style*="display: block"]){padding:0}
-#welcome:has(#modeChoice[style*="display: block"]) .panel{
- width:min(100%,920px);height:100dvh;max-height:100dvh;min-height:0;
- overflow:hidden;padding:clamp(7px,1.2vh,13px);border-radius:0;display:flex;align-items:stretch
-}
-#modeChoice.battle-page[style*="display: block"]{display:flex!important}
-.battle-page{height:100%;width:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:9px;text-align:left}
-.battle-page-header{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px;flex:0 0 auto;min-height:92px}
-.battle-profile-strip{display:grid;grid-template-columns:42px minmax(0,1.5fr) 55px 72px;grid-template-rows:1fr auto;gap:5px;min-width:0;padding:7px;background:linear-gradient(145deg,#193b63,#0d2038);border:1px solid #4d80b5;border-radius:11px}
-.battle-level{grid-row:1/3;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:22px}
-.battle-level span{font-size:7px;font-weight:900;color:#bfdbfe}
-.battle-level strong{font-size:17px;color:#fde68a}
-.battle-player-name{display:flex;min-width:0;justify-content:center;flex-direction:column;grid-column:2}
-.battle-player-name small{font-size:7px;color:#a9c6e8;font-weight:800}
-.battle-player-name strong{font-size:11px;color:#fff;overflow-wrap:anywhere}
-.battle-player-name small:last-child{font-size:7px;margin-top:3px}
-.battle-stat{display:flex;align-items:center;justify-content:center;flex-direction:column;grid-column:3;grid-row:1/3;border:1px solid #456b95;border-radius:8px;background:#17375b}
-.battle-stat small,.battle-record small{font-size:7px;color:#bfdcff;font-weight:bold}
-.battle-stat strong{font-size:16px;color:#ffe28a}
-.battle-wallet{grid-column:4;grid-row:1/3;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px}
-.battle-wallet>span{font-size:10px;color:#fde68a;font-weight:900}
-.battle-wallet button{width:30px;height:28px;border:1px solid #527da9;border-radius:7px;background:#203f61;color:white;font-size:16px}
-.battle-record{grid-column:2;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.battle-record strong{font-size:9px;color:#fff}
-.battle-news-panel{display:flex;min-width:0;min-height:0;flex-direction:column;padding:7px 8px;border:1px solid #6386ad;border-radius:11px;background:linear-gradient(155deg,#263c59,#14253d);overflow:hidden}
-.battle-news-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 auto}
-.battle-news-heading strong{font-size:10px;color:#fde68a}
-.battle-news-heading small{font-size:6px;color:#cbd5e1;font-weight:bold}
-.battle-news-preview{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:3px;overflow:hidden;margin-top:5px}
-.battle-news-preview .home-news-entry{padding:3px 0 0;border-top:1px solid #526982}
-.battle-news-preview .home-news-entry strong{display:block;font-size:8px;line-height:1.2;color:#fff}
-.battle-news-preview .home-news-entry p{font-size:7px;line-height:1.2;color:#d4e4f5;margin:2px 0 0}
-.battle-news-more{align-self:flex-end;flex:0 0 auto;border:0;background:none;color:#93c5fd;font-size:8px;font-weight:bold;padding:4px 0 0}
-.battle-main-grid{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:9px;flex:1 1 auto;min-height:0}
-.battle-mode-list{display:flex;min-height:0;flex-direction:column;gap:6px;padding:8px;border:1px solid #527ba4;border-radius:11px;background:#10243c}
-.battle-mode-list h2{margin:0 0 2px;color:#fde68a;font-size:11px;letter-spacing:.7px;text-align:center}
-.battle-mode-option{display:flex;flex:1 1 0;min-height:0;align-items:center;gap:7px;padding:6px;border:1px solid #4b7299;border-radius:8px;background:linear-gradient(145deg,#28629b,#15385f);color:#fff;text-align:left;cursor:pointer}
-.battle-mode-option>span{width:26px;flex:0 0 26px;font-size:19px;text-align:center}
-.battle-mode-option strong{font-size:9px;line-height:1.15}
-.battle-mode-option.selected{border:2px solid #facc15;background:linear-gradient(145deg,#775d20,#473614);box-shadow:inset 0 0 0 1px #facc1544}
-.battle-mode-option.locked{opacity:.55;cursor:not-allowed;background:#27364a}
-.battle-about-panel{display:flex;min-width:0;min-height:0;justify-content:center;flex-direction:column;padding:12px;border:1px solid #7a79b3;border-radius:12px;background:linear-gradient(145deg,#37305f,#191f42);overflow:hidden}
-.battle-about-heading{display:flex;align-items:center;gap:9px;padding-bottom:8px;border-bottom:1px solid #686493}
-.battle-about-heading>span{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:9px;background:radial-gradient(circle,#a5b4fc,#4338ca);font-size:25px}
-.battle-about-heading small{font-size:7px;color:#ddd6fe;font-weight:bold}
-.battle-about-heading h2{margin:2px 0 0;font-size:11px;line-height:1.15;color:#fff}
-.battle-about-panel p{margin:8px 0 0;color:#f1edff;font-size:9px;line-height:1.4}
-.battle-mode-detail{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;min-height:83px;padding:9px 10px;border:1px solid #6087b3;border-radius:11px;background:linear-gradient(145deg,#203e60,#112640)}
-.battle-mode-detail-copy{min-width:0}
-.battle-mode-detail-copy small{font-size:7px;color:#93c5fd;font-weight:900;letter-spacing:1px}
-.battle-mode-detail-copy h2{margin:2px 0 3px;color:#fde68a;font-size:13px}
-.battle-mode-detail-copy p{margin:0;color:#e2e8f0;font-size:8px;line-height:1.3}
-.battle-mode-start{display:flex;flex:0 0 104px;align-items:center;justify-content:center;gap:5px;min-height:43px;padding:8px;border:1px solid #fff0a6;border-radius:9px;background:linear-gradient(145deg,#facc15,#b7790d);color:#352606;font-size:9px;font-weight:900;cursor:pointer}
-.battle-mode-start span{font-size:16px}
-.battle-mode-start:disabled{opacity:.5;cursor:not-allowed}
-.battle-footer{display:flex;flex:0 0 auto;flex-direction:column;gap:4px}
-.battle-bottom-nav{flex:0 0 auto;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:4px;border-radius:10px}
-.battle-bottom-nav button{padding:4px 2px;font-size:9px;gap:2px}
-.battle-bottom-nav button span{font-size:19px}
-.battle-bottom-nav button.active{border-color:#facc15;background:linear-gradient(145deg,#72561b,#3f3216);color:#fff1b8}
-.battle-code-button{align-self:flex-end;padding:1px 4px;border:0;background:transparent;color:#cbd5e1;font-size:8px;font-weight:bold}
-.battle-online-note{margin:0;text-align:center;color:#94a3b8;font-size:7px;line-height:1.1}
-.battle-footer #codeEntry{padding-top:2px}
-.battle-footer #codeEntry input{padding:6px;margin:2px 0;font-size:13px}
-.battle-footer #codeEntry .action{padding:5px 8px;font-size:10px}
-@media(max-width:480px){
- .battle-page{gap:5px}
- .battle-page-header{grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:4px;min-height:91px}
- .battle-profile-strip{grid-template-columns:32px minmax(0,1fr) 41px 37px;gap:3px;padding:5px 3px}
- .battle-level{font-size:18px}
- .battle-level span{font-size:6px}
- .battle-level strong{font-size:14px}
- .battle-player-name small{font-size:6px}
- .battle-player-name strong{font-size:9px}
- .battle-player-name small:last-child{font-size:6px}
- .battle-stat small{font-size:6px}
- .battle-stat strong{font-size:13px}
- .battle-wallet{gap:4px}
- .battle-wallet>span{font-size:8px}
- .battle-wallet button{width:24px;height:23px;font-size:13px}
- .battle-record{gap:4px}
- .battle-record small{font-size:6px}
- .battle-record strong{font-size:7px}
- .battle-news-panel{padding:5px}
- .battle-news-heading strong{font-size:8px}
- .battle-news-heading small{font-size:5px}
- .battle-news-preview{gap:2px;margin-top:3px}
- .battle-news-preview .home-news-entry strong{font-size:7px}
- .battle-news-preview .home-news-entry p{font-size:6px}
- .battle-news-more{font-size:7px;padding-top:2px}
- .battle-main-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:5px}
- .battle-mode-list{gap:4px;padding:5px}
- .battle-mode-list h2{font-size:9px}
- .battle-mode-option{gap:3px;padding:4px 3px;border-radius:7px}
- .battle-mode-option>span{width:20px;flex-basis:20px;font-size:16px}
- .battle-mode-option strong{font-size:7.5px}
- .battle-about-panel{padding:7px}
- .battle-about-heading{gap:5px;padding-bottom:5px}
- .battle-about-heading>span{width:28px;height:28px;flex-basis:28px;font-size:18px}
- .battle-about-heading small{font-size:6px}
- .battle-about-heading h2{font-size:8px}
- .battle-about-panel p{font-size:7px;line-height:1.3;margin-top:5px}
- .battle-mode-detail{min-height:76px;padding:6px;gap:5px}
- .battle-mode-detail-copy small{font-size:6px}
- .battle-mode-detail-copy h2{font-size:10px}
- .battle-mode-detail-copy p{font-size:7px}
- .battle-mode-start{flex-basis:81px;min-height:37px;padding:5px;font-size:7px}
- .battle-mode-start span{font-size:13px}
- .battle-bottom-nav{padding:3px;gap:3px}
- .battle-bottom-nav button{font-size:7.5px;padding:3px 1px}
- .battle-bottom-nav button span{font-size:16px}
- .battle-code-button{font-size:7px}
- .battle-online-note{font-size:6px}
-}
-@media(max-height:700px){
- .battle-page{gap:4px}
- .battle-page-header{min-height:78px}
- .battle-main-grid{gap:4px}
- .battle-mode-list{gap:3px;padding:4px}
- .battle-about-panel p{margin-top:4px}
- .battle-mode-detail{min-height:68px;padding:5px}
- .battle-footer{gap:2px}
- .battle-online-note{display:none}
- .battle-code-button{padding:0}
-}
-@media(min-width:700px){
- .battle-page{gap:12px}
- .battle-page-header{min-height:126px}
- .battle-profile-strip{padding:12px}
- .battle-player-name small{font-size:9px}
- .battle-player-name strong{font-size:15px}
- .battle-stat strong{font-size:20px}
- .battle-news-heading strong{font-size:13px}
- .battle-news-heading small{font-size:8px}
- .battle-news-preview .home-news-entry strong{font-size:10px}
- .battle-news-preview .home-news-entry p{font-size:9px}
- .battle-mode-option strong{font-size:12px}
- .battle-mode-option>span{font-size:25px}
- .battle-mode-list h2{font-size:14px}
- .battle-about-heading h2{font-size:16px}
- .battle-about-panel p{font-size:12px}
- .battle-mode-detail-copy h2{font-size:17px}
- .battle-mode-detail-copy p{font-size:11px}
- .battle-mode-start{flex-basis:140px;font-size:12px}
-}
-
 </style>
 </head>
 <body>
@@ -810,59 +663,29 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button class="start" id="savePlayerName" type="button" onclick="if(window.__royalSaveName){window.__royalSaveName()}else{document.getElementById('nameStatus').textContent='Oyun yüklenemedi. Sayfayı Ctrl+F5 ile yenile.'}">DEVAM ET</button>
    <p id="nameStatus" class="deck-status">Uygunsuz isimlere izin verilmez.</p>
   </div>
-  <div id="modeChoice" style="display:none" class="home-screen battle-page">
-   <div class="battle-page-header">
-    <section class="battle-profile-strip">
-     <div class="battle-level home-level">👑<span>SEVİYE</span><strong id="homePlayerLevel">1</strong></div>
-     <div class="battle-player-name"><small>OYUNCU ADI</small><strong>👤 <span id="homePlayerName">Oyuncu</span></strong><small>ID: <span id="homePlayerId">—</span></small></div>
-     <div class="battle-stat"><small>🏆 KUPA</small><strong id="homeTrophyCount">0</strong></div>
-     <div class="battle-wallet">
-      <span>🪙 <strong id="homeGoldCount">100</strong></span>
-      <button type="button" id="homeSettings" aria-label="Ses ayarları">⚙️</button>
-     </div>
-     <div class="battle-record"><small>✅ Galibiyet</small><strong id="homeWins">0</strong><small>❌ Mağlubiyet</small><strong id="homeLosses">0</strong></div>
-    </section>
-    <section class="battle-news-panel">
-     <div class="battle-news-heading"><strong>📣 HABERLER</strong><small>SON 10 GÜNCELLEME</small></div>
-     <div id="homeNewsPreview" class="battle-news-preview"></div>
-     <button class="battle-news-more" id="homeNewsOpen">Tüm haberleri gör ›</button>
+  <div id="modeChoice" style="display:none" class="home-screen">
+   <div class="home-topline"><div class="home-player-bar">
+    <div class="home-level">👑<span>SEVİYE</span><strong id="homePlayerLevel">1</strong></div>
+    <div class="home-player-name"><small>OYUNCU ADI</small><strong>👤 <span id="homePlayerName">Oyuncu</span></strong><small>ID: <span id="homePlayerId">—</span></small></div>
+    <div class="home-stat"><small>🏆 KUPA</small><strong id="homeTrophyCount">0</strong></div>
+    <div class="home-stat"><small>✅ / ❌</small><strong><span id="homeWins">0</span> / <span id="homeLosses">0</span></strong></div>
+   </div><div class="home-wallet"><div>🪙 <strong id="homeGoldCount">100</strong></div><button type="button" id="homeSettings" aria-label="Ses ayarları">⚙️</button></div></div>
+   <div class="home-hero">
+    <section class="home-arena-card" aria-label="Ana Kule arenası"><div class="home-arena-shield">👑</div><div class="home-arena-sky"><span>🏰</span><span>🏰</span></div><div class="home-arena-ground"><div class="home-arena-tower blue">🏯</div><div class="home-arena-river"></div><div class="home-arena-tower red">🏯</div><div class="home-arena-bridge">▰ ▰ ▰</div></div><div class="home-arena-caption">ANA KULE ARENASI</div></section>
+    <section class="home-side-stack"><div class="home-news-panel"><div class="home-news-heading"><strong>📣 HABERLER</strong><span>SON 10 GÜNCELLEME</span></div><div id="homeNewsPreview" class="home-news-preview"></div><button class="home-news-more" id="homeNewsOpen">Tüm haberleri gör ›</button></div>
+     <div class="home-about-card"><div class="home-about-heading"><span class="home-king-art">👑</span><div><small>OYUNUN YAPIMCISI</small><h2>MEMETİLİS</h2></div></div><p>Merhaba! Ben MEMETİLİS. Clash Royale sevgimle bu oyunu geliştiriyorum. Yeni kartlar ve özelliklerle Royal AI'ı büyütmeye devam ediyorum!</p></div>
     </section>
    </div>
-   <div class="battle-main-grid">
-    <aside class="battle-mode-list">
-     <h2>OYUN MODU</h2>
-     <button type="button" class="battle-mode-option selected" data-battle-mode="ai"><span>🤖</span><strong>YZ'ye Karşı</strong></button>
-     <button type="button" class="battle-mode-option" data-battle-mode="online"><span>🌐</span><strong>Online</strong></button>
-     <button type="button" class="battle-mode-option" data-battle-mode="local"><span>👥</span><strong>2 Kişilik</strong></button>
-     <button type="button" class="battle-mode-option locked" data-battle-mode="double" disabled><span>🔒</span><strong>2x İksir</strong></button>
-    </aside>
-    <section class="battle-about-panel">
-     <div class="battle-about-heading"><span>👑</span><div><small>OYUNUN YAPIMCISI</small><h2>MEMETİLİS HAKKINDA</h2></div></div>
-     <p>Merhaba! Ben MEMETİLİS. Clash Royale sevgimle bu oyunu geliştiriyorum. Yeni kartlar ve özelliklerle oyunu büyütmeye devam ediyorum.</p>
-     <p>Oyuncuların önerileriyle yeni kartlar, modlar ve geliştirmeler ekleniyor. İyi eğlenceler!</p>
-    </section>
-   </div>
-   <section class="battle-mode-detail">
-    <div class="battle-mode-detail-copy"><small>SEÇİLİ MOD</small><h2 id="homeSelectedModeTitle">🤖 YZ'YE KARŞI</h2><p id="homeSelectedModeDescription">Bilgisayara karşı klasik maç yap. Kendi 8 kartlık destenle savaş ve kupa kazan.</p></div>
-    <button type="button" id="homeModeStart" class="battle-mode-start">MODU BAŞLAT <span>›</span></button>
-   </section>
-   <div class="battle-footer">
-    <button type="button" id="openCode" class="battle-code-button">🔐 Kod gir</button>
-    <p id="onlineNote" class="battle-online-note">Online modu için bağlantı altyapısı geliştirme aşamasında.</p>
-    <div class="home-bottom-nav battle-bottom-nav">
-     <button id="homeNavMarket"><span>🛒</span>Market</button>
-     <button id="homeNavDeck"><span>🃏</span>Deste</button>
-     <button id="homeNavBattle" class="active"><span>⚔️</span>Savaş</button>
-     <button id="homeNavFriends"><span>👥</span>Arkadaşlar</button>
-    </div>
-    <div id="codeEntry" style="display:none"><input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false"><button class="action" id="checkCode">Kodu onayla</button><p id="codeStatus" class="deck-status"></p></div>
-   </div>
-   <button id="openBoxShop" style="display:none" aria-hidden="true"></button>
-   <div hidden aria-hidden="true">
-    <button id="homeDeck"></button><button id="homeMarket"></button><button id="openFriends"></button>
-    <button id="openDaily"></button><button id="openAchievements"></button><button id="openEmojiCollection"></button>
-    <button id="chooseAI"></button><button id="chooseOnline"></button><button id="chooseLocalDuel"></button>
-   </div>
+   <section class="home-modes"><h2 class="home-section-title">⚔️ SAVAŞ MODLARI</h2><div class="home-mode-grid">
+    <button class="home-mode-button" id="chooseAI"><span>🤖</span><strong>YZ'ye Karşı</strong><small>Bilgisayara karşı savaş</small></button>
+    <button class="home-mode-button home-mode-online" id="chooseOnline"><span>🌐</span><strong>Online</strong><small>Diğer oyuncularla savaş</small></button>
+    <button class="home-mode-button" id="chooseLocalDuel"><span>👥</span><strong>2 Kişilik</strong><small>Aynı cihazda oyna</small></button>
+    <button class="home-mode-button home-mode-locked" type="button" disabled><span>🔒</span><strong>2x İksir</strong><small>Yakında</small></button>
+   </div></section>
+   <div class="home-bottom-nav"><button id="homeNavMarket"><span>🛒</span>Market</button><button id="homeNavDeck"><span>🃏</span>Deste</button><button id="homeNavBattle"><span>⚔️</span>Savaş</button><button id="homeNavFriends"><span>👥</span>Arkadaşlar</button></div>
+   <button id="openBoxShop" style="display:none" aria-hidden="true"></button><div hidden aria-hidden="true"><button id="homeDeck"></button><button id="homeMarket"></button><button id="openFriends"></button><button id="openDaily"></button><button id="openAchievements"></button><button id="openEmojiCollection"></button></div>
+   <button class="action home-code" id="openCode">🔐 Kod gir</button>
+   <div id="codeEntry" style="display:none;margin-top:10px"><input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false"><button class="action" id="checkCode">Kodu onayla</button><p id="codeStatus" class="deck-status"></p></div><p id="onlineNote" class="deck-status">Online modu için bağlantı altyapısı geliştirme aşamasında.</p>
   </div>
   <div id="deckProfilePanel" class="deck-profile-screen" style="display:none">
    <div class="deck-profile-heading">
@@ -1823,6 +1646,13 @@ function renderPicker(){
  $('backToModes').textContent=isLocalP2?'← 1. oyuncunun destesi':isLocalP1?'← Oyun moduna dön':isSandboxEnemies?'← Dost destesine dön':isSandboxSolo||isSandboxFriends?'← Düzenleme seçenekleri':isSecond?'← Kendi desteme dön':'← Oyun moduna dön';
  if(!isSandboxPick&&!isSecond&&!isLocalDuelPick){updateUpgradeUI();profileText();}
 }
+function openBoxShopPanel(){
+ $('nameChoice').style.display='none';$('modeChoice').style.display='none';$('deckProfilePanel').style.display='none';
+ $('emojiChoice').style.display='none';$('deckSetup').style.display='none';$('friendPanel').style.display='none';
+ $('dailyPanel').style.display='none';$('achievementPanel').style.display='none';
+ $('welcome').style.display='flex';$('boxShop').style.display='block';
+ refreshBoxShop();$('boxResult').textContent='Bir kutuya dokunarak açabilirsin.';
+}
 function renderDeckProfile(){
  const slots=$('deckProfileSlots'),cards=$('deckProfileCards'),emotes=$('deckProfileEmotes');
  if(!slots||!cards||!emotes)return;
@@ -1890,7 +1720,8 @@ function renderDeckProfile(){
  $('deckProfileStatus').textContent=savedDeck.length===8?'Deste hazır. Kart bilgisi için basılı tut veya sağ tıkla.':(8-savedDeck.length)+' kart daha seçmelisin.';
 }
 function openDeckProfile(){
- $('modeChoice').style.display='none';$('boxShop').style.display='none';$('emojiChoice').style.display='none';
+ if(!profilePlayerName){$('nameChoice').style.display='block';$('modeChoice').style.display='none';$('welcome').style.display='flex';return;}
+ $('nameChoice').style.display='none';$('modeChoice').style.display='none';$('boxShop').style.display='none';$('emojiChoice').style.display='none';
  $('deckSetup').style.display='none';$('dailyPanel').style.display='none';$('achievementPanel').style.display='none';
  $('friendPanel').style.display='none';$('deckProfilePanel').style.display='flex';
  $('welcome').style.display='flex';renderDeckProfile();
@@ -3131,15 +2962,12 @@ function loop(t){
  const dt=Math.min(.04,(t-last)/1000||0);
  last=t;update(dt);draw();requestAnimationFrame(loop);
 }
-$('openBoxShop').onclick=()=>{
- $('modeChoice').style.display='none';$('deckProfilePanel').style.display='none';$('boxShop').style.display='block';
- refreshBoxShop();$('boxResult').textContent='Bir kutuya dokunarak açabilirsin.';
-};
+$('openBoxShop').onclick=openBoxShopPanel;
 $('boxBack').onclick=()=>{$('boxShop').style.display='none';$('modeChoice').style.display='block';};
 $('marketEmojiButton').onclick=()=>{ $('boxShop').style.display='none';openEmojiPicker(null); };
 $('marketNavMarket').onclick=()=>{};
-$('marketNavDeck').onclick=()=>{$('boxShop').style.display='none';openDeckProfile();};
-$('marketNavBattle').onclick=()=>{ $('boxShop').style.display='none';openBattlePanel(); };
+$('marketNavDeck').onclick=openDeckProfile;
+$('marketNavBattle').onclick=openBattlePanel;
 $('marketNavFriends').onclick=()=>{$('boxShop').style.display='none';$('openFriends').click();};
 $('woodBox').onclick=()=>openCardBox('wood');
 $('silverBox').onclick=()=>openCardBox('silver');
@@ -3151,24 +2979,18 @@ $('newsClose').onclick=()=>{$('seasonNews').style.display='none';$('newsToggle')
 $('openDaily').onclick=()=>openProgressPanel('daily');
 $('openAchievements').onclick=()=>openProgressPanel('achievements');
 $('openFriends').onclick=()=>openProgressPanel('friends');
-$('homeMarket').onclick=$('homeNavMarket').onclick=()=>{$('openBoxShop').click();};
-document.querySelectorAll('.battle-mode-option').forEach(button=>button.addEventListener('click',()=>setBattleMode(button.dataset.battleMode)));
-$('homeModeStart').onclick=()=>{
- if(selectedBattleMode==='ai')$('chooseAI').click();
- else if(selectedBattleMode==='online')$('chooseOnline').click();
- else if(selectedBattleMode==='local')$('chooseLocalDuel').click();
-};
+$('homeMarket').onclick=$('homeNavMarket').onclick=openBoxShopPanel;
 $('openCode').onclick=()=>{$('codeEntry').style.display=$('codeEntry').style.display==='block'?'none':'block';if($('codeEntry').style.display==='block')$('secretCode').focus();};
-setBattleMode('ai');
-$('homeNavFriends').onclick=()=>{$('openFriends').click();};
+
+$('homeNavFriends').onclick=()=>openProgressPanel('friends');
 $('homeNavBattle').onclick=openBattlePanel;
 $('homeSettings').onclick=()=>{$('soundToggle').click();};
 $('homeNewsOpen').onclick=()=>{$('newsToggle').click();};
 $('homeDeck').onclick=$('homeNavDeck').onclick=openDeckProfile;
-$('deckTabMarket').onclick=()=>{$('deckProfilePanel').style.display='none';$('openBoxShop').click();};
+$('deckTabMarket').onclick=openBoxShopPanel;
 $('deckTabDeck').onclick=openDeckProfile;
 $('deckTabBattle').onclick=openBattlePanel;
-$('deckTabFriends').onclick=()=>{$('deckProfilePanel').style.display='none';$('openFriends').click();};
+$('deckTabFriends').onclick=()=>openProgressPanel('friends');
 $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('achievementBack').onclick=()=>{ $('achievementPanel').style.display='none';$('modeChoice').style.display='block'; };
 function returnHomeFromFriends(){
@@ -3208,36 +3030,21 @@ $('emojiContinue').onclick=completeEmojiChoice;
 $('emojiBack').onclick=()=>{$('emojiChoice').style.display='none';$('modeChoice').style.display='block';emojiFlowCallback=null;localDuelFlow=false;localDeckOne=[];localDeckTwo=[];};
 $('openEmojiCollection').onclick=()=>openEmojiPicker(null);
 if(profilePlayerName){
+ persistPlayerName(profilePlayerName);saveProfile();
  $('nameChoice').style.display='none';$('modeChoice').style.display='block';
  $('startPlayerName').value=profilePlayerName;$('playerName').value=profilePlayerName;$('onlinePlayerName').value=profilePlayerName;
 }else{
  $('nameChoice').style.display='block';$('modeChoice').style.display='none';
 }
 updateProfileMenuButton();
-let selectedBattleMode='ai';
-function setBattleMode(mode){
- selectedBattleMode=mode;
- const details={
-  ai:{title:'🤖 YZ\'YE KARŞI',description:'Bilgisayara karşı klasik maç yap. Kendi 8 kartlık destenle savaş ve kupa kazan.',button:'YZ\'YE KARŞI OYNA'},
-  online:{title:'🌐 ONLINE',description:'Diğer oyuncularla çevrim içi eşleşme ara ve kendi destenle savaş.',button:'ONLINE EŞLEŞME ARA'},
-  local:{title:'👥 2 KİŞİLİK',description:'Aynı cihazda iki oyuncu kendi desteleriyle karşı karşıya gelsin.',button:'2 KİŞİLİK MAÇ BAŞLAT'},
-  double:{title:'🔒 2X İKSİR',description:'Bu oyun modu henüz kullanıma açılmadı. Daha sonra eklenecek.',button:'YAKINDA'}
- };
- const item=details[mode]||details.ai;
- document.querySelectorAll('.battle-mode-option').forEach(button=>button.classList.toggle('selected',button.dataset.battleMode===mode));
- $('homeSelectedModeTitle').textContent=item.title;
- $('homeSelectedModeDescription').textContent=item.description;
- $('homeModeStart').textContent=item.button;
- $('homeModeStart').disabled=mode==='double';
-}
 function openBattlePanel(){
  $('welcome').style.display='flex';
+ if(profilePlayerName)$('nameChoice').style.display='none';
  ['nameChoice','deckSetup','emojiChoice','boxShop','deckProfilePanel','dailyPanel','achievementPanel','friendPanel','codeChoice','editChoice'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});
  if($('friendConversation'))$('friendConversation').style.display='none';
  if($('friendDirectory'))$('friendDirectory').style.display='block';
  $('modeChoice').style.display='block';
  updateHomeHeader();
- setBattleMode(selectedBattleMode);
 }
 function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profilePlayerName||'Oyuncu';const id=$('homePlayerId');if(id)id.textContent=playerId||'—';const lv=$('homePlayerLevel');if(lv)lv.textContent=String(currentPlayerLevel());const t=$('homeTrophyCount');if(t)t.textContent=String(trophies||0);const g=$('homeGoldCount');if(g)g.textContent=String(coins||0);const w=$('homeWins');if(w)w.textContent=String(wins||0);const l=$('homeLosses');if(l)l.textContent=String(losses||0);}
 updateHomeHeader();
