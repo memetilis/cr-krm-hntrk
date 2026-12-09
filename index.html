@@ -2278,7 +2278,7 @@ function cast(k,x,y,team){
 }
 
 function placePlayerCard(x,y){
- if(over||(!selected&&!hotseatMode))return;
+ if(over||opponentDeckRevealLeft>0||(!selected&&!hotseatMode))return;
  const chosen=selected;
  if(hotseatMode){
   let team;
@@ -2733,7 +2733,7 @@ function startSandbox(mode){
  $('sandboxRun').textContent='▶ BAŞLAT';$('sandboxRun').setAttribute('aria-pressed','false');
  $('sandboxFriend').classList.add('active');$('sandboxEnemy').classList.remove('active');
  $('nextPreview').style.display='none';
- $('hint').textContent=mode==='allEnemies'?'Sekiz kartın tamamı elinde. Her kartı seçip arenaya bırak; farklı kart grupları birbirine düşmandır. İksir sınırsız.':'Dostlar veya Düşmanlar destesini seçip kartları arenaya bırak. Sağdaki düğmeyle savaşı durdur veya başlat. İksir sınırsız.';
+ $('hint').textContent=mode==='allEnemies'?'Sekiz kartın tamamı elinde. Her kartı sürükleyip arenaya bırak; farklı kart grupları birbirine düşmandır. İksir sınırsız.':'Dostlar veya Düşmanlar destesini seçip kartları arenaya bırak. Sağdaki düğmeyle savaşı durdur veya başlat. İksir sınırsız.';
  $('welcome').style.display='none';$('msg').textContent='DURDURULDU. Kartları yerleştir; başlatınca karşılıklı birlikler savaşır.';
  renderSandboxHand();updateHud();
 }
@@ -3054,7 +3054,7 @@ function startLocalDuel(){
  $('emoteBubble').classList.remove('show');$('emoteBubble').innerHTML='';
  $('nextPreview').style.display='none';
  $('welcome').style.display='none';$('deckSetup').style.display='none';
- $('hint').textContent='İNTERNETSİZ 2 KİŞİLİK MAÇ · Üstteki oyuncu üst sahaya, alttaki oyuncu alt sahaya istediği zaman kart bırakabilir. İki el ve iksir birbirinden bağımsızdır.';
+ $('hint').textContent='İNTERNETSİZ 2 KİŞİLİK MAÇ · Kartları kendi sahana sürükleyip bırak. Üstteki oyuncu üst sahayı, alttaki oyuncu alt sahayı kullanır.';
  $('again').textContent='↩ Menüye dön';
  $('msg').textContent=localPlayerOneName+' başladı. Kartı elinden kendi sahana sürükleyip bırak.';
  playSound('drop');renderHand();updateHud();
@@ -3093,7 +3093,7 @@ function startMatch(){
  makeTowers();over=false;matchResult='';aiTimer=2.7;last=0;
  showOpponentDeckReveal(aiDeck);
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
- $('welcome').style.display='none';$('hint').textContent='8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
+ $('welcome').style.display='none';$('hint').textContent='Kartları elinden arenaya sürükleyip bırak. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
  $('msg').textContent='Savaş başladı! Üç kuleyi koru.';
  playSound('drop');renderHand();renderBattleEmotes();updateHud();
 }
