@@ -2205,6 +2205,10 @@ function applyDamage(target,amount,source=null){
  if(!target)return;
  if(target.k==='goblinCage'&&source?.k==='miniPekka')amount=target.max;
  if(target.k==='goblinBrawler'&&source?.k==='miniPekka')amount=105;
+ if(target.k==='bananaTower'&&source?.k==='hogRider'){
+  target.hogHitsTaken=(target.hogHitsTaken||0)+1;
+  if(target.hogHitsTaken>=2)amount=Math.max(amount,target.hp);
+ }
  if(target.troopHp>0&&amount>0){
   const absorbed=Math.min(target.troopHp,amount);
   target.troopHp-=absorbed;amount-=absorbed;
@@ -2575,7 +2579,7 @@ function updateUnits(dt){
     }else{
      const hitDamage=unitDamage(u);
      applyDamage(info.target,hitDamage,u);
-     if(u.k==='ertugrul'&&!info.isTower&&info.target&&info.target.k&&info.target.hp>0){
+     if(u.k==='ertugrul'&&!info.isTower&&info.target&&info.target.k&&!specs[info.target.k]?.building&&info.target.hp>0){
       const recoilDistance=CELL*2,rx=info.target.x-u.x,ry=info.target.y-u.y,rd=Math.max(1,Math.hypot(rx,ry));
       info.target.x=Math.max(12,Math.min(W-12,info.target.x+rx/rd*recoilDistance));
       info.target.y=Math.max(24,Math.min(H-24,info.target.y+ry/rd*recoilDistance));
