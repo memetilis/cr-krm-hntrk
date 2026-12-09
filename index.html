@@ -607,7 +607,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 </head>
 <body>
 <div class="app" id="app">
-<div class="brandbar"><h1>👑 ROYAL AI</h1><div class="brand-actions"><button id="profileMenuButton" class="profile-menu-button" style="display:none">👤 Profil</button><button id="newsToggle" class="news-toggle" aria-expanded="false">📰 Haberler</button></div></div>
+<div class="brandbar"><h1>👑 ROYAL AI</h1><div class="brand-actions"><button id="profileMenuButton" class="profile-menu-button" style="display:none">👤 Profil</button><button id="newsToggle" type="button" class="news-toggle" aria-expanded="false">📰 Haberler</button></div></div>
 <div id="seasonNews" class="season-news" style="display:none">
  <div class="news-head"><strong>📰 GÜNCELLEME GEÇMİŞİ</strong><button id="newsClose" type="button" aria-label="Haberleri kapat">✕</button></div>
  <div class="news-season">ROYAL AI · SON 10 GÜNCELLEME</div>
@@ -2979,18 +2979,16 @@ function closeNewsPanel(){
  $('seasonNews').style.display='none';
  $('newsToggle').setAttribute('aria-expanded','false');
 }
-$('newsToggle').onclick=(event)=>{
- event.stopPropagation();
+$('newsToggle').onclick=()=>{
  const open=$('seasonNews').style.display!=='block';
- if(open){$('seasonNews').style.display='block';$('newsToggle').setAttribute('aria-expanded','true');}
- else closeNewsPanel();
+ $('seasonNews').style.display=open?'block':'none';
+ $('newsToggle').setAttribute('aria-expanded',String(open));
 };
-$('newsClose').onclick=(event)=>{event.preventDefault();event.stopPropagation();closeNewsPanel();};
-document.addEventListener('click',event=>{
- const panel=$('seasonNews'),toggle=$('newsToggle');
- if(panel.style.display==='block'&&!panel.contains(event.target)&&event.target!==toggle)closeNewsPanel();
+$('newsClose').type='button';
+$('newsClose').onclick=closeNewsPanel;
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&$('seasonNews').style.display==='block')closeNewsPanel();
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeNewsPanel();});
 $('openDaily').onclick=()=>openProgressPanel('daily');
 $('openAchievements').onclick=()=>openProgressPanel('achievements');
 $('openFriends').onclick=()=>openProgressPanel('friends');
