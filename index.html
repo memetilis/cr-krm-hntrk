@@ -105,7 +105,7 @@ body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif}
 
 h1{text-align:center;color:#facc15;margin:0;font-size:24px}
 .news-toggle{position:absolute;right:0;top:0;background:#334155;color:#fff;border:1px solid #64748b;border-radius:9px;padding:7px 9px;font-weight:bold;font-size:11px;cursor:pointer}
-.season-news{position:absolute;z-index:20;right:max(8px,calc((100vw - 504px)/2));top:43px;width:min(300px,calc(100vw - 24px));background:#172338;border:1px solid #facc15;border-radius:12px;padding:12px;box-shadow:0 12px 28px #0009;font-size:12px}
+.season-news{position:fixed;z-index:60;right:max(8px,calc((100vw - 504px)/2));top:76px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;background:#172338;border:1px solid #facc15;border-radius:12px;padding:12px;box-shadow:0 12px 28px #0009;font-size:12px}
 .news-head{display:flex;align-items:center;justify-content:space-between;color:#fde68a;font-size:13px}
 .news-head button{background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 8px}
 .news-season{color:#93c5fd;font-weight:bold;margin-top:8px;font-size:10px;letter-spacing:.7px}
@@ -609,7 +609,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 <div class="app" id="app">
 <div class="brandbar"><h1>👑 ROYAL AI</h1><div class="brand-actions"><button id="profileMenuButton" class="profile-menu-button" style="display:none">👤 Profil</button><button id="newsToggle" class="news-toggle" aria-expanded="false">📰 Haberler</button></div></div>
 <div id="seasonNews" class="season-news" style="display:none">
- <div class="news-head"><strong>📰 GÜNCELLEME GEÇMİŞİ</strong><button id="newsClose" aria-label="Kapat">✕</button></div>
+ <div class="news-head"><strong>📰 GÜNCELLEME GEÇMİŞİ</strong><button id="newsClose" type="button" aria-label="Haberleri kapat">✕</button></div>
  <div class="news-season">ROYAL AI · SON 10 GÜNCELLEME</div>
  <ul id="newsUpdateList"></ul>
  <div id="newsHistoryCount" class="news-history-count">En fazla 10 güncelleme gösterilir.</div>
@@ -2975,8 +2975,22 @@ $('silverBox').onclick=()=>openCardBox('silver');
 $('goldBox').onclick=()=>openCardBox('gold');
 $('diamondBox').onclick=()=>openCardBox('diamond');
 $('legendaryBox').onclick=()=>openCardBox('legendary');
-$('newsToggle').onclick=()=>{const open=$('seasonNews').style.display!=='block';$('seasonNews').style.display=open?'block':'none';$('newsToggle').setAttribute('aria-expanded',String(open));};
-$('newsClose').onclick=()=>{$('seasonNews').style.display='none';$('newsToggle').setAttribute('aria-expanded','false');};
+function closeNewsPanel(){
+ $('seasonNews').style.display='none';
+ $('newsToggle').setAttribute('aria-expanded','false');
+}
+$('newsToggle').onclick=(event)=>{
+ event.stopPropagation();
+ const open=$('seasonNews').style.display!=='block';
+ if(open){$('seasonNews').style.display='block';$('newsToggle').setAttribute('aria-expanded','true');}
+ else closeNewsPanel();
+};
+$('newsClose').onclick=(event)=>{event.preventDefault();event.stopPropagation();closeNewsPanel();};
+document.addEventListener('click',event=>{
+ const panel=$('seasonNews'),toggle=$('newsToggle');
+ if(panel.style.display==='block'&&!panel.contains(event.target)&&event.target!==toggle)closeNewsPanel();
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeNewsPanel();});
 $('openDaily').onclick=()=>openProgressPanel('daily');
 $('openAchievements').onclick=()=>openProgressPanel('achievements');
 $('openFriends').onclick=()=>openProgressPanel('friends');
