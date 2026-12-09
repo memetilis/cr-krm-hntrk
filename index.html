@@ -422,38 +422,94 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  .home-mode-button{min-height:40px;max-height:44px}.home-bottom-nav{padding:2px}.home-code{padding:3px}
 }
 
-/* Market revamp */
-.market-screen{width:100%;text-align:left}
-.market-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.market-heading h2{margin:0;color:#facc15;text-align:left}
-.market-heading p{font-size:12px;color:#cbd5e1;margin:4px 0 0}
-.market-balance{display:flex;align-items:center;gap:5px;padding:8px 10px;background:linear-gradient(145deg,#3b2f16,#1c2432);border:1px solid #ca8a04;border-radius:10px;color:#fde68a;white-space:nowrap}
-.market-balance strong{font-size:17px}.market-balance small{font-size:8px;color:#fcd34d}
-.market-section-head{display:flex;align-items:center;justify-content:space-between;margin:9px 0 3px;color:#fde68a;font-size:12px}
-.market-section-head span{color:#94a3b8;font-size:9px}
-.market-screen>#boxGoldStatus{margin:4px 0 8px;text-align:left}
-.market-box-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
-.market-box-card{position:relative;display:flex;min-width:0;min-height:118px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 5px;background:linear-gradient(145deg,#334155,#172033);border:1px solid #64748b;border-radius:13px;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0b1220}
-.market-box-art{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:#ffffff15;font-size:32px;filter:drop-shadow(0 4px 3px #0008)}
-.market-box-card strong{font-size:11px;letter-spacing:.3px}
-.market-box-card small{font-size:9px;color:#cbd5e1}
-.market-box-card b{font-size:13px;color:#fde68a}
-.market-box-card:disabled{opacity:.43;filter:grayscale(.55);cursor:not-allowed;box-shadow:none}
+/* Market layout based on the hand-drawn screen */
+#welcome:has(#boxShop[style*="display: block"]){padding:0}
+#welcome:has(#boxShop[style*="display: block"]) .panel{
+ width:min(100%,760px);height:100dvh;max-height:100dvh;min-height:0;
+ overflow:hidden;padding:clamp(6px,1vh,10px);border-radius:0;display:flex;align-items:stretch
+}
+#boxShop.market-screen[style*="display: block"]{display:flex!important}
+.market-screen{height:100%;width:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:clamp(5px,.8dvh,8px);text-align:left}
+.market-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+.market-title{display:flex;align-items:center;gap:8px;min-width:0}
+.market-title>span{display:grid;place-items:center;width:38px;height:38px;background:linear-gradient(145deg,#1e4e87,#10284b);border:1px solid #4776aa;border-radius:10px;font-size:22px}
+.market-title h2{margin:0;color:#facc15;font-size:20px;line-height:1.05}
+.market-title small{display:block;margin-top:3px;color:#93c5fd;font-size:8px;letter-spacing:1px;font-weight:900}
+.market-balance{display:flex;align-items:center;gap:6px;padding:6px 10px;background:linear-gradient(145deg,#5b4210,#2b2110);border:1px solid #eab308;border-radius:9px;color:#fde68a;white-space:nowrap}
+.market-balance small{font-size:8px;letter-spacing:.5px;color:#fef3c7}
+.market-balance strong{font-size:16px;color:#fff}
+.market-balance span{font-size:17px}
+.market-box-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:0 0 auto}
+.market-box-choice{grid-column:span 2;display:flex;min-width:0;min-height:54px;flex-direction:row;align-items:center;justify-content:center;gap:5px;padding:6px 4px;background:linear-gradient(145deg,#273d5a,#172337);border:1px solid #64748b;border-radius:12px;color:#fff;box-shadow:0 3px 0 #0b1220;cursor:pointer}
+.market-box-choice:nth-child(4),.market-box-choice:nth-child(5){grid-column:span 3}
+.market-box-choice>span{font-size:23px;line-height:1}
+.market-box-choice strong{font-size:10px;line-height:1.15}
+.market-box-choice b{font-size:10px;white-space:nowrap;color:#fde68a}
+.market-box-choice:disabled{opacity:.38;filter:grayscale(.65);cursor:not-allowed;box-shadow:none}
 .market-wood{border-color:#b88752;background:linear-gradient(145deg,#654626,#2a211b)}
 .market-silver{border-color:#cbd5e1;background:linear-gradient(145deg,#64748b,#263449)}
 .market-gold{border-color:#facc15;background:linear-gradient(145deg,#854d0e,#35250d)}
 .market-diamond{border-color:#67e8f9;background:linear-gradient(145deg,#155e75,#172554)}
-.market-legendary{grid-column:1/-1;min-height:105px;border-color:#c084fc;background:linear-gradient(115deg,#581c87,#312e81,#172554)}
-.market-legendary .market-box-art{background:#c084fc25}
-.market-legendary em{position:absolute;right:7px;top:7px;padding:3px 5px;border-radius:5px;background:#a855f7;color:#fff;font-size:7px;font-style:normal;font-weight:900}
-.market-emoji-button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:11px 12px;background:linear-gradient(90deg,#0f766e,#115e59);border:1px solid #5eead4;border-radius:10px;color:#fff;font-size:12px;font-weight:bold}
-.market-emoji-button span{color:#ccfbf1;font-size:11px}
-.market-collection-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px}
-.market-collection-heading h3{margin:0;color:#fde68a;font-size:14px}
-.market-collection-heading .deck-status{margin:0;font-size:10px;text-align:right}
-.market-collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.market-collection-grid .pick-card{min-height:55px}
-@media(max-width:390px){.market-box-grid{gap:6px}.market-box-card{min-height:105px;padding:7px 4px}.market-box-art{width:38px;height:38px;font-size:28px}.market-box-card strong{font-size:10px}.market-box-card small{font-size:8px}.market-box-card b{font-size:12px}.market-legendary{min-height:94px}.market-emoji-button{padding:9px;font-size:11px}}
+.market-legendary{border-color:#c084fc;background:linear-gradient(115deg,#581c87,#312e81,#172554)}
+.market-details-title{flex:0 0 auto;padding:5px 8px;border:1px solid #4776aa;border-radius:7px;background:linear-gradient(90deg,#174b9b,#10284b);color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px}
+.market-details-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;flex:1 1 0;min-height:0}
+.market-detail-card{grid-column:span 2;min-width:0;min-height:0;overflow:hidden;padding:7px 6px;background:#172337;border:1px solid #536b88;border-radius:9px;text-align:left}
+.market-detail-card:nth-child(4),.market-detail-card:nth-child(5){grid-column:span 3}
+.market-detail-card strong{display:block;color:#fde68a;font-size:10px;line-height:1.15;margin-bottom:4px}
+.market-detail-card p{margin:0;color:#dbeafe;font-size:9px;line-height:1.3;overflow-wrap:anywhere}
+.market-detail-card p b{color:#fff;font-size:10px}
+.market-wood-detail{border-color:#9b6a3a;background:linear-gradient(145deg,#46301f,#172337)}
+.market-silver-detail{border-color:#94a3b8;background:linear-gradient(145deg,#3b485b,#172337)}
+.market-gold-detail{border-color:#ca8a04;background:linear-gradient(145deg,#493611,#172337)}
+.market-diamond-detail{border-color:#0891b2;background:linear-gradient(145deg,#164e63,#172337)}
+.market-legendary-detail{border-color:#a855f7;background:linear-gradient(145deg,#4c1d95,#172337)}
+.market-result{flex:0 0 auto;min-height:24px;margin:0;padding:5px 7px;border:1px solid #475569;border-radius:7px;background:#111c2d;color:#fde68a;font-size:9px;line-height:1.25;text-align:center}
+.market-bottom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:0 0 auto;padding:4px;background:#0b1e3a;border:1px solid #4776aa;border-radius:10px}
+.market-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;padding:4px 1px;border:1px solid #345c8a;border-radius:7px;background:linear-gradient(145deg,#1e4e87,#10284b);color:#fff;font-size:8px;font-weight:bold;cursor:pointer}
+.market-bottom-nav button span{font-size:18px}
+.market-bottom-nav button.active{background:linear-gradient(145deg,#d89a13,#80530a);border-color:#fde68a;color:#fff7d6;box-shadow:inset 0 0 0 1px #facc15}
+@media(max-width:420px){
+ #welcome:has(#boxShop[style*="display: block"]) .panel{padding-left:5px;padding-right:5px}
+ .market-screen{gap:5px}
+ .market-title>span{width:33px;height:33px;font-size:19px}
+ .market-title h2{font-size:18px}
+ .market-balance{padding:5px 7px;gap:4px}
+ .market-balance small{font-size:7px}
+ .market-balance strong{font-size:14px}
+ .market-box-grid{gap:4px}
+ .market-box-choice{min-height:49px;gap:3px;padding:4px 2px;border-radius:9px;flex-wrap:wrap}
+ .market-box-choice>span{font-size:19px}
+ .market-box-choice strong{font-size:8px}
+ .market-box-choice b{font-size:9px}
+ .market-details-title{font-size:9px;padding:4px 7px}
+ .market-details-grid{gap:4px}
+ .market-detail-card{padding:5px 4px;border-radius:7px}
+ .market-detail-card strong{font-size:8px;margin-bottom:3px}
+ .market-detail-card p{font-size:7.5px;line-height:1.2}
+ .market-detail-card p b{font-size:8px}
+ .market-result{min-height:21px;font-size:8px;padding:4px}
+ .market-bottom-nav{padding:3px;gap:3px}
+ .market-bottom-nav button{font-size:7px;padding:3px 1px}
+ .market-bottom-nav button span{font-size:16px}
+}
+@media(max-height:700px) and (max-width:600px){
+ .market-screen{gap:3px}
+ .market-box-choice{min-height:43px}
+ .market-detail-card{padding:4px 3px}
+ .market-detail-card strong{font-size:7.5px}
+ .market-detail-card p{font-size:7px;line-height:1.15}
+ .market-result{min-height:18px;padding:3px}
+ .market-bottom-nav{padding:2px}
+}
+@media(min-width:700px){
+ .market-box-choice{min-height:65px;gap:8px}
+ .market-box-choice>span{font-size:28px}
+ .market-box-choice strong{font-size:13px}
+ .market-box-choice b{font-size:12px}
+ .market-detail-card{padding:11px}
+ .market-detail-card strong{font-size:12px}
+ .market-detail-card p{font-size:11px;line-height:1.45}
+}
 </style>
 </head>
 <body>
@@ -593,17 +649,25 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button class="action" id="emojiBack" style="margin-top:8px">← Ana menü</button>
   </div>
   <div id="boxShop" class="market-screen" style="display:none">
-   <div class="market-heading"><div><h2>🛒 MARKET</h2><p>Kutunu seç, kart koleksiyonunu büyüt.</p></div><div class="market-balance">🪙 <strong id="marketGoldCount">100</strong><small>ALTIN</small></div></div>
-   <div class="market-section-head"><strong>KART KUTULARI</strong><span>5 FARKLI KUTU</span></div>
-   <p id="boxGoldStatus" class="deck-status">🪙 Altın: 100</p>
-   <div class="market-box-grid">
-    <button class="market-box-card market-wood" id="woodBox" type="button"><span class="market-box-art">📦</span><strong>TAHTA KUTU</strong><small>1 kart çıkar</small><b>🪙 100</b></button>
-    <button class="market-box-card market-silver" id="silverBox" type="button"><span class="market-box-art">🥈</span><strong>GÜMÜŞ KUTU</strong><small>2 kart çıkar</small><b>🪙 150</b></button>
-    <button class="market-box-card market-gold" id="goldBox" type="button"><span class="market-box-art">🥇</span><strong>ALTIN KUTU</strong><small>3 kart çıkar</small><b>🪙 200</b></button>
-    <button class="market-box-card market-diamond" id="diamondBox" type="button"><span class="market-box-art">💎</span><strong>ELMAS KUTU</strong><small>4 kart çıkar</small><b>🪙 275</b></button>
-    <button class="market-box-card market-legendary" id="legendaryBox" type="button"><span class="market-box-art">🌟</span><strong>EFSANEVİ KUTU</strong><small>4 yeni kart çıkar</small><b>🪙 350</b><em>SADECE YENİ KART</em></button>
+   <div class="market-topline">
+    <div class="market-title"><span>🛒</span><div><h2>MARKET</h2><small>KART KUTULARI</small></div></div>
+    <div class="market-balance"><small>ALTIN SAYISI</small><strong id="marketGoldCount">100</strong><span>🪙</span></div>
    </div>
-   <button class="market-emoji-button" id="marketEmojiButton" type="button">🎭 Emoji Sandığı <span>🪙 50 altın</span></button>
+   <div class="market-box-grid">
+    <button class="market-box-choice market-wood" id="woodBox" type="button"><span>📦</span><strong>Tahta Kutu</strong><b>100 🪙</b></button>
+    <button class="market-box-choice market-silver" id="silverBox" type="button"><span>🥈</span><strong>Gümüş Kutu</strong><b>150 🪙</b></button>
+    <button class="market-box-choice market-gold" id="goldBox" type="button"><span>🥇</span><strong>Altın Kutu</strong><b>200 🪙</b></button>
+    <button class="market-box-choice market-diamond" id="diamondBox" type="button"><span>💎</span><strong>Elmas Kutu</strong><b>275 🪙</b></button>
+    <button class="market-box-choice market-legendary" id="legendaryBox" type="button"><span>🌟</span><strong>Efsanevi Kutu</strong><b>350 🪙</b></button>
+   </div>
+   <div class="market-details-title">KUTULARIN İÇERİĞİ</div>
+   <div class="market-details-grid">
+    <article class="market-detail-card market-wood-detail"><strong>📦 Tahta Kutu</strong><p>100 altınlık kutudan sende bulunan veya bulunmayan <b>1 kart</b> çıkar.</p></article>
+    <article class="market-detail-card market-silver-detail"><strong>🥈 Gümüş Kutu</strong><p>150 altınlık kutudan sende bulunan veya bulunmayan <b>2 kart</b> çıkar.</p></article>
+    <article class="market-detail-card market-gold-detail"><strong>🥇 Altın Kutu</strong><p>200 altınlık kutudan sende bulunan veya bulunmayan <b>3 kart</b> çıkar.</p></article>
+    <article class="market-detail-card market-diamond-detail"><strong>💎 Elmas Kutu</strong><p>275 altınlık kutudan sende bulunan veya bulunmayan <b>4 kart</b> çıkar.</p></article>
+    <article class="market-detail-card market-legendary-detail"><strong>🌟 Efsanevi Kutu</strong><p>350 altınlık kutudan yalnızca sende olmayan <b>4 yeni kart</b> çıkar.</p></article>
+   </div>
    <div id="boxAnimation" class="box-animation" aria-live="polite">
     <div class="box-animation-card">
      <div id="boxAnimIcon" class="box-unlock-stage"><span class="box-unlock-lock">🔒</span></div>
@@ -612,10 +676,17 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
      <div id="boxAnimRewards" class="box-anim-rewards"></div>
     </div>
    </div>
-   <p id="boxResult" class="deck-status">Kutudan çıkan kartlar burada görünecek.</p>
-   <div class="market-collection-heading"><h3>🃏 Kart Koleksiyonum</h3><p id="collectionStatus" class="deck-status"></p></div>
-   <div id="collectionGrid" class="market-collection-grid"></div>
-   <button class="action" id="boxBack" style="margin-top:8px">← Ana menü</button>
+   <p id="boxResult" class="market-result">Bir kutuya dokunarak açabilirsin.</p>
+   <div class="market-bottom-nav">
+    <button class="active" id="marketNavMarket"><span>🛒</span>Market</button>
+    <button id="marketNavDeck"><span>🃏</span>Deste</button>
+    <button id="marketNavBattle"><span>⚔️</span>Savaş</button>
+    <button id="marketNavFriends"><span>👥</span>Arkadaşlar</button>
+   </div>
+   <div hidden>
+    <p id="boxGoldStatus"></p><button id="marketEmojiButton" type="button"></button><button id="boxBack" type="button"></button>
+    <div id="collectionGrid"></div><p id="collectionStatus"></p>
+   </div>
   </div>
   <div id="codeChoice" style="display:none">
    <h2>🔐 ÖZEL MOD</h2>
@@ -2709,11 +2780,14 @@ function loop(t){
 }
 $('openBoxShop').onclick=()=>{
  $('modeChoice').style.display='none';$('boxShop').style.display='block';
- refreshBoxShop();$('boxResult').textContent='Bir kutu seç. İçinden rastgele kartlar çıkacak.';
- refreshBoxShop();
+ refreshBoxShop();$('boxResult').textContent='Bir kutuya dokunarak açabilirsin.';
 };
 $('boxBack').onclick=()=>{$('boxShop').style.display='none';$('modeChoice').style.display='block';};
 $('marketEmojiButton').onclick=()=>{ $('boxShop').style.display='none';openEmojiPicker(null); };
+$('marketNavMarket').onclick=()=>{};
+$('marketNavDeck').onclick=()=>{$('boxShop').style.display='none';$('chooseAI').click();};
+$('marketNavBattle').onclick=()=>{$('boxShop').style.display='none';$('chooseAI').click();};
+$('marketNavFriends').onclick=()=>{$('boxShop').style.display='none';$('openFriends').click();};
 $('woodBox').onclick=()=>openCardBox('wood');
 $('silverBox').onclick=()=>openCardBox('silver');
 $('goldBox').onclick=()=>openCardBox('gold');
