@@ -2093,7 +2093,7 @@ function renderSandboxHand(){
   b.type='button';b.className='card'+(selected===k?' selected':'');
   b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">∞ iksir</span>';
   attachCardInfo(b,k);attachCardDrag(b,k,'sandbox');
-  b.onclick=()=>{selected=k;renderSandboxHand();};
+  b.onclick=()=>{$('msg').textContent='Kartı arenaya sürükleyip bırak.';};
   host.appendChild(b);
  });
  renderBattleEmotes();updateHud();
@@ -2108,7 +2108,7 @@ function renderHand(){
    b.type='button';b.className='card'+(hotseatSelectedE===k?' selected':'');
    b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
    attachCardInfo(b,k);attachCardDrag(b,k,'e');
-   b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'e'))||aiMana<cardCost(k,'e'))return;hotseatSelectedE=k;renderHand();};
+   b.onclick=()=>{$('msg').textContent='Kartı kendi sahana sürükleyip bırak.';};
    top.appendChild(b);
   });
   playerHand.forEach(k=>{
@@ -2116,7 +2116,7 @@ function renderHand(){
    b.type='button';b.className='card'+(hotseatSelectedP===k?' selected':'');
    b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
    attachCardInfo(b,k);attachCardDrag(b,k,'p');
-   b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'p'))||mana<cardCost(k,'p'))return;hotseatSelectedP=k;renderHand();};
+   b.onclick=()=>{$('msg').textContent='Kartı kendi sahana sürükleyip bırak.';};
    host.appendChild(b);
   });
   updateHud();return;
@@ -2124,7 +2124,7 @@ function renderHand(){
  if((onlineRole==='guest'&&onlineStarted)||(hotseatMode&&hotseatTurn==='e')){
   $('nextPreview').innerHTML='Sonraki kart: <span>'+(aiQueue[0]?specs[aiQueue[0]].icon+' '+specs[aiQueue[0]].name:'—')+'</span>';
   host.innerHTML='';
-  aiHand.forEach(k=>{const s=specs[k],b=document.createElement('button');b.type='button';b.className='card'+(selected===k?' selected':'');const cost=cardCost(k,'e');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');attachCardInfo(b,k);attachCardDrag(b,k,'e');b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'e'))||aiMana<cardCost(k,'e'))return;selected=k;renderHand();};host.appendChild(b);});renderBattleEmotes();updateHud();return;
+  aiHand.forEach(k=>{const s=specs[k],b=document.createElement('button');b.type='button';b.className='card'+(selected===k?' selected':'');const cost=cardCost(k,'e');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');attachCardInfo(b,k);attachCardDrag(b,k,'e');b.onclick=()=>{$('msg').textContent='Kartı arenaya sürükleyip bırak.';};host.appendChild(b);});renderBattleEmotes();updateHud();return;
  }
  $('nextPreview').innerHTML='Sonraki kart: <span>'+(playerQueue[0]?specs[playerQueue[0]].icon+' '+specs[playerQueue[0]].name:'—')+'</span>';
  host.innerHTML='';
@@ -2134,7 +2134,7 @@ function renderHand(){
   b.className='card'+(selected===k?' selected':'');
   const cost=cardCost(k,'p');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
   attachCardInfo(b,k);attachCardDrag(b,k,'p');
-  b.onclick=()=>{if(over||!Number.isFinite(cardCost(k,'p'))||mana<cardCost(k,'p'))return;selected=k;renderHand()};
+  b.onclick=()=>{$('msg').textContent='Kartı arenaya sürükleyip bırak.';};
   host.appendChild(b);
  });
  renderBattleEmotes();updateHud();
@@ -3659,8 +3659,8 @@ $('sandboxRun').onclick=()=>{
  $('sandboxRun').setAttribute('aria-pressed',String(sandboxRunning));
  $('msg').textContent=sandboxRunning?(sandboxHasEnemies()?'SAVAŞ BAŞLADI!':'Rakip birlik yerleştirince birlikler hareket edecek.'):'DURDURULDU. Birlikler tamamen sabit.';
 };
-$('sandboxFriend').onclick=()=>{if(sandboxMode!=='teams')return;sandboxSide='p';$('sandboxFriend').classList.add('active');$('sandboxEnemy').classList.remove('active');selected=sandboxFriendDeck[0]||'';renderSandboxHand();};
-$('sandboxEnemy').onclick=()=>{if(sandboxMode!=='teams')return;sandboxSide='e';$('sandboxEnemy').classList.add('active');$('sandboxFriend').classList.remove('active');selected=sandboxEnemyDeck[0]||'';renderSandboxHand();};
+$('sandboxFriend').onclick=()=>{if(sandboxMode!=='teams')return;sandboxSide='p';$('sandboxFriend').classList.add('active');$('sandboxEnemy').classList.remove('active');selected='';renderSandboxHand();};
+$('sandboxEnemy').onclick=()=>{if(sandboxMode!=='teams')return;sandboxSide='e';$('sandboxEnemy').classList.add('active');$('sandboxFriend').classList.remove('active');selected='';renderSandboxHand();};
 $('closeCardInfo').onclick=closeCardInfo;
 $('cardInfoOverlay').addEventListener('click',e=>{if(e.target===$('cardInfoOverlay'))closeCardInfo();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape')closeCardInfo();});
