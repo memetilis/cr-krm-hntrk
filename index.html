@@ -2911,7 +2911,7 @@ function applyOnlineState(s){
   saveProfile();profileText();
  }
  if(!over&&!wasOver)$('msg').textContent='🌐 Online maç devam ediyor.';
- if(!aiHand.includes(selected))selected=aiHand[0]||'';
+ if(!aiHand.includes(selected))selected='';
  if(oldHand!==aiHand.join('|')||oldCosts!==JSON.stringify(aiCardCosts)||oldLast!==aiLastPlayedCard)renderHand();
  updateHud();
 }
