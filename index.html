@@ -510,6 +510,15 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  .market-detail-card strong{font-size:12px}
  .market-detail-card p{font-size:11px;line-height:1.45}
 }
+
+/* Clear, readable box information sections */
+.market-details-title{letter-spacing:.8px}
+.market-detail-card p{font-size:9px;line-height:1.35}
+.market-detail-card p b{color:#fde68a}
+@media(max-width:420px){
+ .market-detail-card strong{font-size:8px}
+ .market-detail-card p{font-size:7.5px;line-height:1.25}
+}
 </style>
 </head>
 <body>
@@ -660,13 +669,13 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button class="market-box-choice market-diamond" id="diamondBox" type="button"><span>💎</span><strong>Elmas Kutu</strong><b>275 🪙</b></button>
     <button class="market-box-choice market-legendary" id="legendaryBox" type="button"><span>🌟</span><strong>Efsanevi Kutu</strong><b>350 🪙</b></button>
    </div>
-   <div class="market-details-title">KUTULARIN İÇERİĞİ</div>
+   <div class="market-details-title">KUTU BİLGİLERİ</div>
    <div class="market-details-grid">
-    <article class="market-detail-card market-wood-detail"><strong>📦 Tahta Kutu</strong><p>100 altınlık kutudan sende bulunan veya bulunmayan <b>1 kart</b> çıkar.</p></article>
-    <article class="market-detail-card market-silver-detail"><strong>🥈 Gümüş Kutu</strong><p>150 altınlık kutudan sende bulunan veya bulunmayan <b>2 kart</b> çıkar.</p></article>
-    <article class="market-detail-card market-gold-detail"><strong>🥇 Altın Kutu</strong><p>200 altınlık kutudan sende bulunan veya bulunmayan <b>3 kart</b> çıkar.</p></article>
-    <article class="market-detail-card market-diamond-detail"><strong>💎 Elmas Kutu</strong><p>275 altınlık kutudan sende bulunan veya bulunmayan <b>4 kart</b> çıkar.</p></article>
-    <article class="market-detail-card market-legendary-detail"><strong>🌟 Efsanevi Kutu</strong><p>350 altınlık kutudan yalnızca sende olmayan <b>4 yeni kart</b> çıkar.</p></article>
+    <article class="market-detail-card market-wood-detail"><strong>📦 TAHTA KUTU</strong><p><b>Fiyat:</b> 100 altın<br><b>İçerik:</b> 1 kart<br>Yeni kart veya tekrar kart çıkabilir.</p></article>
+    <article class="market-detail-card market-silver-detail"><strong>🥈 GÜMÜŞ KUTU</strong><p><b>Fiyat:</b> 150 altın<br><b>İçerik:</b> 2 kart<br>Yeni kart veya tekrar kart çıkabilir.</p></article>
+    <article class="market-detail-card market-gold-detail"><strong>🥇 ALTIN KUTU</strong><p><b>Fiyat:</b> 200 altın<br><b>İçerik:</b> 3 kart<br>Yeni kart veya tekrar kart çıkabilir.</p></article>
+    <article class="market-detail-card market-diamond-detail"><strong>💎 ELMAS KUTU</strong><p><b>Fiyat:</b> 275 altın<br><b>İçerik:</b> 4 kart<br>Yeni kart veya tekrar kart çıkabilir.</p></article>
+    <article class="market-detail-card market-legendary-detail"><strong>🌟 EFSANEVİ KUTU</strong><p><b>Fiyat:</b> 350 altın<br><b>İçerik:</b> 4 kart<br>Yalnızca açılmamış kartlar çıkar.</p></article>
    </div>
    <div id="boxAnimation" class="box-animation" aria-live="polite">
     <div class="box-animation-card">
@@ -683,12 +692,9 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button id="marketNavBattle"><span>⚔️</span>Savaş</button>
     <button id="marketNavFriends"><span>👥</span>Arkadaşlar</button>
    </div>
-   <div hidden>
-    <p id="boxGoldStatus"></p><button id="marketEmojiButton" type="button"></button><button id="boxBack" type="button"></button>
-    <div id="collectionGrid"></div><p id="collectionStatus"></p>
-   </div>
+   <div hidden><p id="boxGoldStatus"></p><button id="marketEmojiButton" type="button"></button><button id="boxBack" type="button"></button></div>
   </div>
-  <div id="codeChoice" style="display:none">
+<div id="codeChoice" style="display:none">
    <h2>🔐 ÖZEL MOD</h2>
    <p>Nasıl devam etmek istersin?</p>
    <button class="start" id="codeDeckOnly">🃏 Sadece deste</button>
@@ -1400,23 +1406,9 @@ function renderBattleEmotes(){
 }
 
 function updateUpgradeUI(){if(!$('upgradeTarget'))return;const lv=cardLevels[upgradeTarget]||1;$('upgradeTarget').textContent=upgradeTarget?specs[upgradeTarget].name:'Henüz seçilmedi';$('upgradeLevel').textContent=String(lv);$('coinCount').textContent=String(coins);$('upgradeCard').textContent='⬆️ Geliştir ('+(50*lv)+' altın)';$('upgradeCard').disabled=!upgradeTarget||coins<50*lv||lv>=5;}
-function renderCardCollection(){
- const grid=$('collectionGrid');if(!grid)return;
- const owned=allCards.filter(k=>unlockedCards.includes(k));
- $('collectionStatus').textContent='Açılmış kart: '+owned.length+'/'+allCards.length;
- grid.innerHTML='';
- owned.forEach(k=>{
-  const s=specs[k],b=document.createElement('div');
-  b.className='pick-card';
-  const count=Number(cardCopies[k])||1,level=cardLevels[k]||1;
-  b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">Seviye '+level+' · '+count+' kart</span>';
-  grid.appendChild(b);
- });
-}
 function refreshBoxShop(){
  $('boxGoldStatus').textContent='🪙 Altın: '+coins;
  const balance=$('marketGoldCount');if(balance)balance.textContent=String(coins);
- renderCardCollection();
  const prices={woodBox:100,silverBox:150,goldBox:200,diamondBox:275,legendaryBox:350};
  Object.entries(prices).forEach(([id,price])=>{const button=$(id);if(button)button.disabled=coins<price;});
  const locked=allCards.filter(k=>!unlockedCards.includes(k));
@@ -1454,7 +1446,7 @@ function openCardBox(boxType){
  const rewards=[];
  for(let i=0;i<box.count;i++){
   const locked=allCards.filter(k=>!unlockedCards.includes(k));
-  const pool=boxType==='legendary'?locked:(locked.length?locked:allCards);
+  const pool=boxType==='legendary'?locked:allCards;
   if(!pool.length)break;
   const card=pool[Math.floor(Math.random()*pool.length)];
   const isNew=!unlockedCards.includes(card);
