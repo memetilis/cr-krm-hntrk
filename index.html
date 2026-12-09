@@ -3425,25 +3425,51 @@ $('diamondBox').onclick=()=>openCardBox('diamond');
 $('legendaryBox').onclick=()=>openCardBox('legendary');
 $('buyTowerTroop').onclick=purchaseTowerTroop;
 const CREATOR_COMMENTS_KEY='royalAI_creator_comments_v1';
+let creatorRemoteComments=null;
+let creatorCommentsUnsubscribe=null;
+let creatorCommentsBackendReady=false;
 function readCreatorComments(){
  try{const data=JSON.parse(localStorage.getItem(CREATOR_COMMENTS_KEY)||'[]');return Array.isArray(data)?data.filter(c=>c&&typeof c.name==='string'&&typeof c.text==='string'&&Number.isFinite(Number(c.createdAt))):[];}catch(_){return [];}
 }
 function renderCreatorComments(){
  const list=$('creatorCommentsList');if(!list)return;
- const comments=readCreatorComments().sort((a,b)=>Number(b.createdAt)-Number(a.createdAt)).slice(0,100);
+ const source=creatorRemoteComments===null?readCreatorComments():creatorRemoteComments;
+ const comments=source.slice().sort((a,b)=>Number(b.createdAt)-Number(a.createdAt)).slice(0,100);
  $('creatorCommentsCount').textContent=comments.length+' yorum';list.replaceChildren();
  if(!comments.length){const empty=document.createElement('div');empty.className='creator-comments-empty';empty.textContent='Henüz yorum yok. İlk yorumu sen yaz!';list.appendChild(empty);return;}
- for(const c of comments){const item=document.createElement('article');item.className='creator-comment-item';const head=document.createElement('div');head.className='creator-comment-head';const name=document.createElement('strong');name.textContent=c.name;const time=document.createElement('time');time.dateTime=new Date(Number(c.createdAt)).toISOString();time.textContent=new Date(Number(c.createdAt)).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'});const body=document.createElement('p');body.textContent=c.text;head.append(name,time);item.append(head,body);list.appendChild(item);}
+ for(const c of comments){const item=document.createElement('article');item.className='creator-comment-item';const head=document.createElement('div');head.className='creator-comment-head';const name=document.createElement('strong');name.textContent=c.name;const time=document.createElement('time');const stamp=Number(c.createdAt)||Date.now();time.dateTime=new Date(stamp).toISOString();time.textContent=new Date(stamp).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'});const body=document.createElement('p');body.textContent=c.text;head.append(name,time);item.append(head,body);list.appendChild(item);}
 }
-function closeCreatorComments(){$('creatorCommentsOverlay').style.display='none';}
-function openCreatorComments(){ $('creatorCommentName').value=profilePlayerName||'';$('creatorCommentText').value='';$('creatorCommentStatus').textContent='';renderCreatorComments();$('creatorCommentsOverlay').style.display='flex';$('creatorCommentText').focus(); }
+async function connectCreatorComments(){
+ const status=$('creatorCommentStatus');
+ if(creatorCommentsUnsubscribe){creatorCommentsUnsubscribe();creatorCommentsUnsubscribe=null;}
+ creatorRemoteComments=null;creatorCommentsBackendReady=false;renderCreatorComments();
+ status.textContent='Ortak yorumlara bağlanılıyor...';
+ try{
+  const state=await (window.royalCommentsReady||Promise.resolve({available:false}));
+  if(!state.available||!window.royalCommentsBackend){status.textContent='Firebase kurulumu bekleniyor. Şimdilik yorumlar yalnızca bu tarayıcıya kaydedilir.';return;}
+  creatorCommentsBackendReady=true;creatorRemoteComments=[];
+  creatorCommentsUnsubscribe=window.royalCommentsBackend.subscribe(rows=>{creatorRemoteComments=rows;renderCreatorComments();status.textContent='Ortak yorumlar açık · Herkes görebilir';},error=>{console.error('Yorumlar okunamadı:',error);status.textContent='Yorumlar yüklenemedi. Firebase kurallarını kontrol et.';});
+ }catch(error){console.error(error);status.textContent='Yorum servisine bağlanılamadı.';}
+}
+function closeCreatorComments(){ $('creatorCommentsOverlay').style.display='none';if(creatorCommentsUnsubscribe){creatorCommentsUnsubscribe();creatorCommentsUnsubscribe=null;} }
+function openCreatorComments(){ $('creatorCommentName').value=profilePlayerName||'';$('creatorCommentText').value='';$('creatorCommentStatus').textContent='';$('creatorCommentsOverlay').style.display='flex';renderCreatorComments();connectCreatorComments();$('creatorCommentText').focus(); }
 $('openCreatorComments').onclick=openCreatorComments;
 $('closeCreatorComments').onclick=closeCreatorComments;
 $('creatorCommentsOverlay').addEventListener('click',e=>{if(e.target===$('creatorCommentsOverlay'))closeCreatorComments();});
-$('submitCreatorComment').onclick=()=>{
- const name=$('creatorCommentName').value.trim().slice(0,16)||'Oyuncu';const message=$('creatorCommentText').value.trim();const status=$('creatorCommentStatus');
+$('submitCreatorComment').onclick=async()=>{
+ const name=$('creatorCommentName').value.trim().slice(0,16)||'Oyuncu';const message=$('creatorCommentText').value.trim();const status=$('creatorCommentStatus');const button=$('submitCreatorComment');
  if(message.length<3){status.textContent='Yorum en az 3 karakter olmalı.';return;}
- try{const comments=readCreatorComments();comments.unshift({name,text:message.slice(0,500),createdAt:Date.now()});localStorage.setItem(CREATOR_COMMENTS_KEY,JSON.stringify(comments.slice(0,100)));$('creatorCommentText').value='';status.textContent='Yorumun bu tarayıcıya kaydedildi.';renderCreatorComments();}catch(_){status.textContent='Kaydedilemedi. Tarayıcı depolama alanını kontrol et.';}
+ if(message.length>500){status.textContent='Yorum en fazla 500 karakter olabilir.';return;}
+ button.disabled=true;
+ try{
+  if(creatorCommentsBackendReady&&window.royalCommentsBackend){
+   await window.royalCommentsBackend.addComment({name,text:message.slice(0,500)});
+   $('creatorCommentText').value='';status.textContent='Yorumun herkese açık olarak gönderildi.';
+  }else{
+   const comments=readCreatorComments();comments.unshift({name,text:message.slice(0,500),createdAt:Date.now()});localStorage.setItem(CREATOR_COMMENTS_KEY,JSON.stringify(comments.slice(0,100)));$('creatorCommentText').value='';status.textContent='Yorumun yalnızca bu tarayıcıya kaydedildi. Ortak yorumlar için Firebase kurulumu gerekiyor.';renderCreatorComments();
+  }
+ }catch(error){console.error('Yorum gönderilemedi:',error);status.textContent='Yorum gönderilemedi. Bağlantıyı ve Firebase kurallarını kontrol et.';}
+ finally{button.disabled=false;}
 };
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('creatorCommentsOverlay').style.display==='flex')closeCreatorComments();});
 function closeNewsPanel(){
@@ -3727,5 +3753,68 @@ updateHud();
 requestAnimationFrame(loop);
 })();
 </script>
+
+<script src="./firebase-config.js"></script>
+<script type="module">
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+window.royalCommentsReady = (async () => {
+  try {
+    const config = window.ROYAL_FIREBASE_CONFIG;
+    const required = ['apiKey', 'authDomain', 'projectId', 'appId'];
+    const configured = config && required.every(key =>
+      typeof config[key] === 'string' &&
+      config[key].trim() &&
+      !config[key].startsWith('PASTE_')
+    );
+    if (!configured) return { available: false, reason: 'not-configured' };
+
+    const app = getApps().length ? getApp() : initializeApp(config);
+    const auth = getAuth(app);
+    await signInAnonymously(auth);
+    const db = getFirestore(app);
+
+    window.royalCommentsBackend = {
+      subscribe(onRows, onError) {
+        const commentsQuery = query(
+          collection(db, 'creatorComments'),
+          orderBy('createdAt', 'desc'),
+          limit(100)
+        );
+        return onSnapshot(commentsQuery, snapshot => {
+          const rows = snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+              id: doc.id,
+              name: String(data.name || 'Oyuncu'),
+              text: String(data.text || ''),
+              createdAt: data.createdAt && typeof data.createdAt.toMillis === 'function'
+                ? data.createdAt.toMillis()
+                : Date.now()
+            };
+          });
+          onRows(rows);
+        }, onError);
+      },
+      async addComment({ name, text }) {
+        const user = auth.currentUser || (await signInAnonymously(auth)).user;
+        return addDoc(collection(db, 'creatorComments'), {
+          name: String(name).slice(0, 16),
+          text: String(text).slice(0, 500),
+          uid: user.uid,
+          createdAt: serverTimestamp()
+        });
+      }
+    };
+    return { available: true };
+  } catch (error) {
+    console.error('Firebase yorum bağlantısı kurulamadı:', error);
+    return { available: false, reason: error && error.code ? error.code : 'connection-error' };
+  }
+})();
+</script>
+
 </body>
 </html>
