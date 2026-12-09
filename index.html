@@ -2237,8 +2237,8 @@ function placePlayerCard(x,y){
   else{if(sourceCard==='miniPekka')playMiniPekka();spawn(sourceCard,team,x,y);}
   if(localChosen!=='mirror'){if(team==='p')lastPlayedCard=localChosen;else aiLastPlayedCard=localChosen;}
   playSound('drop');
-  if(team==='p'){cyclePlayer(localChosen);hotseatSelectedP=playerHand[0]||'';}
-  else{cycleAI(localChosen);hotseatSelectedE=aiHand[0]||'';}
+  if(team==='p'){cyclePlayer(localChosen);hotseatSelectedP='';}
+  else{cycleAI(localChosen);hotseatSelectedE='';}
   renderHand();updateHud();return;
  }
  const sourceCard=chosen==='mirror'?(onlineRole==='guest'?aiLastPlayedCard:lastPlayedCard):chosen;
@@ -2540,7 +2540,7 @@ function updateTowers(dt){
     damage*=burstShots;t.troopHits+=burstShots;kind='towerTroopBurst';t.troopCooldown=.000001;
    }else{
     t.troopHits=(t.troopHits||0)+1;
-    t.troopCooldown=towerTroopInterval(t.troopHits);
+    t.troopCooldown=towerTroopInterval(t.troopHits+1);
    }
    t.troopIdle=0;
    arrows.push({x:t.x,y:t.y+(t.team==='p'?-18:18),target:targets[0],team:t.team,speed:520,damage,kind});
@@ -2619,7 +2619,7 @@ function startSandbox(mode){
  playerDeck=(mode==='allEnemies'?sandboxSoloDeck:sandboxFriendDeck).slice();
  aiDeck=(mode==='teams'?sandboxEnemyDeck:[]).slice();
  playerHand=playerDeck.slice();playerQueue=[];aiHand=aiDeck.slice();aiQueue=[];
- selected=playerHand[0]||'';playerCardCosts={};aiCardCosts={};lastPlayedCard='';aiLastPlayedCard='';
+ selected='';playerCardCosts={};aiCardCosts={};lastPlayedCard='';aiLastPlayedCard='';
  units=[];towers=[];arrows=[];projectiles=[];deployments=[];effects=[];graveyardZones=[];rollingLogs=[];rocketStrikes=[];coffeeZones=[];runnerZones=[];poisonZones=[];
  mana=10;aiMana=10;matchTime=120;suddenDeath=false;over=false;matchResult='';
  makeTowers();$('app').classList.add('sandbox-active');
@@ -2780,7 +2780,7 @@ function initializeOnlineMatch(){
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
  playerDeck=onlineHostDeck.slice();aiDeck=onlineGuestDeck.slice();
  playerHand=playerDeck.slice(0,4);playerQueue=playerDeck.slice(4);aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);
- selected=onlineRole==='guest'?(aiHand[0]||''):(playerHand[0]||'');
+ selected='';
  playerCardCosts={};aiCardCosts={};if(playerDeck.includes('ertugrul'))cardCost('ertugrul','p');if(aiDeck.includes('ertugrul'))cardCost('ertugrul','e');
  lastPlayedCard='';aiLastPlayedCard='';rollingLogs=[];rocketStrikes=[];coffeeZones=[];runnerZones=[];graveyardZones=[];
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];towers=[];
@@ -2929,10 +2929,10 @@ function startLocalDuel(){
  playerDeck=localDeckOne.slice();aiDeck=localDeckTwo.slice();
  playerHand=playerDeck.slice(0,4);playerQueue=playerDeck.slice(4);
  aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);
- hotseatMode=true;hotseatTurn='p';hotseatSelectedP=playerHand[0]||'';hotseatSelectedE=aiHand[0]||'';localDuelFlow=false;onlineFlow=false;
+ hotseatMode=true;hotseatTurn='p';hotseatSelectedP='';hotseatSelectedE='';localDuelFlow=false;onlineFlow=false;
  sandboxMode=null;sandboxRunning=false;noTrophyMatch=true;
  onlineRole=null;onlineStarted=false;
- pName=localPlayerOneName;selected=playerHand[0]||'';
+ pName=localPlayerOneName;selected='';
  playerCardCosts={};aiCardCosts={};
  if(playerDeck.includes('ertugrul'))cardCost('ertugrul','p');
  if(aiDeck.includes('ertugrul'))cardCost('ertugrul','e');
@@ -3104,7 +3104,7 @@ function drawTower(t){
   g.fillStyle='#cffafe';g.font='bold 16px Arial';g.textAlign='center';g.fillText('⚡',t.x,cannonY+6);
   g.fillStyle='#0f172a';g.fillRect(t.x-19,t.y-17,38,5);
   g.fillStyle='#22d3ee';g.fillRect(t.x-19,t.y-17,38*Math.max(0,t.troopHp/t.troopMaxHp),5);
-  g.fillStyle='#cffafe';g.font='bold 8px Arial';g.fillText('500 CANLI KULE BİRLİĞİ',t.x,t.y-21);
+  g.fillStyle='#cffafe';g.font='bold 8px Arial';g.fillText('⚡ '+Math.ceil(t.troopHp)+'/500',t.x,t.y-21);
  }
  const badgeY=top+h*.55;
  g.fillStyle='#26364c';g.beginPath();g.moveTo(t.x,badgeY-15);g.lineTo(t.x+18,badgeY-7);g.lineTo(t.x+15,badgeY+12);g.lineTo(t.x,badgeY+20);g.lineTo(t.x-15,badgeY+12);g.lineTo(t.x-18,badgeY-7);g.closePath();g.fill();
