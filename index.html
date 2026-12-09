@@ -181,7 +181,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .card-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left}
 .card-info-stat{background:#172337;border:1px solid #475569;border-radius:9px;padding:9px;font-size:12px;color:#cbd5e1}
 .card-info-stat strong{display:block;color:#fff;font-size:15px;margin-top:3px}
-.card-info-note{background:#172337;border-radius:10px;padding:11px;margin:10px 0 0;color:#e2e8f0;font-size:13px;line-height:1.45;text-align:left}
+.card-info-note{background:#172337;border-radius:10px;padding:11px;margin:10px 0 0;color:#e2e8f0;font-size:13px;line-height:1.45;text-align:left}.creator-comments-overlay{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:12px;background:#020617dd}.creator-comments-panel{width:min(100%,460px);max-height:90dvh;overflow-y:auto;background:#263449;border:2px solid #a78bfa;border-radius:16px;padding:15px;box-shadow:0 16px 48px #000b;text-align:left}.creator-comments-panel h2{margin:0;color:#facc15;font-size:19px}.creator-comments-panel label{display:block;margin:9px 0 4px;color:#c4b5fd;font-size:12px;font-weight:bold}.creator-comments-panel input,.creator-comments-panel textarea{width:100%;border:1px solid #64748b;border-radius:9px;background:#111827;color:#fff;padding:10px;font:14px Arial,sans-serif}.creator-comments-panel textarea{min-height:88px;resize:vertical;line-height:1.4}.creator-comments-intro{color:#cbd5e1;font-size:12px;line-height:1.4;margin:7px 0}.creator-comments-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;color:#fde68a;font-size:11px;font-weight:bold}.creator-comments-status{color:#86efac;font-size:11px;font-weight:bold}.creator-comments-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}.creator-comment-item{padding:9px;border:1px solid #475569;border-radius:10px;background:#172337}.creator-comment-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.creator-comment-head strong{color:#fde68a;font-size:12px;overflow-wrap:anywhere}.creator-comment-head time{color:#94a3b8;font-size:10px;flex-shrink:0}.creator-comment-item p{margin:0;color:#e2e8f0;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.creator-comments-empty{padding:14px 9px;border:1px dashed #64748b;border-radius:10px;color:#cbd5e1;text-align:center;font-size:12px}.creator-comments-note{margin:10px 0 0;color:#94a3b8;font-size:10px;line-height:1.4}
 .start{width:100%;padding:12px;border:0;border-radius:9px;background:#eab308;color:#111827;font-size:16px;font-weight:bold;cursor:pointer}
 .start:disabled{opacity:.4;cursor:not-allowed}
 .record{text-align:center;color:#fde68a;font-size:11px;font-weight:bold;margin:4px 0 7px}
@@ -246,7 +246,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .home-news-more{align-self:flex-end;margin-top:auto;background:transparent;border:0;color:#ffe28a;font-size:9px;font-weight:bold;padding:2px;cursor:pointer}
 .home-about-card{flex:.8;min-height:0;overflow:hidden;padding:8px;background:linear-gradient(145deg,#4933a0,#241b5c);border:1px solid #a78bfa;border-radius:12px}
 .home-about-heading{display:flex;align-items:center;gap:7px;border-bottom:1px solid #ffffff35;padding-bottom:5px}.home-king-art{display:grid;place-items:center;width:35px;height:35px;flex-shrink:0;border-radius:9px;background:radial-gradient(circle,#a5b4fc,#4338ca);font-size:24px}
-.home-about-heading small{color:#ddd6fe;font-size:7px;font-weight:bold}.home-about-heading h2{margin:2px 0;color:#fff;font-size:14px}.home-about-card p{font-size:8px;line-height:1.3;color:#f1edff;margin:6px 0}
+.home-about-heading small{color:#ddd6fe;font-size:7px;font-weight:bold}.home-about-heading h2{margin:2px 0;color:#fff;font-size:14px}.home-about-card p{font-size:8px;line-height:1.3;color:#f1edff;margin:6px 0}.home-about-comments{display:flex;width:100%;align-items:center;justify-content:center;margin-top:4px;padding:6px 8px;border:1px solid #c4b5fd;border-radius:8px;background:linear-gradient(145deg,#7c3aed,#4c1d95);color:#fff;font-size:9px;font-weight:900;cursor:pointer}.home-about-comments:active{transform:translateY(1px)}
 .home-modes{flex-shrink:0}.home-section-title{font-size:12px;color:#fff;margin:0 0 6px;padding:6px 9px;background:linear-gradient(90deg,#174b9b,#10284b);border:1px solid #5b91ca;border-radius:8px}
 .home-mode-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .home-mode-button{display:flex;min-width:0;min-height:78px;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 3px;background:linear-gradient(145deg,#1688d5,#07518d);border:1px solid #8bd5ff;border-radius:11px;color:#fff;text-align:center;box-shadow:0 4px 0 #092d55;cursor:pointer}
@@ -820,6 +820,18 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
   </div>
  </div>
 </div>
+<div class="creator-comments-overlay" id="creatorCommentsOverlay" role="dialog" aria-modal="true" aria-labelledby="creatorCommentsTitle">
+ <div class="creator-comments-panel">
+  <div class="card-info-head"><h2 id="creatorCommentsTitle">💬 YORUMLAR</h2><button type="button" class="card-info-close" id="closeCreatorComments" aria-label="Kapat">✕</button></div>
+  <p class="creator-comments-intro">Kart isteğini veya oyunla ilgili önerini MEMETİLİS'e ilet. Yorumunu yazıp gönderdiğinde bu tarayıcıya kaydedilir.</p>
+  <label for="creatorCommentName">Oyuncu adı</label><input id="creatorCommentName" maxlength="16" autocomplete="off" placeholder="Oyuncu adın">
+  <label for="creatorCommentText">Yorumun</label><textarea id="creatorCommentText" maxlength="500" rows="4" placeholder="Kart isteğini veya önerini yaz..."></textarea>
+  <div class="creator-comments-meta"><span id="creatorCommentsCount">0 yorum</span><span id="creatorCommentStatus" class="creator-comments-status" aria-live="polite"></span></div>
+  <button type="button" class="action" id="submitCreatorComment" style="width:100%">Yorumu gönder</button>
+  <div id="creatorCommentsList" class="creator-comments-list" aria-live="polite"></div>
+  <p class="creator-comments-note">Not: Şimdilik yorumlar yalnızca bu tarayıcıda saklanır. Herkesin ortak yorumlarını görebilmesi için çevrim içi veritabanı bağlantısı ayrıca kurulmalıdır.</p>
+ </div>
+</div>
 <div class="overlay" id="welcome">
  <div class="panel">
   <div id="nameChoice">
@@ -839,7 +851,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <div class="home-hero">
     <section class="home-arena-card" aria-label="Ana Kule arenası"><div class="home-arena-shield">👑</div><div class="home-arena-sky"><span>🏰</span><span>🏰</span></div><div class="home-arena-ground"><div class="home-arena-tower blue">🏯</div><div class="home-arena-river"></div><div class="home-arena-tower red">🏯</div><div class="home-arena-bridge">▰ ▰ ▰</div></div><div class="home-arena-caption">ANA KULE ARENASI</div></section>
     <section class="home-side-stack"><div class="home-news-panel"><div class="home-news-heading"><strong>📣 HABERLER</strong><span>SON 10 GÜNCELLEME</span></div><div id="homeNewsPreview" class="home-news-preview"></div><button class="home-news-more" id="homeNewsOpen">Tüm haberleri gör ›</button></div>
-     <div class="home-about-card"><div class="home-about-heading"><span class="home-king-art">👑</span><div><small>OYUNUN YAPIMCISI</small><h2>MEMETİLİS</h2></div></div><p>Merhaba! Ben MEMETİLİS. Clash Royale sevgimle bu oyunu geliştiriyorum. Yeni kartlar ve özelliklerle Royal AI'ı büyütmeye devam ediyorum!</p></div>
+     <div class="home-about-card"><div class="home-about-heading"><span class="home-king-art">👑</span><div><small>OYUNUN YAPIMCISI</small><h2>MEMETİLİS</h2></div></div><p>Adı kardeşiyle oynadığı bir oyunda rastgele harflere basarak oluştu. O günden beri tüm oyunlarda bu ismi kullanıyor. En sevdiği oyun olan Clash Royale'ye özenerek bu oyunu yaptı. İstek kartları ve oyun ile ilgili önerileri okur.</p><button type="button" class="home-about-comments" id="openCreatorComments">💬 YORUM</button></div>
     </section>
    </div>
    <section class="home-modes"><h2 class="home-section-title">⚔️ SAVAŞ MODLARI</h2><div class="home-mode-grid">
@@ -3412,6 +3424,28 @@ $('goldBox').onclick=()=>openCardBox('gold');
 $('diamondBox').onclick=()=>openCardBox('diamond');
 $('legendaryBox').onclick=()=>openCardBox('legendary');
 $('buyTowerTroop').onclick=purchaseTowerTroop;
+const CREATOR_COMMENTS_KEY='royalAI_creator_comments_v1';
+function readCreatorComments(){
+ try{const data=JSON.parse(localStorage.getItem(CREATOR_COMMENTS_KEY)||'[]');return Array.isArray(data)?data.filter(c=>c&&typeof c.name==='string'&&typeof c.text==='string'&&Number.isFinite(Number(c.createdAt))):[];}catch(_){return [];}
+}
+function renderCreatorComments(){
+ const list=$('creatorCommentsList');if(!list)return;
+ const comments=readCreatorComments().sort((a,b)=>Number(b.createdAt)-Number(a.createdAt)).slice(0,100);
+ $('creatorCommentsCount').textContent=comments.length+' yorum';list.replaceChildren();
+ if(!comments.length){const empty=document.createElement('div');empty.className='creator-comments-empty';empty.textContent='Henüz yorum yok. İlk yorumu sen yaz!';list.appendChild(empty);return;}
+ for(const c of comments){const item=document.createElement('article');item.className='creator-comment-item';const head=document.createElement('div');head.className='creator-comment-head';const name=document.createElement('strong');name.textContent=c.name;const time=document.createElement('time');time.dateTime=new Date(Number(c.createdAt)).toISOString();time.textContent=new Date(Number(c.createdAt)).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'});const body=document.createElement('p');body.textContent=c.text;head.append(name,time);item.append(head,body);list.appendChild(item);}
+}
+function closeCreatorComments(){$('creatorCommentsOverlay').style.display='none';}
+function openCreatorComments(){ $('creatorCommentName').value=profilePlayerName||'';$('creatorCommentText').value='';$('creatorCommentStatus').textContent='';renderCreatorComments();$('creatorCommentsOverlay').style.display='flex';$('creatorCommentText').focus(); }
+$('openCreatorComments').onclick=openCreatorComments;
+$('closeCreatorComments').onclick=closeCreatorComments;
+$('creatorCommentsOverlay').addEventListener('click',e=>{if(e.target===$('creatorCommentsOverlay'))closeCreatorComments();});
+$('submitCreatorComment').onclick=()=>{
+ const name=$('creatorCommentName').value.trim().slice(0,16)||'Oyuncu';const message=$('creatorCommentText').value.trim();const status=$('creatorCommentStatus');
+ if(message.length<3){status.textContent='Yorum en az 3 karakter olmalı.';return;}
+ try{const comments=readCreatorComments();comments.unshift({name,text:message.slice(0,500),createdAt:Date.now()});localStorage.setItem(CREATOR_COMMENTS_KEY,JSON.stringify(comments.slice(0,100)));$('creatorCommentText').value='';status.textContent='Yorumun bu tarayıcıya kaydedildi.';renderCreatorComments();}catch(_){status.textContent='Kaydedilemedi. Tarayıcı depolama alanını kontrol et.';}
+};
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('creatorCommentsOverlay').style.display==='flex')closeCreatorComments();});
 function closeNewsPanel(){
  $('seasonNews').style.display='none';
  $('newsToggle').setAttribute('aria-expanded','false');
