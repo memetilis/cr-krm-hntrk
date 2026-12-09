@@ -519,6 +519,89 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  .market-detail-card strong{font-size:8px}
  .market-detail-card p{font-size:7.5px;line-height:1.25}
 }
+
+/* Deste sayfası: çizimdeki 8 kart + emojiler/ortalama + kart havuzu */
+#welcome:has(#deckProfilePanel[style*="display: flex"]){padding:0}
+#welcome:has(#deckProfilePanel[style*="display: flex"]) .panel{
+ width:min(100%,920px);height:100dvh;max-height:100dvh;min-height:0;
+ overflow:hidden;padding:clamp(6px,1.1vh,12px);border-radius:0;display:flex;align-items:stretch;
+}
+.deck-profile-screen{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;gap:7px;text-align:left;overflow:hidden}
+.deck-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;padding:2px 4px 5px;border-bottom:2px solid #4776aa}
+.deck-profile-heading small{display:block;color:#93c5fd;font-size:8px;font-weight:900;letter-spacing:1.4px}
+.deck-profile-heading h2{margin:1px 0 0;color:#facc15;font-size:18px;line-height:1.1}
+#deckProfileCount{padding:6px 10px;border:1px solid #d6a83d;border-radius:9px;background:#423319;color:#fde68a;font-size:11px}
+.deck-profile-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:0 0 auto}
+.deck-profile-slot{position:relative;display:flex;min-width:0;min-height:48px;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:5px 2px;border:1px solid #6f91bd;border-radius:9px;background:linear-gradient(150deg,#314967,#172a43);color:#fff;cursor:pointer}
+.deck-profile-slot strong{max-width:100%;font-size:9px;line-height:1.08;overflow-wrap:anywhere;text-align:center}
+.deck-profile-slot .deck-slot-icon{font-size:19px;line-height:1}
+.deck-profile-slot .deck-slot-number{position:absolute;top:2px;left:4px;color:#bfdbfe;font-size:7px;font-weight:900}
+.deck-profile-slot.empty{border-style:dashed;background:#13243a;color:#7893b4}
+.deck-profile-slot.empty .deck-slot-icon{font-size:17px}
+.deck-profile-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;padding:5px 7px;border:1px solid #45688e;border-radius:9px;background:#10243d}
+.deck-profile-emote-wrap{display:flex;align-items:center;gap:6px;min-width:0}
+.deck-profile-label{color:#cbd5e1;font-size:9px;font-weight:900}
+.deck-profile-emotes{display:flex;align-items:center;gap:4px;min-width:0}
+.deck-profile-emote{display:grid;place-items:center;width:28px;height:28px;padding:2px;border:1px solid #6a83a2;border-radius:7px;background:#283e5c}
+.deck-profile-emote .emoji-picture{width:21px;height:21px;object-fit:contain;font-size:17px}
+.deck-profile-edit-emotes{padding:5px 7px;border:1px solid #577ba8;border-radius:7px;background:#25466f;color:#fff;font-size:8px;font-weight:bold}
+.deck-profile-average{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#cbd5e1;font-size:9px;font-weight:bold}
+.deck-profile-average strong{color:#facc15;font-size:17px}
+.deck-profile-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(43px,1fr);gap:4px;flex:1 1 auto;min-height:0;overflow:hidden}
+.deck-profile-card{position:relative;display:flex;min-width:0;min-height:0;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:3px 2px;border:1px solid #647d9d;border-radius:8px;background:linear-gradient(150deg,#2b405b,#172a42);color:#fff;cursor:pointer}
+.deck-profile-card .deck-card-icon{font-size:17px;line-height:1}
+.deck-profile-card strong{max-width:100%;font-size:7.5px;line-height:1.05;text-align:center;overflow-wrap:anywhere}
+.deck-profile-card small{font-size:7px;color:#c4b5fd;line-height:1}
+.deck-profile-card.chosen{border:2px solid #facc15;background:linear-gradient(150deg,#625020,#34301e);box-shadow:inset 0 0 0 1px #facc1555}
+.deck-profile-card.at-limit{opacity:.62}
+.deck-profile-card.locked{filter:saturate(.55)}
+.deck-profile-card .deck-profile-lock{position:absolute;inset:0;display:grid;place-items:center;border-radius:7px;background:#07111dcc;font-size:20px;text-shadow:0 2px 7px #000}
+.deck-profile-status{flex:0 0 auto;margin:0;min-height:15px;color:#fde68a;font-size:8px;font-weight:bold;text-align:center;line-height:1.2}
+.deck-profile-nav{flex:0 0 auto}
+.deck-profile-nav button.active{border-color:#facc15;background:linear-gradient(145deg,#72561b,#3f3216);color:#fff1b8}
+@media(max-width:480px){
+ .deck-profile-screen{gap:5px}
+ .deck-profile-heading{padding:1px 3px 4px}
+ .deck-profile-heading h2{font-size:16px}
+ .deck-profile-slots{gap:4px}
+ .deck-profile-slot{min-height:45px;padding:4px 1px}
+ .deck-profile-slot .deck-slot-icon{font-size:17px}
+ .deck-profile-slot strong{font-size:8px}
+ .deck-profile-meta{padding:4px 5px;gap:4px}
+ .deck-profile-label{font-size:8px}
+ .deck-profile-emote{width:25px;height:25px}
+ .deck-profile-emote .emoji-picture{width:19px;height:19px}
+ .deck-profile-average{font-size:8px;gap:4px}
+ .deck-profile-average strong{font-size:15px}
+ .deck-profile-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;grid-auto-rows:minmax(40px,1fr)}
+ .deck-profile-card{padding:2px 1px}
+ .deck-profile-card .deck-card-icon{font-size:15px}
+ .deck-profile-card strong{font-size:7px}
+ .deck-profile-card small{font-size:6.5px}
+ .deck-profile-nav{padding:3px;gap:3px}
+ .deck-profile-nav button{font-size:8px;padding:3px 1px}
+ .deck-profile-nav button span{font-size:17px}
+}
+@media(max-height:700px){
+ .deck-profile-screen{gap:4px}
+ .deck-profile-slot{min-height:40px}
+ .deck-profile-meta{padding:3px 5px}
+ .deck-profile-card{padding:1px}
+ .deck-profile-cards{grid-auto-rows:minmax(36px,1fr)}
+ .deck-profile-status{min-height:12px}
+ .deck-profile-nav{padding:2px}
+}
+@media(min-width:700px){
+ .deck-profile-slots{gap:7px}
+ .deck-profile-slot{min-height:62px}
+ .deck-profile-slot .deck-slot-icon{font-size:24px}
+ .deck-profile-slot strong{font-size:11px}
+ .deck-profile-cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ .deck-profile-card .deck-card-icon{font-size:22px}
+ .deck-profile-card strong{font-size:10px}
+ .deck-profile-card small{font-size:8px}
+}
+
 </style>
 </head>
 <body>
@@ -602,6 +685,29 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button id="openBoxShop" style="display:none" aria-hidden="true"></button><div hidden aria-hidden="true"><button id="homeDeck"></button><button id="homeMarket"></button><button id="openFriends"></button><button id="openDaily"></button><button id="openAchievements"></button><button id="openEmojiCollection"></button></div>
    <button class="action home-code" id="openCode">🔐 Kod gir</button>
    <div id="codeEntry" style="display:none;margin-top:10px"><input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false"><button class="action" id="checkCode">Kodu onayla</button><p id="codeStatus" class="deck-status"></p></div><p id="onlineNote" class="deck-status">Online modu için bağlantı altyapısı geliştirme aşamasında.</p>
+  </div>
+  <div id="deckProfilePanel" class="deck-profile-screen" style="display:none">
+   <div class="deck-profile-heading">
+    <div><small>OYUNCU DESTESİ</small><h2>DESTE</h2></div>
+    <strong id="deckProfileCount">8/8 KART</strong>
+   </div>
+   <div id="deckProfileSlots" class="deck-profile-slots" aria-label="Seçili sekiz kart"></div>
+   <div class="deck-profile-meta">
+    <div class="deck-profile-emote-wrap">
+     <div class="deck-profile-label">Emojiler</div>
+     <div id="deckProfileEmotes" class="deck-profile-emotes"></div>
+     <button type="button" id="deckProfileEditEmotes" class="deck-profile-edit-emotes">Düzenle</button>
+    </div>
+    <div class="deck-profile-average"><span>Ortalama iksir</span><strong id="deckProfileAverage">0,0</strong></div>
+   </div>
+   <div id="deckProfileCards" class="deck-profile-cards" aria-label="Açılmış ve kilitli kartlar"></div>
+   <p id="deckProfileStatus" class="deck-profile-status">Kartlara dokunarak desteni düzenle.</p>
+   <div class="home-bottom-nav deck-profile-nav">
+    <button type="button" id="deckTabMarket"><span>🛒</span>Market</button>
+    <button type="button" id="deckTabDeck" class="active"><span>🃏</span>Deste</button>
+    <button type="button" id="deckTabBattle"><span>⚔️</span>Savaş</button>
+    <button type="button" id="deckTabFriends"><span>👥</span>Arkadaşlar</button>
+   </div>
   </div>
   <div id="dailyPanel" style="display:none">
    <h2>📅 GÜNLÜK GÖREVLER</h2>
@@ -899,6 +1005,7 @@ const arenaThemes=[
 ];
 let trophies=0,coins=100,wins=0,losses=0,cardLevels={},upgradeTarget='';
 const starterCards=['knight','archer','giant','miniPekka','fireball','arrows','skeleton','cannon'];
+let savedDeck=starterCards.slice();
 const emojiCatalog=[
  {id:'luck',label:'Bol Şans',icon:'🍀',free:true},
  {id:'bravo',label:'Bravo',icon:'👏',free:true},
@@ -969,6 +1076,8 @@ try{
  const previouslyUnlocked=Array.isArray(saved.unlockedCards)?saved.unlockedCards:[];
  unlockedCards=Array.from(new Set(previouslyUnlocked.filter(k=>allCards.includes(k)&&(starterCards.includes(k)||(Number(cardCopies[k])||0)>0))));
  starterCards.forEach(k=>{if(!unlockedCards.includes(k))unlockedCards.push(k);});
+ const storedDeck=Array.isArray(saved.playerDeck)?Array.from(new Set(saved.playerDeck.filter(k=>allCards.includes(k)&&unlockedCards.includes(k)))):[];
+ savedDeck=storedDeck.length===8?storedDeck:starterCards.slice();
  const validEmoteIds=emojiCatalog.map(e=>e.id);
  const oldUnlockedEmotes=Array.isArray(saved.unlockedEmotes)?saved.unlockedEmotes:[];
  unlockedEmotes=Array.from(new Set([...freeEmoteIds,...oldUnlockedEmotes.filter(id=>validEmoteIds.includes(id))]));
@@ -981,7 +1090,7 @@ try{
 function persistPlayerName(name){
  try{localStorage.setItem('royalAIPlayerName',String(name||'').trim().slice(0,16));}catch(e){}
 }
-function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestIds,dailyQuestProgress,dailyQuestClaimed}))}catch(e){}}
+function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerDeck:savedDeck,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestIds,dailyQuestProgress,dailyQuestClaimed}))}catch(e){}}
 function localDayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function makePlayerId(){
  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';
@@ -1076,7 +1185,7 @@ function addMatchXp(result){
  saveProfile();refreshProgressPanels();
 }
 function openProgressPanel(which){
- $('modeChoice').style.display='none';$('boxShop').style.display='none';$('emojiChoice').style.display='none';
+ $('modeChoice').style.display='none';$('deckProfilePanel').style.display='none';$('boxShop').style.display='none';$('emojiChoice').style.display='none';
  $('friendPanel').style.display='none';$('dailyPanel').style.display='none';$('achievementPanel').style.display='none';
  if(which==='daily')$('dailyPanel').style.display='block';
  else if(which==='achievements')$('achievementPanel').style.display='block';
@@ -1535,6 +1644,79 @@ function renderPicker(){
  $('backToModes').textContent=isLocalP2?'← 1. oyuncunun destesi':isLocalP1?'← Oyun moduna dön':isSandboxEnemies?'← Dost destesine dön':isSandboxSolo||isSandboxFriends?'← Düzenleme seçenekleri':isSecond?'← Kendi desteme dön':'← Oyun moduna dön';
  if(!isSandboxPick&&!isSecond&&!isLocalDuelPick){updateUpgradeUI();profileText();}
 }
+function renderDeckProfile(){
+ const slots=$('deckProfileSlots'),cards=$('deckProfileCards'),emotes=$('deckProfileEmotes');
+ if(!slots||!cards||!emotes)return;
+ slots.innerHTML='';
+ for(let i=0;i<8;i++){
+  const k=savedDeck[i],button=document.createElement('button');button.type='button';
+  button.className='deck-profile-slot'+(k?'':' empty');
+  button.setAttribute('aria-label',k?'Desteden çıkar: '+specs[k].name:'Boş deste yuvası '+(i+1));
+  if(k){
+   button.innerHTML='<span class="deck-slot-number">'+(i+1)+'</span><span class="deck-slot-icon">'+specs[k].icon+'</span><strong>'+specs[k].name+'</strong>';
+   attachCardInfo(button,k);
+   button.onclick=()=>{
+    savedDeck.splice(i,1);saveProfile();renderDeckProfile();
+    $('deckProfileStatus').textContent='Kart çıkarıldı. '+(8-savedDeck.length)+' kart daha seçmelisin.';
+   };
+  }else{
+   button.innerHTML='<span class="deck-slot-number">'+(i+1)+'</span><span class="deck-slot-icon">＋</span><strong>Kart seç</strong>';
+  }
+  slots.appendChild(button);
+ }
+ $('deckProfileCount').textContent=savedDeck.length+'/8 KART';
+ let total=0;
+ savedDeck.forEach(k=>{
+  let cost=cardCost(k,'p');
+  if(!Number.isFinite(cost))cost=Number(specs[k].cost)||0;
+  total+=cost;
+ });
+ $('deckProfileAverage').textContent=savedDeck.length?(total/savedDeck.length).toFixed(1).replace('.',','):'—';
+ emotes.innerHTML='';
+ if(!selectedEmotes.length){selectedEmotes=['luck'];saveProfile();}
+ selectedEmotes.forEach(id=>{
+  const item=emojiCatalog.find(e=>e.id===id);if(!item)return;
+  const button=document.createElement('button');button.type='button';button.className='deck-profile-emote';
+  button.title=item.label;button.setAttribute('aria-label',item.label);button.innerHTML=emojiVisualHTML(item);
+  button.onclick=()=>openEmojiPicker(openDeckProfile);
+  emotes.appendChild(button);
+ });
+ const edit=$('deckProfileEditEmotes');
+ if(edit)edit.onclick=()=>openEmojiPicker(openDeckProfile);
+ cards.innerHTML='';
+ allCards.forEach(k=>{
+  const spec=specs[k],owned=unlockedCards.includes(k),chosen=savedDeck.includes(k);
+  const button=document.createElement('button');button.type='button';
+  button.className='deck-profile-card'+(chosen?' chosen':'')+(!owned?' locked':'')+(!chosen&&savedDeck.length>=8?' at-limit':'');
+  button.innerHTML='<span class="deck-card-icon">'+spec.icon+'</span><strong>'+spec.name+'</strong><small>'+spec.cost+' iksir</small>'+(owned?'':'<span class="deck-profile-lock" aria-hidden="true">🔒</span>');
+  button.title=spec.name+(owned?' · '+spec.cost+' iksir':' · Henüz açılmadı');
+  attachCardInfo(button,k);
+  button.onclick=()=>{
+   if(!owned){$('deckProfileStatus').textContent='🔒 '+spec.name+' henüz açılmadı. Kutu açarak kazanabilirsin.';return;}
+   const index=savedDeck.indexOf(k);
+   if(index>=0){
+    savedDeck.splice(index,1);
+    $('deckProfileStatus').textContent=spec.name+' desteden çıkarıldı.';
+   }else if(savedDeck.length<8){
+    savedDeck.push(k);
+    $('deckProfileStatus').textContent=spec.name+' desteye eklendi.';
+   }else{
+    $('deckProfileStatus').textContent='Deste dolu. Önce üstteki seçili kartlardan birine dokunarak çıkar.';
+    return;
+   }
+   saveProfile();renderDeckProfile();
+  };
+  cards.appendChild(button);
+ });
+ $('deckProfileStatus').textContent=savedDeck.length===8?'Deste hazır. Kart bilgisi için basılı tut veya sağ tıkla.':(8-savedDeck.length)+' kart daha seçmelisin.';
+}
+function openDeckProfile(){
+ $('modeChoice').style.display='none';$('boxShop').style.display='none';$('emojiChoice').style.display='none';
+ $('deckSetup').style.display='none';$('dailyPanel').style.display='none';$('achievementPanel').style.display='none';
+ $('friendPanel').style.display='none';$('deckProfilePanel').style.display='flex';
+ $('welcome').style.display='flex';renderDeckProfile();
+}
+
 function updateHud(){
  if(sandboxMode){
   $('mana').textContent='∞';$('aimana').textContent='∞';$('manaCap').textContent='';$('aiManaCap').textContent='';
@@ -2771,13 +2953,13 @@ function loop(t){
  last=t;update(dt);draw();requestAnimationFrame(loop);
 }
 $('openBoxShop').onclick=()=>{
- $('modeChoice').style.display='none';$('boxShop').style.display='block';
+ $('modeChoice').style.display='none';$('deckProfilePanel').style.display='none';$('boxShop').style.display='block';
  refreshBoxShop();$('boxResult').textContent='Bir kutuya dokunarak açabilirsin.';
 };
 $('boxBack').onclick=()=>{$('boxShop').style.display='none';$('modeChoice').style.display='block';};
 $('marketEmojiButton').onclick=()=>{ $('boxShop').style.display='none';openEmojiPicker(null); };
 $('marketNavMarket').onclick=()=>{};
-$('marketNavDeck').onclick=()=>{$('boxShop').style.display='none';$('chooseAI').click();};
+$('marketNavDeck').onclick=()=>{$('boxShop').style.display='none';openDeckProfile();};
 $('marketNavBattle').onclick=()=>{$('boxShop').style.display='none';$('chooseAI').click();};
 $('marketNavFriends').onclick=()=>{$('boxShop').style.display='none';$('openFriends').click();};
 $('woodBox').onclick=()=>openCardBox('wood');
@@ -2795,7 +2977,11 @@ $('homeNavFriends').onclick=()=>{$('openFriends').click();};
 $('homeNavBattle').onclick=()=>{$('chooseAI').click();};
 $('homeSettings').onclick=()=>{$('soundToggle').click();};
 $('homeNewsOpen').onclick=()=>{$('newsToggle').click();};
-$('homeDeck').onclick=$('homeNavDeck').onclick=()=>{$('chooseAI').click();};
+$('homeDeck').onclick=$('homeNavDeck').onclick=openDeckProfile;
+$('deckTabMarket').onclick=()=>{$('deckProfilePanel').style.display='none';$('openBoxShop').click();};
+$('deckTabDeck').onclick=openDeckProfile;
+$('deckTabBattle').onclick=()=>{$('deckProfilePanel').style.display='none';$('chooseAI').click();};
+$('deckTabFriends').onclick=()=>{$('deckProfilePanel').style.display='none';$('openFriends').click();};
 $('dailyBack').onclick=()=>{ $('dailyPanel').style.display='none';$('modeChoice').style.display='block'; };
 $('achievementBack').onclick=()=>{ $('achievementPanel').style.display='none';$('modeChoice').style.display='block'; };
 function returnHomeFromFriends(){
@@ -2807,6 +2993,7 @@ function returnHomeFromFriends(){
  $('boxShop').style.display='none';
  $('emojiChoice').style.display='none';
  $('deckSetup').style.display='none';
+ $('deckProfilePanel').style.display='none';
  $('codeChoice').style.display='none';
  $('editChoice').style.display='none';
  $('nameChoice').style.display='none';
@@ -2844,13 +3031,13 @@ function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profi
 updateHomeHeader();
 
 let gameMode='ai';
-$('chooseAI').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
+$('chooseAI').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
 $('chooseLocalDuel').onclick=()=>{
  closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
  $('app').classList.remove('hotseat-active');
  $('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';
  $('emojiChoice').style.display='none';$('battleEmotes').style.display='none';$('emoteBubble').classList.remove('show');
- localDeckOne=[];localDeckTwo=[];pickedDeck=[];opponentPickedDeck=[];deckPickerTarget='localP1';
+ localDeckOne=[];localDeckTwo=[];pickedDeck=savedDeck.slice();opponentPickedDeck=[];deckPickerTarget='localP1';
  $('modeChoice').style.display='none';$('deckSetup').style.display='block';
  $('localDuelNamePanel').style.display='none';$('onlineDeckStatus').style.display='none';
  $('deckGrid').style.display='grid';$('deckCount').parentElement.style.display='block';
@@ -2859,7 +3046,7 @@ $('chooseLocalDuel').onclick=()=>{
 };
 $('chooseOnline').onclick=()=>{
  closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;
- deckPickerTarget='player';pickedDeck=[];opponentPickedDeck=[];customOpponentUnlocked=false;
+ deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];customOpponentUnlocked=false;
  openEmojiPicker(()=>{
   $('deckSetup').style.display='block';$('onlineDeckStatus').style.display='none';$('onlineNamePanel').style.display='none';
   $('onlinePlayerName').value=profilePlayerName;$('deckGrid').style.display='grid';$('deckCount').parentElement.style.display='block';
@@ -2965,7 +3152,7 @@ function continueDeckSelection(){
  }
  if(deckPickerTarget==='sandboxEnemies'){sandboxEnemyDeck=opponentPickedDeck.slice();startSandbox('teams');return;}
  if(deckPickerTarget==='player'&&customOpponentUnlocked){
-  playerDeck=pickedDeck.slice();
+  playerDeck=pickedDeck.slice();savedDeck=pickedDeck.slice();saveProfile();
   opponentPickedDeck=[];
   deckPickerTarget='opponent';
   pickedDeck=opponentPickedDeck;
@@ -2978,6 +3165,7 @@ function continueDeckSelection(){
   pickedDeck=playerDeck.slice();
   deckPickerTarget='player';
  }
+ if(deckPickerTarget==='player'&&!sandboxMode&&!onlineFlow&&!localDuelFlow){savedDeck=pickedDeck.slice();saveProfile();}
  startMatch();
 }
 $('begin').onclick=continueDeckSelection;
