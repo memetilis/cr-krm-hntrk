@@ -308,11 +308,11 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
   </div>
   <div id="modeChoice" style="display:none" class="home-screen">
    <div class="home-topline"><div class="home-player-bar">
-    <div class="home-level">👑<span>OYUNCU</span><strong>14</strong></div>
+    <div class="home-level">👑<span>SEVİYE</span><strong id="homePlayerLevel">1</strong></div>
     <div class="home-player-name"><small>OYUNCU ADI</small><strong>👤 <span id="homePlayerName">Oyuncu</span></strong><small>ID: <span id="homePlayerId">—</span></small></div>
     <div class="home-stat"><small>🏆 KUPA</small><strong id="homeTrophyCount">0</strong></div>
     <div class="home-stat"><small>✅ / ❌</small><strong><span id="homeWins">0</span> / <span id="homeLosses">0</span></strong></div>
-   </div><div class="home-wallet"><div>🪙 <strong id="homeGoldCount">100</strong></div><div>💎 <strong id="homeGemCount">0</strong></div><button type="button" id="homeSettings" aria-label="Ses ayarları">⚙️</button></div></div>
+   </div><div class="home-wallet"><div>🪙 <strong id="homeGoldCount">100</strong></div><button type="button" id="homeSettings" aria-label="Ses ayarları">⚙️</button></div></div>
    <div class="home-hero">
     <section class="home-arena-card" aria-label="Ana Kule arenası"><div class="home-arena-shield">👑</div><div class="home-arena-sky"><span>🏰</span><span>🏰</span></div><div class="home-arena-ground"><div class="home-arena-tower blue">🏯</div><div class="home-arena-river"></div><div class="home-arena-tower red">🏯</div><div class="home-arena-bridge">▰ ▰ ▰</div></div><div class="home-arena-caption">ANA KULE ARENASI</div></section>
     <section class="home-side-stack"><div class="home-news-panel"><div class="home-news-heading"><strong>📣 HABERLER</strong><span>SON 10 GÜNCELLEME</span></div><div id="homeNewsPreview" class="home-news-preview"></div><button class="home-news-more" id="homeNewsOpen">Tüm haberleri gör ›</button></div>
@@ -2562,7 +2562,7 @@ if(profilePlayerName){
  $('nameChoice').style.display='block';$('modeChoice').style.display='none';
 }
 updateProfileMenuButton();
-function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profilePlayerName||'Oyuncu';const id=$('homePlayerId');if(id)id.textContent=playerId||'—';const t=$('homeTrophyCount');if(t)t.textContent=String(trophies||0);const g=$('homeGoldCount');if(g)g.textContent=String(coins||0);const w=$('homeWins');if(w)w.textContent=String(wins||0);const l=$('homeLosses');if(l)l.textContent=String(losses||0);}
+function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profilePlayerName||'Oyuncu';const id=$('homePlayerId');if(id)id.textContent=playerId||'—';const lv=$('homePlayerLevel');if(lv)lv.textContent=String(currentPlayerLevel());const t=$('homeTrophyCount');if(t)t.textContent=String(trophies||0);const g=$('homeGoldCount');if(g)g.textContent=String(coins||0);const w=$('homeWins');if(w)w.textContent=String(wins||0);const l=$('homeLosses');if(l)l.textContent=String(losses||0);}
 updateHomeHeader();
 
 let gameMode='ai';
