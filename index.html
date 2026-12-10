@@ -251,7 +251,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .home-mode-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .home-mode-button{display:flex;min-width:0;min-height:78px;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 3px;background:linear-gradient(145deg,#1688d5,#07518d);border:1px solid #8bd5ff;border-radius:11px;color:#fff;text-align:center;box-shadow:0 4px 0 #092d55;cursor:pointer}
 .home-mode-button>span{font-size:25px;line-height:1.1}.home-mode-button strong{font-size:10px;line-height:1.15}.home-mode-button small{font-size:7px;color:#dbeafe;line-height:1.2}
-.home-mode-online{background:linear-gradient(145deg,#facc15,#b45309);border-color:#fff0a6;color:#422006}.home-mode-online small{color:#713f12}
+.home-mode-online{background:linear-gradient(145deg,#facc15,#b45309);border-color:#fff0a6;color:#422006}.home-mode-online small{color:#713f12}.home-mode-20{background:linear-gradient(145deg,#9333ea,#581c87);border-color:#d8b4fe;color:#fff;box-shadow:0 4px 0 #3b0764}.home-mode-20 small{color:#f3e8ff}
 .home-mode-locked{background:linear-gradient(145deg,#475569,#1e293b);border-color:#64748b;color:#cbd5e1;box-shadow:0 4px 0 #0f172a;cursor:not-allowed}.home-mode-locked small{color:#94a3b8}
 .home-bottom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0;padding:5px;background:#0b1e3a;border:1px solid #4776aa;border-radius:12px;flex-shrink:0}
 .home-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 1px;border:1px solid #345c8a;border-radius:8px;background:linear-gradient(145deg,#1e4e87,#10284b);color:#fff;font-size:9px;font-weight:bold;cursor:pointer}.home-bottom-nav button span{font-size:20px}
@@ -858,7 +858,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button class="home-mode-button" id="chooseAI"><span>🤖</span><strong>YZ'ye Karşı</strong><small>Bilgisayara karşı savaş</small></button>
     <button class="home-mode-button home-mode-online" id="chooseOnline"><span>🌐</span><strong>Online</strong><small>Diğer oyuncularla savaş</small></button>
     <button class="home-mode-button" id="chooseLocalDuel"><span>👥</span><strong>2 Kişilik</strong><small>Aynı cihazda oyna</small></button>
-    <button class="home-mode-button home-mode-locked" type="button" disabled><span>🔒</span><strong>2x İksir</strong><small>Yakında</small></button>
+    <button class="home-mode-button home-mode-20" id="choose20Elixir" type="button"><span>💧</span><strong>20 İksir</strong><small>Maksimum 20 iksir</small></button>
    </div></section>
    <div class="home-bottom-nav"><button id="homeNavMarket"><span>🛒</span>Market</button><button id="homeNavDeck"><span>🃏</span>Deste</button><button id="homeNavBattle"><span>⚔️</span>Savaş</button><button id="homeNavFriends"><span>👥</span>Arkadaşlar</button></div>
    <button id="openBoxShop" style="display:none" aria-hidden="true"></button><div hidden aria-hidden="true"><button id="homeDeck"></button><button id="homeMarket"></button><button id="openFriends"></button><button id="openDaily"></button><button id="openAchievements"></button><button id="openEmojiCollection"></button></div>
@@ -2049,7 +2049,7 @@ function updateHud(){
  }
  $('hotseatControls').style.display='none';
  const guestView=onlineRole==='guest'&&onlineStarted;
- $('manaLabel').textContent='🔵 Sen:';$('aiManaLabel').textContent=onlineRole==='host'?'🔴 '+onlineGuestName:guestView?'🔴 '+onlineHostName:'🔴 YZ:';$('manaCap').textContent='/10';$('aiManaCap').textContent='/10';
+ $('manaLabel').textContent='🔵 Sen:';$('aiManaLabel').textContent=onlineRole==='host'?'🔴 '+onlineGuestName:guestView?'🔴 '+onlineHostName:'🔴 YZ:';const manaCapText='/'+currentManaCap();$('manaCap').textContent=manaCapText;$('aiManaCap').textContent=manaCapText;
  $('pname').textContent=guestView?onlineGuestName:pName;
  $('opponentLabel').textContent=onlineRole==='host'?onlineGuestName:guestView?onlineHostName:'YAPAY ZEKÂ';
  $('mana').textContent=(guestView?aiMana:mana).toFixed(1);
@@ -2490,7 +2490,7 @@ function updateUnits(dt){
   }
   if(specs[u.k].pump){
    u.pumpCd=(u.pumpCd??specs[u.k].rate)-dt;
-   if(u.pumpCd<=0){if(u.team==='p')mana=Math.min(10,mana+1);else aiMana=Math.min(10,aiMana+1);u.pumpCd=specs[u.k].rate;effects.push({x:u.x,y:u.y-24,life:.55,spell:'pump'});}
+   if(u.pumpCd<=0){if(u.team==='p')mana=Math.min(currentManaCap(),mana+1);else aiMana=Math.min(currentManaCap(),aiMana+1);u.pumpCd=specs[u.k].rate;effects.push({x:u.x,y:u.y-24,life:.55,spell:'pump'});}
    continue;
   }
   if(specs[u.k].coffeeAura){
@@ -3103,7 +3103,7 @@ function startMatch(){
  makeTowers();over=false;matchResult='';aiTimer=2.7;last=0;
  showOpponentDeckReveal(aiDeck);
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
- $('welcome').style.display='none';$('hint').textContent='Kartları elinden arenaya sürükleyip bırak. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
+ $('welcome').style.display='none';$('hint').textContent=(gameMode==='elixir20'?'💧 20 İKSİR MODU · Maksimum 20 iksir. Dolum hızı normal modla aynı. ':'')+'Kartları elinden arenaya sürükleyip bırak. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
  $('msg').textContent='Savaş başladı! Üç kuleyi koru.';
  playSound('drop');renderHand();renderBattleEmotes();updateHud();
 }
@@ -3184,8 +3184,9 @@ function update(dt){
    else{finishMatch(winner,'Süre bitti.');return;}
   }else{finishMatch('draw','Uzatma da bitti.');return;}
  }
- mana=Math.min(10,mana+dt*(suddenDeath?.63:.42));
- aiMana=Math.min(10,aiMana+dt*(suddenDeath?.63:.42));
+ const manaCapNow=currentManaCap();
+ mana=Math.min(manaCapNow,mana+dt*(suddenDeath?.63:.42));
+ aiMana=Math.min(manaCapNow,aiMana+dt*(suddenDeath?.63:.42));
  if(!onlineRole&&!hotseatMode){aiTimer-=dt;if(aiTimer<=0){aiPlay();aiTimer=(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1;}}
  const beforeP=livingTowers('p').length,beforeE=livingTowers('e').length;
  updateUnits(dt);updateDeployAndProjectiles(dt);updateCoffeeZones(dt);updateSpecialSpells(dt);updateTowers(dt);updateArrows(dt);
@@ -3563,7 +3564,9 @@ function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profi
 updateHomeHeader();
 
 let gameMode='ai';
+function currentManaCap(){return gameMode==='elixir20'&&!hotseatMode&&!onlineRole?20:10;}
 $('chooseAI').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
+$('choose20Elixir').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;$('hotseatControls').style.display='none';gameMode='elixir20';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
 $('chooseLocalDuel').onclick=()=>{
  closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
  $('app').classList.remove('hotseat-active');
