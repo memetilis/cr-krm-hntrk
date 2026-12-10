@@ -103,6 +103,7 @@ body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif}
 .opponent-reveal-card small{color:#fde68a;font-size:7px}
 .opponent-deck-reveal-panel p{margin:9px 0 0;color:#e2e8f0;font-size:11px}
 .opponent-deck-reveal-panel p strong{color:#facc15;font-size:19px}
+.elixir-difficulty{width:min(100%,430px);margin:0 auto;text-align:center;padding:8px 2px}.elixir-difficulty h2{margin:0 0 7px;color:#facc15;font-size:21px}.elixir-difficulty>p{margin:6px 0 13px;color:#cbd5e1;font-size:12px;line-height:1.45}.elixir-difficulty-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.elixir-difficulty-button{display:flex;min-width:0;min-height:100px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 5px;border:2px solid #64748b;border-radius:12px;background:linear-gradient(145deg,#334155,#172337);color:#fff;cursor:pointer}.elixir-difficulty-button strong{font-size:14px}.elixir-difficulty-button span{font-size:11px;color:#fde68a;line-height:1.3}.elixir-difficulty-button small{font-size:9px;color:#cbd5e1;line-height:1.3}.elixir-difficulty-button.easy{border-color:#86efac;background:linear-gradient(145deg,#166534,#14532d)}.elixir-difficulty-button.normal{border-color:#93c5fd;background:linear-gradient(145deg,#1d4ed8,#1e3a8a)}.elixir-difficulty-button.hard{border-color:#fca5a5;background:linear-gradient(145deg,#b91c1c,#7f1d1d)}.elixir-difficulty-button:active{transform:translateY(2px)}.elixir-difficulty-back{width:100%;margin-top:8px}@media(max-width:380px){.elixir-difficulty-grid{gap:5px}.elixir-difficulty-button{min-height:92px;padding:7px 3px}.elixir-difficulty-button strong{font-size:12px}.elixir-difficulty-button span{font-size:10px}.elixir-difficulty-button small{font-size:8px}}
 
 .emote-bubble{position:absolute;left:10px;top:10px;z-index:3;display:none;align-items:center;gap:8px;max-width:80%;padding:7px 11px;background:#f8fafc;color:#172033;border:2px solid #facc15;border-radius:13px;box-shadow:0 5px 18px #0009;font-size:12px;font-weight:bold;pointer-events:none}
 .emote-bubble.show{display:flex;animation:emoteIn .18s ease-out}
@@ -1041,6 +1042,16 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <button class="start" id="begin" disabled>8 KART SEÇMELİSİN</button>
    <button class="action" id="backToModes" style="margin-top:8px">← Oyun moduna dön</button>
   </div>
+  <div id="elixirDifficultyChoice" class="elixir-difficulty" style="display:none">
+   <h2>💧 20 İKSİR · YZ ZORLUĞU</h2>
+   <p>Maç başlamadan önce yapay zekânın zorluğunu seç. Ödüller galibiyet aldığında verilir.</p>
+   <div class="elixir-difficulty-grid">
+    <button type="button" class="elixir-difficulty-button easy" id="elixirDifficultyEasy"><strong>🟢 KOLAY</strong><span>+10 kupa</span><span>+20 altın</span><small>YZ daha yavaş hamle yapar</small></button>
+    <button type="button" class="elixir-difficulty-button normal" id="elixirDifficultyNormal"><strong>🔵 NORMAL</strong><span>+30 kupa</span><span>+100 altın</span><small>Dengeli zorluk</small></button>
+    <button type="button" class="elixir-difficulty-button hard" id="elixirDifficultyHard"><strong>🔴 ZOR</strong><span>+60 kupa</span><span>+200 altın</span><small>YZ daha hızlı hamle yapar</small></button>
+   </div>
+   <button type="button" class="action elixir-difficulty-back" id="elixirDifficultyBack">← Deste seçimine dön</button>
+  </div>
  </div>
 </div>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -1634,6 +1645,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'💧',title:'20 İksir modu yenilendi',detail:'İksir dolumu 2 kat hızlandı. Maç öncesi YZ zorluğunu seç: Kolay +10 kupa ve +20 altın, Normal +30 kupa ve +100 altın, Zor +60 kupa ve +200 altın (galibiyet ödülleri).'},
  {icon:'👸',title:'Kule birliği Küçük Prenses oldu',detail:'Sağ ve sol kulelerdeki birlik artık Küçük Prenses. Normal ok atar; düşmanları elektriklemez veya sersemletmez.'},
  {icon:'⚔️',title:'Kule ve kart savaş mekaniği güncellendi',detail:'Kule birliği yalnızca sağ ve sol kulelere takılır. Kartlar sürükle-bırak ile oynanabilir; maçtan önce rakip destesi 5 saniye görünür. Elektro Büyücü ve Buz Golemi eklendi; Ertuğrul 2 kare geri iter; Muz Kulesi 2 Binici vuruşunda yıkılır; Kuduzlar 2,7 iksir ve 4 birlik oldu.'},
  {icon:'👸',title:'Küçük Prenses kule birliği',detail:'Market fiyatı 100 altın. Oyuncunun sağ ve sol kulelerine 500 canlı Küçük Prenses takılır. Normal ok atar; elektrik veya sersemletme etkisi yoktur.'},
@@ -2505,7 +2517,8 @@ function updateUnits(dt){
    continue;
   }
   if(specs[u.k].pump){
-   u.pumpCd=(u.pumpCd??specs[u.k].rate)-dt;
+   const pumpSpeed=currentElixirSpeedMultiplier();
+   u.pumpCd=(u.pumpCd??specs[u.k].rate)-dt*pumpSpeed;
    if(u.pumpCd<=0){if(u.team==='p')mana=Math.min(currentManaCap(),mana+1);else aiMana=Math.min(currentManaCap(),aiMana+1);u.pumpCd=specs[u.k].rate;effects.push({x:u.x,y:u.y-24,life:.55,spell:'pump'});}
    continue;
   }
@@ -2729,7 +2742,8 @@ function aiPlay(){
   if(specs[k].kind==='unit'&&playerUnits.length===0)score+=.7;
   return {k,score};
  }).sort((a,b)=>b.score-a.score);
- const k=scores[0].k;aiMana=Math.max(0,aiMana-cardCost(k,'e'));
+ const k=level===0?choices[Math.floor(Math.random()*choices.length)]:scores[0].k;
+ aiMana=Math.max(0,aiMana-cardCost(k,'e'));
  if(specs[k].kind==='spell'){
   if(['fireball','lightning','poison','freeze','arrows','graveyard','log','zap','rocket','coffeeSpell'].includes(k))cast(k,center.x,center.y,'e');
   else if(k==='runner'){const ally=aiUnits[0];cast(k,ally?ally.x:laneXs[1],ally?ally.y:520,'e');}
@@ -3116,10 +3130,10 @@ function startMatch(){
  playerHand=playerDeck.slice(0,4);playerQueue=playerDeck.slice(4);selected='';playerCardCosts={};aiCardCosts={};if(playerDeck.includes('ertugrul'))cardCost('ertugrul','p');if(aiDeck.includes('ertugrul'))cardCost('ertugrul','e');rollingLogs=[];rocketStrikes=[];coffeeZones=[];runnerZones=[];
  aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);aiMana=5;graveyardZones=[];lastPlayedCard='';aiLastPlayedCard='';
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];mana=5;aiMana=5;matchTime=120;suddenDeath=false;
- makeTowers();over=false;matchResult='';aiTimer=2.7;last=0;
+ makeTowers();over=false;matchResult='';aiTimer=gameMode==='elixir20'?(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1:2.7;last=0;
  showOpponentDeckReveal(aiDeck);
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
- $('welcome').style.display='none';$('hint').textContent=(gameMode==='elixir20'?'💧 20 İKSİR MODU · Maksimum 20 iksir. Dolum hızı normal modla aynı. ':'')+'Kartları elinden arenaya sürükleyip bırak. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
+ $('welcome').style.display='none';$('hint').textContent=(gameMode==='elixir20'?'💧 20 İKSİR MODU · Maksimum 20 iksir, dolum 2 kat hızlı. YZ: '+['Kolay','Normal','Zor'][level]+'. ':'')+'Kartları elinden arenaya sürükleyip bırak. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
  $('msg').textContent='Savaş başladı! Üç kuleyi koru.';
  playSound('drop');renderHand();renderBattleEmotes();updateHud();
 }
@@ -3131,7 +3145,13 @@ function finishMatch(result,reason){
   $('again').textContent='↩ Menüye dön';
   updateHud();return;
  }
- if(result==='win'){playSound('win');if(!noTrophyMatch)trophies+=30;coins+=100;wins++;$('msg').textContent='🏆 '+pName+' kazandı! '+(noTrophyMatch?'Kupalar değişmedi.':'+30 kupa.')+' +100 altın. '+reason;}
+ if(result==='win'){
+  playSound('win');
+  const winRewards=gameMode==='elixir20'?[{trophies:10,coins:20},{trophies:30,coins:100},{trophies:60,coins:200}][Math.max(0,Math.min(2,level))]:{trophies:30,coins:100};
+  if(!noTrophyMatch)trophies+=winRewards.trophies;
+  coins+=winRewards.coins;wins++;
+  $('msg').textContent='🏆 '+pName+' kazandı! '+(noTrophyMatch?'Kupalar değişmedi.':'+'+winRewards.trophies+' kupa.')+' +'+winRewards.coins+' altın. '+reason;
+ }
  else if(result==='loss'){playSound('loss');if(!noTrophyMatch)trophies=Math.max(0,trophies-12);coins+=25;losses++;$('msg').textContent=(onlineRole==='host'?'🔴 '+onlineGuestName+' kazandı.':onlineRole==='guest'?'🔵 '+onlineHostName+' kazandı.':'🤖 Yapay zekâ kazandı.')+' '+(noTrophyMatch?'Kupalar değişmedi.':'-12 kupa.')+' +25 altın. '+reason;}
  else{if(!noTrophyMatch)trophies+=5;coins+=40;$('msg').textContent='🤝 Berabere! '+(noTrophyMatch?'Kupalar değişmedi.':'+5 kupa.')+' +40 altın. '+reason;}
  recordProgress('matches',1);
@@ -3200,9 +3220,9 @@ function update(dt){
    else{finishMatch(winner,'Süre bitti.');return;}
   }else{finishMatch('draw','Uzatma da bitti.');return;}
  }
- const manaCapNow=currentManaCap();
- mana=Math.min(manaCapNow,mana+dt*(suddenDeath?.63:.42));
- aiMana=Math.min(manaCapNow,aiMana+dt*(suddenDeath?.63:.42));
+ const manaCapNow=currentManaCap(),elixirSpeed=currentElixirSpeedMultiplier();
+ mana=Math.min(manaCapNow,mana+dt*(suddenDeath?.63:.42)*elixirSpeed);
+ aiMana=Math.min(manaCapNow,aiMana+dt*(suddenDeath?.63:.42)*elixirSpeed);
  if(!onlineRole&&!hotseatMode){aiTimer-=dt;if(aiTimer<=0){aiPlay();aiTimer=(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1;}}
  const beforeP=livingTowers('p').length,beforeE=livingTowers('e').length;
  updateUnits(dt);updateDeployAndProjectiles(dt);updateCoffeeZones(dt);updateSpecialSpells(dt);updateTowers(dt);updateArrows(dt);
@@ -3607,11 +3627,21 @@ function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profi
 updateHomeHeader();
 
 let gameMode='ai';
+let elixir20DifficultyChosen=false;
 function currentManaCap(){return gameMode==='elixir20'&&!hotseatMode&&!onlineRole?20:10;}
-$('chooseAI').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
-$('choose20Elixir').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;$('hotseatControls').style.display='none';gameMode='elixir20';sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
+function currentElixirSpeedMultiplier(){return gameMode==='elixir20'&&!hotseatMode&&!onlineRole?2:1;}
+function chooseElixir20Difficulty(value){
+ if(gameMode!=='elixir20'||!['easy','normal','hard'].includes(value))return;
+ level=value==='easy'?0:value==='normal'?1:2;
+ elixir20DifficultyChosen=true;
+ $('mode').textContent='YZ: '+['Kolay','Normal','Zor'][level];
+ $('elixirDifficultyChoice').style.display='none';
+ startMatch();
+}
+$('chooseAI').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';elixir20DifficultyChosen=false;sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
+$('choose20Elixir').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;$('hotseatControls').style.display='none';gameMode='elixir20';elixir20DifficultyChosen=false;sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';$('elixirDifficultyChoice').style.display='none';renderPicker();});};
 $('chooseLocalDuel').onclick=()=>{
- closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
+ gameMode='ai';elixir20DifficultyChosen=false;closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
  $('app').classList.remove('hotseat-active');
  $('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';
  $('emojiChoice').style.display='none';$('battleEmotes').style.display='none';$('emoteBubble').classList.remove('show');
@@ -3623,7 +3653,7 @@ $('chooseLocalDuel').onclick=()=>{
  $('backToModes').textContent='← Oyun moduna dön';renderPicker();
 };
 $('chooseOnline').onclick=()=>{
- closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;
+ elixir20DifficultyChosen=false;closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;
  deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];customOpponentUnlocked=false;
  openEmojiPicker(()=>{
   $('deckSetup').style.display='block';$('onlineDeckStatus').style.display='none';$('onlineNamePanel').style.display='none';
@@ -3744,9 +3774,16 @@ function continueDeckSelection(){
   deckPickerTarget='player';
  }
  if(deckPickerTarget==='player'&&!sandboxMode&&!onlineFlow&&!localDuelFlow){savedDeck=pickedDeck.slice();saveProfile();}
+ if(gameMode==='elixir20'&&!elixir20DifficultyChosen){
+  $('deckSetup').style.display='none';$('elixirDifficultyChoice').style.display='block';return;
+ }
  startMatch();
 }
 $('begin').onclick=continueDeckSelection;
+$('elixirDifficultyEasy').onclick=()=>chooseElixir20Difficulty('easy');
+$('elixirDifficultyNormal').onclick=()=>chooseElixir20Difficulty('normal');
+$('elixirDifficultyHard').onclick=()=>chooseElixir20Difficulty('hard');
+$('elixirDifficultyBack').onclick=()=>{$('elixirDifficultyChoice').style.display='none';$('deckSetup').style.display='block';};
 $('sandboxRun').onclick=()=>{
  sandboxRunning=!sandboxRunning;
  $('sandboxRun').textContent=sandboxRunning?'⏸ DURDUR':'▶ BAŞLAT';
@@ -3789,6 +3826,7 @@ $('again').onclick=()=>{
  });
 };
 $('mode').onclick=()=>{
+ if(gameMode==='elixir20'){ $('msg').textContent='20 İksir modunda YZ zorluğu maç başlamadan önce seçilir.';return; }
  level=(level+1)%3;
  $('mode').textContent='YZ: '+['Kolay','Normal','Zor'][level];
 };
