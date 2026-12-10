@@ -527,6 +527,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 
 /* Kule Birliği market teklifi */
 .tower-troop-offer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;padding:6px 8px;border:1px solid #22d3ee;border-radius:9px;background:linear-gradient(100deg,#164e63,#172554)}
+.goblin-queen-offer{border-color:#a3e635;background:linear-gradient(100deg,#365314,#14532d)}.goblin-queen-offer .tower-troop-offer-info>span{border-color:#bef264;background:#1a2e05}.goblin-queen-offer .tower-troop-offer-info strong{color:#ecfccb}.goblin-queen-offer .tower-troop-offer-info small{color:#d9f99d}#buyGoblinQueen{flex:0 0 auto;padding:7px 9px;border:1px solid #d9f99d;border-radius:7px;background:linear-gradient(145deg,#65a30d,#3f6212);color:#f7fee7;font-size:8px;font-weight:900}#buyGoblinQueen:disabled{opacity:.6;filter:saturate(.65)}
 .tower-troop-offer-info{display:flex;align-items:center;gap:7px;min-width:0}
 .tower-troop-offer-info>span{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:1px solid #67e8f9;border-radius:8px;background:#083344;font-size:20px}
 .tower-troop-offer-info>div{display:flex;min-width:0;flex-direction:column;gap:2px}
@@ -541,6 +542,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  .tower-troop-offer-info strong{font-size:8px}
  .tower-troop-offer-info small{font-size:6px}
  #buyTowerTroop{padding:6px 6px;font-size:7px}
+ #buyGoblinQueen{padding:6px 6px;font-size:7px}
 }
 @media(max-height:700px) and (max-width:600px){
  .tower-troop-offer{padding:3px 5px}
@@ -986,6 +988,10 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <div class="tower-troop-offer-info"><span>👸</span><div><strong>KÜÇÜK PRENSES</strong><small>Sağ/sol kulelerde · 500 can · Normal ok atışı</small></div></div>
     <button type="button" id="buyTowerTroop">100 🪙 SATIN AL</button>
    </div>
+   <div class="tower-troop-offer goblin-queen-offer">
+    <div class="tower-troop-offer-info"><span>👑</span><div><strong>GOBLİN KRALİÇE · ANA KULE ZIRHI</strong><small>Ana Kule 1500 can + 50 zırh · Açılınca 10 Goblin Bebek, her 20 sn tekrar</small></div></div>
+    <button type="button" id="buyGoblinQueen">500 🪙 SATIN AL</button>
+   </div>
    <div class="market-details-title">KUTU BİLGİLERİ</div>
    <div class="market-details-grid">
     <article class="market-detail-card market-wood-detail"><strong>📦 TAHTA KUTU</strong><p><b>Fiyat:</b> 100 altın<br><b>İçerik:</b> 1 kart<br>Yeni kart veya tekrar kart çıkabilir.</p></article>
@@ -1110,11 +1116,12 @@ const specs={
  iceGolem:{name:'Buz Golemi',icon:'🧊',cost:2,hp:720,dmg:42,range:25,speed:25,rate:1.6,r:21,kind:'unit',deploy:.8},
  goblinCage:{name:'Goblin Kafesi',icon:'🔒',cost:4,hp:820,dmg:0,range:0,speed:0,rate:0,r:22,kind:'unit',building:true,cage:true,deploy:.75},
  goblinBrawler:{name:'Goblin Dövüşçüsü',icon:'👹',cost:0,hp:233,dmg:78,range:27,speed:43,rate:1.15,r:17,kind:'unit',deploy:.15},
+ goblinBaby:{name:'Goblin Bebek',icon:'👶',cost:0,hp:56,dmg:30,range:22,speed:72,rate:.72,r:8,kind:'unit',deploy:.14},
  ertugrul:{name:'ERTUĞRUL',icon:'🖕',cost:6,hp:316,dmg:270,range:26,speed:35,rate:.7,r:19,kind:'unit',deploy:3},
  runner:{name:'Koşturucu',icon:'💨',cost:3,kind:'spell',range:33,duration:3,buffDuration:5},
 
 };
-const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','goblinBrawler'].includes(k));
+const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','goblinBrawler','goblinBaby'].includes(k));
 const sandboxCards=[...allCards];
 const cardInfoNotes={
  knight:'Yakındaki düşman kara birliklerine kılıcıyla saldırır. Dengeli canı, hasarı ve hızı vardır.',
@@ -1214,8 +1221,23 @@ let onlineFlow=false,onlineNameStep=false,onlineLocalDeck=[],onlineLocalName='',
 let sandboxMode=null,sandboxRunning=false,sandboxSide='p',sandboxPlacementId=0,noTrophyMatch=false;
 let sandboxSoloDeck=[],sandboxFriendDeck=[],sandboxEnemyDeck=[];
 let playerDeck=[],playerHand=[],playerQueue=[],selected='',lastPlayedCard='';
-const defaultAiDeck=['golem','cafe','kahveci','coffeeSpell','coffeeSpirit','ertugrul','runner','rocket'];
+const defaultAiDeck=['knight','archer','giant','miniPekka','fireball','arrows','skeleton','cannon'];
 let aiDeck=defaultAiDeck.slice();
+const forbiddenAiCards=new Set(['ertugrul','golem','kahveci','coffeeSpell','coffeeSpirit','runner','rocket','cafe']);
+let lastAiDeckSignature='';
+try{lastAiDeckSignature=localStorage.getItem('royalAI_last_ai_deck')||'';}catch(e){}
+function generateFreshAiDeck(){
+ const pool=allCards.filter(k=>!forbiddenAiCards.has(k));
+ if(pool.length<8)throw new Error('YZ için yeterli kart bulunamadı.');
+ for(let attempt=0;attempt<100;attempt++){
+  const shuffled=pool.slice();
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+  const deck=shuffled.slice(0,8),signature=deck.slice().sort().join('|');
+  if(signature!==lastAiDeckSignature){lastAiDeckSignature=signature;try{localStorage.setItem('royalAI_last_ai_deck',signature);}catch(e){}return deck;}
+ }
+ const fallback=pool.slice(0,8);[fallback[0],fallback[1]]=[fallback[1],fallback[0]];
+ const signature=fallback.slice().sort().join('|');lastAiDeckSignature=signature;try{localStorage.setItem('royalAI_last_ai_deck',signature);}catch(e){}return fallback;
+}
 let aiHand=[],aiQueue=[],aiMana=5;
 let units=[],towers=[],arrows=[],projectiles=[],deployments=[],effects=[],graveyardZones=[],rollingLogs=[],rocketStrikes=[],coffeeZones=[],runnerZones=[];
 let mana=5,pName='Oyuncu',over=true,level=1,aiTimer=2.7,last=0;
@@ -1230,7 +1252,7 @@ const arenaThemes=[
  {name:'Gece',grass:'#34415f',water:'#1e3a8a',bridge:'#8063b4',level:5}
 ];
 let trophies=0,coins=100,wins=0,losses=0,cardLevels={},upgradeTarget='';
-let towerTroopOwned=false;
+let towerTroopOwned=false,goblinQueenOwned=false;
 const starterCards=['knight','archer','giant','miniPekka','fireball','arrows','skeleton','cannon'];
 let savedDeck=starterCards.slice();
 const emojiCatalog=[
@@ -1296,6 +1318,7 @@ try{
  cardLevels=saved.cardLevels&&typeof saved.cardLevels==='object'?saved.cardLevels:{};
  cardCopies=saved.cardCopies&&typeof saved.cardCopies==='object'?saved.cardCopies:{};
  towerTroopOwned=saved.towerTroopOwned===true;
+ goblinQueenOwned=saved.goblinQueenOwned===true;
  profilePlayerName=typeof saved.playerName==='string'?saved.playerName.trim().slice(0,16):'';
  nameChangeUsed=saved.nameChangeUsed===true;
  playerId=typeof saved.playerId==='string'?saved.playerId:'';
@@ -1324,7 +1347,7 @@ try{
 function persistPlayerName(name){
  try{localStorage.setItem('royalAIPlayerName',String(name||'').trim().slice(0,16));}catch(e){}
 }
-function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerDeck:savedDeck,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestIds,dailyQuestProgress,dailyQuestClaimed,towerTroopOwned}))}catch(e){}}
+function saveProfile(){try{localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerDeck:savedDeck,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestIds,dailyQuestProgress,dailyQuestClaimed,towerTroopOwned,goblinQueenOwned}))}catch(e){}}
 function localDayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function makePlayerId(){
  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';
@@ -1645,7 +1668,8 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
- {icon:'💧',title:'20 İksir modu yenilendi',detail:'İksir dolumu 2 kat hızlandı. Maç öncesi YZ zorluğunu seç: Kolay +10 kupa ve +20 altın, Normal +30 kupa ve +100 altın, Zor +60 kupa ve +200 altın (galibiyet ödülleri).'},
+ {icon:'👑',title:'Goblin Kraliçe Ana Kule zırhı ve yeni YZ desteleri',detail:'Ana Kule normalde 1800 canla başlar. 500 altınlık Goblin Kraliçe alındığında Ana Kule 1500 can ve 50 zırhla başlar; açılınca 10 Goblin Bebek çıkarır ve yıkılana kadar her 20 saniyede bir tekrarlar. YZ her maç farklı bir deste kullanır ve eski sabit destesini kullanmaz.'},
+ {icon:'💧',title:'20 İksir modu yenilendi',detail:'İksir dolumu 2 kat hızlandı. Maç öncesi YZ zorluğunu seç: Kolay +10 kupa ve +20 altın, Normal +30 kupa ve +100 altın, Zor +60 kupa ve +200 altın (galibiyet ödülleri).'}
  {icon:'👸',title:'Kule birliği Küçük Prenses oldu',detail:'Sağ ve sol kulelerdeki birlik artık Küçük Prenses. Normal ok atar; düşmanları elektriklemez veya sersemletmez.'},
  {icon:'⚔️',title:'Kule ve kart savaş mekaniği güncellendi',detail:'Kule birliği yalnızca sağ ve sol kulelere takılır. Kartlar sürükle-bırak ile oynanabilir; maçtan önce rakip destesi 5 saniye görünür. Elektro Büyücü ve Buz Golemi eklendi; Ertuğrul 2 kare geri iter; Muz Kulesi 2 Binici vuruşunda yıkılır; Kuduzlar 2,7 iksir ve 4 birlik oldu.'},
  {icon:'👸',title:'Küçük Prenses kule birliği',detail:'Market fiyatı 100 altın. Oyuncunun sağ ve sol kulelerine 500 canlı Küçük Prenses takılır. Normal ok atar; elektrik veya sersemletme etkisi yoktur.'},
@@ -1821,6 +1845,8 @@ function refreshBoxShop(){
  Object.entries(prices).forEach(([id,price])=>{const button=$(id);if(button)button.disabled=coins<price;});
  const troopButton=$('buyTowerTroop');
  if(troopButton){troopButton.disabled=towerTroopOwned||coins<100;troopButton.textContent=towerTroopOwned?'✅ KULLANIMDA':'100 🪙 SATIN AL';}
+ const queenButton=$('buyGoblinQueen');
+ if(queenButton){queenButton.disabled=goblinQueenOwned||coins<500;queenButton.textContent=goblinQueenOwned?'✅ KULLANIMDA':'500 🪙 SATIN AL';}
  const locked=allCards.filter(k=>!unlockedCards.includes(k));
  if($('legendaryBox'))$('legendaryBox').disabled=coins<350||locked.length<4;
 }
@@ -1879,10 +1905,12 @@ function openCardBox(boxType){
 function makeTowers(){
  towers=[];
  if(sandboxMode){return;}
+ const playerQueenActive=goblinQueenOwned&&!hotseatMode&&!onlineRole;
  laneXs.forEach((x,lane)=>{
   if(lane===1){
-   towers.push({team:'e',lane,x,y:54,hp:1120,maxHp:1120,cooldown:.45,range:190,kind:'king',active:false});
-   towers.push({team:'p',lane,x,y:646,hp:1120,maxHp:1120,cooldown:.45,range:190,kind:'king',active:false});
+   towers.push({team:'e',lane,x,y:54,hp:1800,maxHp:1800,cooldown:.45,range:190,kind:'king',active:false});
+   const playerKingHp=playerQueenActive?1500:1800;
+   towers.push({team:'p',lane,x,y:646,hp:playerKingHp,maxHp:playerKingHp,cooldown:.45,range:190,kind:'king',active:false,goblinQueen:playerQueenActive,goblinQueenHp:playerQueenActive?50:0,goblinQueenMaxHp:50,goblinSpawnTimer:20});
   }else{
    towers.push({team:'e',lane,x,y:105,hp:760,maxHp:760,cooldown:.4,range:172,kind:'side',active:true});
    towers.push({team:'p',lane,x,y:595,hp:760,maxHp:760,cooldown:.4,range:172,kind:'side',active:true});
@@ -2235,6 +2263,13 @@ function nearestTower(u){
  return candidates.slice().sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
 }
 
+function spawnGoblinQueenBabies(tower){
+ if(!tower||tower.kind!=='king'||!tower.goblinQueen||tower.hp<=0)return;
+ const y=tower.team==='p'?tower.y-58:tower.y+58;
+ spawn('goblinBaby',tower.team,tower.x,y,10);
+ effects.push({x:tower.x,y,life:.65,spell:'goblinQueenWave',team:tower.team});
+ playSound('spawn');
+}
 function releaseGoblinCage(cage){
  if(!cage||cage.released)return;
  cage.released=true;cage.hp=0;
@@ -2249,6 +2284,15 @@ function applyDamage(target,amount,source=null){
  if(target.k==='bananaTower'&&source?.k==='hogRider'){
   target.hogHitsTaken=(target.hogHitsTaken||0)+1;
   if(target.hogHitsTaken>=2)amount=Math.max(amount,target.hp);
+ }
+ if(target.kind==='king'&&amount>0&&!target.active){
+  target.active=true;target.openAnim=1.15;effects.push({x:target.x,y:target.y,life:.85,spell:'kingOpen'});
+  if(target.goblinQueen){spawnGoblinQueenBabies(target);target.goblinSpawnTimer=20;}
+ }
+ if(target.kind==='king'&&target.goblinQueenHp>0&&amount>0){
+  const absorbed=Math.min(target.goblinQueenHp,amount);target.goblinQueenHp-=absorbed;amount-=absorbed;
+  if(target.goblinQueenHp<=0){target.goblinQueenHp=0;effects.push({x:target.x,y:target.y-24,life:.35,spell:'hit'});}
+  if(amount<=0)return;
  }
  if(target.troopHp>0&&amount>0){
   const absorbed=Math.min(target.troopHp,amount);
@@ -2270,7 +2314,6 @@ function applyDamage(target,amount,source=null){
   if(target.k==='golem'&&!target.didSplit){target.didSplit=true;spawn('golemite',target.team,target.x-10,target.y,2);}
   if(target.k==='goblinCage')releaseGoblinCage(target);
  }
- if(target.kind==='king'&&before>target.hp&&!target.active){target.active=true;target.openAnim=1.15;effects.push({x:target.x,y:target.y,life:.85,spell:'kingOpen'});}
  if(target.kind&&before>0&&target.hp<=0){playSound('tower');effects.push({x:target.x,y:target.y,life:1.1,spell:'towerfall',team:target.team});}
 }
 function cast(k,x,y,team){
@@ -2675,6 +2718,10 @@ function updateTowers(dt){
   if(t.hp<=0)continue;
   if(t.kind==='king'&&!t.active)continue;
   t.openAnim=Math.max(0,(t.openAnim||0)-dt);
+  if(t.kind==='king'&&t.goblinQueen){
+   t.goblinSpawnTimer=(t.goblinSpawnTimer??20)-dt;
+   if(t.goblinSpawnTimer<=0){spawnGoblinQueenBabies(t);t.goblinSpawnTimer=20;}
+  }
   const targets=units.filter(u=>u.team!==t.team&&u.hp>0&&Math.hypot(u.x-t.x,u.y-t.y)<=t.range);
   if(t.troopHp>0){
    t.troopIdle=(t.troopIdle||0)+dt;
@@ -3130,6 +3177,7 @@ function startMatch(){
  playerHand=playerDeck.slice(0,4);playerQueue=playerDeck.slice(4);selected='';playerCardCosts={};aiCardCosts={};if(playerDeck.includes('ertugrul'))cardCost('ertugrul','p');if(aiDeck.includes('ertugrul'))cardCost('ertugrul','e');rollingLogs=[];rocketStrikes=[];coffeeZones=[];runnerZones=[];
  aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);aiMana=5;graveyardZones=[];lastPlayedCard='';aiLastPlayedCard='';
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];mana=5;aiMana=5;matchTime=120;suddenDeath=false;
+ if(!customOpponentUnlocked)aiDeck=generateFreshAiDeck();
  makeTowers();over=false;matchResult='';aiTimer=gameMode==='elixir20'?(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1:2.7;last=0;
  showOpponentDeckReveal(aiDeck);
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
@@ -3282,6 +3330,12 @@ function drawTower(t){
   g.fillStyle='#0f172a';g.fillRect(t.x-25,t.y-17,50,5);
   g.fillStyle='#c4b5fd';g.fillRect(t.x-25,t.y-17,50*Math.max(0,t.troopHp/t.troopMaxHp),5);
   g.fillStyle='#ede9fe';g.font='bold 8px Arial';g.fillText('Küçük Prenses · '+Math.ceil(t.troopHp)+'/500',t.x,t.y-21);
+ }
+ if(t.goblinQueen){
+  g.fillStyle='#365314';g.beginPath();g.arc(t.x,cannonY,12,0,Math.PI*2);g.fill();g.strokeStyle='#bef264';g.lineWidth=2;g.stroke();
+  g.font='bold 15px Arial';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ecfccb';g.fillText(t.goblinQueenHp>0?'👑':'👺',t.x,cannonY+1);
+  g.fillStyle='#0f172a';g.fillRect(t.x-25,t.y-17,50,5);g.fillStyle='#a3e635';g.fillRect(t.x-25,t.y-17,50*Math.max(0,t.goblinQueenHp/t.goblinQueenMaxHp),5);
+  g.fillStyle='#ecfccb';g.font='bold 8px Arial';g.fillText('GOBLİN KRALİÇE · '+Math.ceil(t.goblinQueenHp)+'/50',t.x,t.y-21);
  }
  const badgeY=top+h*.55;
  g.fillStyle='#26364c';g.beginPath();g.moveTo(t.x,badgeY-15);g.lineTo(t.x+18,badgeY-7);g.lineTo(t.x+15,badgeY+12);g.lineTo(t.x,badgeY+20);g.lineTo(t.x-15,badgeY+12);g.lineTo(t.x-18,badgeY-7);g.closePath();g.fill();
@@ -3482,12 +3536,20 @@ function purchaseTowerTroop(){
  saveProfile();profileText();updateHomeHeader();refreshBoxShop();
  $('boxResult').textContent='👸 Küçük Prenses satın alındı! Sıradaki maçta yalnızca sağ ve sol kulelerine takılacak. Ana Kuleye takılmaz; yapay zekâ kullanamaz ve düşmanları elektriklemez.';
 }
+function purchaseGoblinQueen(){
+ if(goblinQueenOwned){$('boxResult').textContent='Goblin Kraliçe zaten satın alındı ve Ana Kuleye takıldı.';return;}
+ if(coins<500){$('boxResult').textContent='Goblin Kraliçe için 500 altın gerekiyor.';return;}
+ coins-=500;goblinQueenOwned=true;
+ saveProfile();profileText();updateHomeHeader();refreshBoxShop();
+ $('boxResult').textContent='👑 Goblin Kraliçe satın alındı! Sıradaki YZ maçında Ana Kulen 1500 can + 50 Kraliçe zırhıyla başlayacak. Ana Kule açılınca 10 Goblin Bebek çıkarır ve kule yıkılana kadar her 20 saniyede tekrar çıkarır.';
+}
 $('woodBox').onclick=()=>openCardBox('wood');
 $('silverBox').onclick=()=>openCardBox('silver');
 $('goldBox').onclick=()=>openCardBox('gold');
 $('diamondBox').onclick=()=>openCardBox('diamond');
 $('legendaryBox').onclick=()=>openCardBox('legendary');
 $('buyTowerTroop').onclick=purchaseTowerTroop;
+$('buyGoblinQueen').onclick=purchaseGoblinQueen;
 const CREATOR_COMMENTS_KEY='royalAI_creator_comments_v1';
 let creatorRemoteComments=null;
 let creatorCommentsUnsubscribe=null;
