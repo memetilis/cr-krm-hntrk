@@ -1669,7 +1669,7 @@ function sendFriendChatMessage(){
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
  {icon:'👑',title:'Goblin Kraliçe Ana Kule zırhı ve yeni YZ desteleri',detail:'Ana Kule normalde 1800 canla başlar. 500 altınlık Goblin Kraliçe alındığında Ana Kule 1500 can ve 50 zırhla başlar; açılınca 10 Goblin Bebek çıkarır ve yıkılana kadar her 20 saniyede bir tekrarlar. YZ her maç farklı bir deste kullanır ve eski sabit destesini kullanmaz.'},
- {icon:'💧',title:'20 İksir modu yenilendi',detail:'İksir dolumu 2 kat hızlandı. Maç öncesi YZ zorluğunu seç: Kolay +10 kupa ve +20 altın, Normal +30 kupa ve +100 altın, Zor +60 kupa ve +200 altın (galibiyet ödülleri).'}
+ {icon:'💧',title:'20 İksir modu yenilendi',detail:'İksir dolumu 2 kat hızlandı. Maç öncesi YZ zorluğunu seç: Kolay +10 kupa ve +20 altın, Normal +30 kupa ve +100 altın, Zor +60 kupa ve +200 altın (galibiyet ödülleri).'},
  {icon:'👸',title:'Kule birliği Küçük Prenses oldu',detail:'Sağ ve sol kulelerdeki birlik artık Küçük Prenses. Normal ok atar; düşmanları elektriklemez veya sersemletmez.'},
  {icon:'⚔️',title:'Kule ve kart savaş mekaniği güncellendi',detail:'Kule birliği yalnızca sağ ve sol kulelere takılır. Kartlar sürükle-bırak ile oynanabilir; maçtan önce rakip destesi 5 saniye görünür. Elektro Büyücü ve Buz Golemi eklendi; Ertuğrul 2 kare geri iter; Muz Kulesi 2 Binici vuruşunda yıkılır; Kuduzlar 2,7 iksir ve 4 birlik oldu.'},
  {icon:'👸',title:'Küçük Prenses kule birliği',detail:'Market fiyatı 100 altın. Oyuncunun sağ ve sol kulelerine 500 canlı Küçük Prenses takılır. Normal ok atar; elektrik veya sersemletme etkisi yoktur.'},
@@ -3172,12 +3172,12 @@ function startMatch(){
  hotseatMode=false;localDuelFlow=false;$('hotseatControls').style.display='none';
  sandboxMode=null;sandboxRunning=false;$('app').classList.remove('sandbox-active');$('sandboxControls').style.display='none';$('nextPreview').style.display='';
  if(pickedDeck.length!==8)return;
+ if(!customOpponentUnlocked)aiDeck=generateFreshAiDeck();
  pName=$('playerName').value.trim()||'Oyuncu';
  playerDeck=pickedDeck.slice();
  playerHand=playerDeck.slice(0,4);playerQueue=playerDeck.slice(4);selected='';playerCardCosts={};aiCardCosts={};if(playerDeck.includes('ertugrul'))cardCost('ertugrul','p');if(aiDeck.includes('ertugrul'))cardCost('ertugrul','e');rollingLogs=[];rocketStrikes=[];coffeeZones=[];runnerZones=[];
  aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);aiMana=5;graveyardZones=[];lastPlayedCard='';aiLastPlayedCard='';
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];mana=5;aiMana=5;matchTime=120;suddenDeath=false;
- if(!customOpponentUnlocked)aiDeck=generateFreshAiDeck();
  makeTowers();over=false;matchResult='';aiTimer=gameMode==='elixir20'?(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1:2.7;last=0;
  showOpponentDeckReveal(aiDeck);
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
