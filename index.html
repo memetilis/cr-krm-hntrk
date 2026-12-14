@@ -2735,6 +2735,14 @@ function updateUnits(dt){
  }
  units=units.filter(u=>u.hp>0);
  resolveUnitCrowding();
+ if(gameMode==='singleBridge'){
+  for(const unit of units){
+   if(specs[unit.k]?.building)continue;
+   if(unit.y>310&&unit.y<405&&Math.abs(unit.x-198)>28){
+    unit.y=unit.team==='p'?405:310;
+   }
+  }
+ }
 }
 function updateDeployAndProjectiles(dt){
  updateDeployments(dt);
