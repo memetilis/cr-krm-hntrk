@@ -1202,7 +1202,7 @@ const cardInfoNotes={
  kahveci:'590 canı ve 157 yakın dövüş hasarı vardır. Kendi çevresindeki en fazla 3 dosta ve 3 düşmana Kafe ile aynı kahve etkisini birer kez, 5 saniyeliğine uygular.',
  coffeeSpell:'5 iksirlik büyüdür. Yere bırakıldığı noktada 2 saniye boyunca Kafe ile aynı kahve etkisini 6 karelik alanda uygular; kahve etkisi birliklerde 5 saniye sürer.',
  coffeeSpirit:'1 iksirlik ruhtur. En yakın birliğe sıçrar; dostsa hız ve saldırı desteği verir, düşmansa yavaşlatır ve verdiği hasarı artırır. Dost birliğe sıçrayabilen ilk ruhtur.',
- ertugrul:'İksir bedeli her maçta 5, 6 veya 7 olarak eşit olasılıkla belirlenir. 316 canı vardır; Mini P.E.K.K.A’nın 105 hasarlı 3 vuruşunda 1 canı kalır, 4. vuruşunda yok olur. 270 hasarı Mini P.E.K.K.A’nın 360 canını tek vuruşta %75 azaltır. Hareket hızı düşürülmüştür; 0,7 saniyede bir vurur ve sahaya çıkması 3 saniye sürer. Kahve etkilerinden muaftır.',
+ ertugrul:'İksir bedeli her maçta 5, 6 veya 7 olarak eşit olasılıkla belirlenir. 316 canı vardır; Mini P.E.K.K.A’nın 105 hasarlı 3 vuruşunda 1 canı kalır, 4. vuruşunda yok olur. 270 hasarı Mini P.E.K.K.A’nın 360 canını tek vuruşta %75 azaltır. Hareket hızı düşürülmüştür; 0,7 saniyede bir vurur ve sahaya çıkması 3 saniye sürer. Vurduğu düşman birliği 2 kare geri iter. Kahve etkilerinden muaftır.',
  runner:'3 iksirlik büyüdür. Yerde 3 saniye kalan ve çapı 3 kare olan alandaki dost birliklerin hareket hızını 5 saniyeliğine +%180 artırır.'
 };
 function formatCardInfoNumber(value){return Number.isInteger(value)?String(value):String(Number(value.toFixed(1))).replace('.',',');}
@@ -1227,25 +1227,37 @@ function showCardInfo(k){
 }
 function closeCardInfo(){$('cardInfoOverlay').style.display='none';}
 function attachCardInfo(button,k){
- button.addEventListener('contextmenu',e=>{e.preventDefault();showCardInfo(k);});
- let pressTimer=null,startX=0,startY=0,longPressed=false;
- const cancelPress=()=>{if(pressTimer!==null){clearTimeout(pressTimer);pressTimer=null;}};
- button.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse')return;
-  cancelPress();longPressed=false;startX=e.clientX;startY=e.clientY;
-  pressTimer=setTimeout(()=>{pressTimer=null;longPressed=true;showCardInfo(k);},560);
- });
- button.addEventListener('pointermove',e=>{
-  if(pressTimer!==null&&Math.hypot(e.clientX-startX,e.clientY-startY)>12)cancelPress();
- });
- button.addEventListener('pointerup',cancelPress);
- button.addEventListener('pointercancel',cancelPress);
- button.addEventListener('pointerleave',cancelPress);
- button.addEventListener('click',e=>{
-  if(longPressed){e.preventDefault();e.stopImmediatePropagation();longPressed=false;}
- },true);
-}
-const laneXs=[66,198,330];
+  button.addEventListener('contextmenu',e=>{e.preventDefault();showCardInfo(k);});
+  let tapCount=0,tapTimer=null,startX=0,startY=0,tapStartedAt=0,tapMoved=false;
+  button.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse')return;
+   startX=e.clientX;startY=e.clientY;tapStartedAt=Date.now();tapMoved=false;
+  });
+  button.addEventListener('pointermove',e=>{
+   if(tapStartedAt&&Math.hypot(e.clientX-startX,e.clientY-startY)>12)tapMoved=true;
+  });
+  button.addEventListener('pointerup',e=>{
+   if(e.pointerType==='mouse'||!tapStartedAt)return;
+   const valid=!tapMoved&&Date.now()-tapStartedAt<450;tapStartedAt=0;
+   if(!valid)return;
+   tapCount++;
+   if(tapTimer!==null)clearTimeout(tapTimer);
+   tapTimer=setTimeout(()=>{tapCount=0;tapTimer=null;},1100);
+   if(tapCount>=3){
+    tapCount=0;if(tapTimer!==null)clearTimeout(tapTimer);tapTimer=null;
+    button.dataset.royalInfoOpened='1';showCardInfo(k);
+   }
+  });
+  const cancelTap=()=>{tapStartedAt=0;tapMoved=true;};
+  button.addEventListener('pointercancel',cancelTap);
+  button.addEventListener('pointerleave',cancelTap);
+  button.addEventListener('click',e=>{
+   if(button.dataset.royalInfoOpened==='1'){
+    delete button.dataset.royalInfoOpened;e.preventDefault();e.stopImmediatePropagation();
+   }
+  },true);
+ }
+ const laneXs=[66,198,330];
 const bridgeXs=[110,286]; // Sol köprü 2 kare sola alındı
 let pickedDeck=[],opponentPickedDeck=[],deckPickerTarget='player',customOpponentUnlocked=false;
 let onlineRole=null,onlinePeer=null,onlineConn=null,onlineConnected=false,onlineStarted=false,onlineHostDeck=[],onlineGuestDeck=[],onlineHostName='Oda Sahibi',onlineGuestName='Rakip',onlineHostReady=false,onlineGuestReady=false,onlineSnapshotTimer=0,onlineSequence=0,onlineLastSequence=0,onlineGuestResultApplied=false;
@@ -2145,25 +2157,26 @@ function updateHud(){
 }
 let activeCardDrag=null,skipCardClickUntil=0,lastCardSelectionWasMouse=false;
 function attachCardDrag(button,k,team){
- button.classList.add('draggable-card');
- button.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'){
-   if(over)return;
-   lastCardSelectionWasMouse=true;
-   selected=k;
-   if(hotseatMode){if(team==='p')hotseatSelectedP=k;else if(team==='e')hotseatSelectedE=k;}
-   document.querySelectorAll('.card').forEach(card=>card.classList.remove('selected'));
-   button.classList.add('selected');
+  if(cardInputMode==='select'){
+   button.addEventListener('click',e=>{
+    if(over||button.disabled)return;
+    e.preventDefault();e.stopImmediatePropagation();selected=k;
+    if(hotseatMode){if(team==='p')hotseatSelectedP=k;else if(team==='e')hotseatSelectedE=k;}
+    document.querySelectorAll('.card').forEach(card=>card.classList.remove('selected'));
+    button.classList.add('selected');
+    $('msg').textContent=hotseatMode?'Kart seçildi. Kendi sahana dokun.':'Kart seçildi. Arenada bırakmak istediğin yere dokun.';
+   },true);
    return;
   }
-  lastCardSelectionWasMouse=false;
-  if(e.button!==undefined&&e.button!==0)return;
-  if(over)return;
-  activeCardDrag={key:k,team,startX:e.clientX,startY:e.clientY,pointerId:e.pointerId,moved:false};
- });
- button.addEventListener('click',e=>{
-  if(Date.now()<skipCardClickUntil){e.preventDefault();e.stopImmediatePropagation();}
- },true);
+  button.classList.add('draggable-card');
+  button.addEventListener('pointerdown',e=>{
+   if(over||(e.button!==undefined&&e.button!==0))return;
+   lastCardSelectionWasMouse=e.pointerType==='mouse';
+   activeCardDrag={key:k,team,startX:e.clientX,startY:e.clientY,pointerId:e.pointerId,moved:false};
+  });
+  button.addEventListener('click',e=>{
+   if(Date.now()<skipCardClickUntil){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
 }
 document.addEventListener('pointermove',e=>{
  if(!activeCardDrag||e.pointerId!==activeCardDrag.pointerId)return;
@@ -2697,7 +2710,7 @@ function updateUnits(dt){
     }else{
      const hitDamage=unitDamage(u);
      applyDamage(info.target,hitDamage,u);
-     if(u.k==='ertugrul'&&!info.isTower&&info.target&&info.target.k&&!specs[info.target.k]?.building&&info.target.hp>0){
+     if(u.k==='ertugrul'&&!info.isTower&&info.target&&info.target.k&&info.target.hp>0){
       const recoilDistance=CELL*2,rx=info.target.x-u.x,ry=info.target.y-u.y,rd=Math.max(1,Math.hypot(rx,ry));
       info.target.x=Math.max(12,Math.min(W-12,info.target.x+rx/rd*recoilDistance));
       info.target.y=Math.max(24,Math.min(H-24,info.target.y+ry/rd*recoilDistance));
@@ -3647,6 +3660,8 @@ document.addEventListener('keydown',event=>{
 });
 $('openDaily').onclick=()=>openProgressPanel('daily');
 $('openAchievements').onclick=()=>openProgressPanel('achievements');
+$('openDailyInline').onclick=()=>openProgressPanel('daily');
+$('openAchievementsInline').onclick=()=>openProgressPanel('achievements');
 $('openFriends').onclick=()=>openProgressPanel('friends');
 $('homeMarket').onclick=$('homeNavMarket').onclick=openBoxShopPanel;
 $('openCode').onclick=()=>{$('codeEntry').style.display=$('codeEntry').style.display==='block'?'none':'block';if($('codeEntry').style.display==='block')$('secretCode').focus();};
@@ -3723,6 +3738,28 @@ updateHomeHeader();
 
 let gameMode='ai';
 let elixir20DifficultyChosen=false;
+let cardInputMode='drag',pendingInputAction='';
+function openCardInputChoice(action){
+ pendingInputAction=action;
+ $('modeChoice').style.display='none';$('deckSetup').style.display='none';$('elixirDifficultyChoice').style.display='none';
+ $('cardInputChoice').style.display='block';
+}
+function chooseCardInputMode(mode){
+ cardInputMode=mode==='select'?'select':'drag';
+ const action=pendingInputAction;pendingInputAction='';
+ $('cardInputChoice').style.display='none';
+ if(action==='local')startLocalDuel();
+ else if(action==='online')startOnlineMatchmaking();
+ else startMatch();
+}
+$('chooseDragInput').onclick=()=>chooseCardInputMode('drag');
+$('chooseSelectInput').onclick=()=>chooseCardInputMode('select');
+$('cardInputBack').onclick=()=>{$('cardInputChoice').style.display='none';$('deckSetup').style.display='block';};
+function chooseCustomAiMode(mode){
+ closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;$('hotseatControls').style.display='none';
+ gameMode=mode;elixir20DifficultyChosen=false;sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];
+ openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});
+}
 function currentManaCap(){return gameMode==='elixir20'&&!hotseatMode&&!onlineRole?20:10;}
 function currentElixirSpeedMultiplier(){return gameMode==='elixir20'&&!hotseatMode&&!onlineRole?2:1;}
 function chooseElixir20Difficulty(value){
@@ -3731,10 +3768,12 @@ function chooseElixir20Difficulty(value){
  elixir20DifficultyChosen=true;
  $('mode').textContent='YZ: '+['Kolay','Normal','Zor'][level];
  $('elixirDifficultyChoice').style.display='none';
- startMatch();
+ openCardInputChoice('match');
 }
 $('chooseAI').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;hotseatMode=false;$('hotseatControls').style.display='none';gameMode='ai';elixir20DifficultyChosen=false;sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';renderPicker();});};
 $('choose20Elixir').onclick=()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;$('hotseatControls').style.display='none';gameMode='elixir20';elixir20DifficultyChosen=false;sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];openEmojiPicker(()=>{$('deckSetup').style.display='block';$('elixirDifficultyChoice').style.display='none';renderPicker();});};
+$('chooseSingleBridge').onclick=()=>chooseCustomAiMode('singleBridge');
+$('chooseThreeTowers').onclick=()=>chooseCustomAiMode('threeTowers');
 $('chooseLocalDuel').onclick=()=>{
  gameMode='ai';elixir20DifficultyChosen=false;closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
  $('app').classList.remove('hotseat-active');
@@ -3827,13 +3866,13 @@ function continueDeckSelection(){
    if(!isAllowedPlayerName($('localDuelPlayerTwoName').value.trim())){
     $('onlineDeckStatus').style.display='block';$('onlineDeckStatus').textContent='2. oyuncu için geçerli bir ad yazmalısın.';return;
    }
-   localDeckTwo=opponentPickedDeck.slice();startLocalDuel();return;
+   localDeckTwo=opponentPickedDeck.slice();openCardInputChoice('local');return;
   }
  }
  if(onlineFlow){
   if(pickedDeck.length!==8)return;
   onlineLocalDeck=pickedDeck.slice();onlineLocalName=profilePlayerName;
-  startOnlineMatchmaking();return;
+  openCardInputChoice('online');return;
  }
  const currentDeck=(deckPickerTarget==='opponent'||deckPickerTarget==='sandboxEnemies')?opponentPickedDeck:pickedDeck;
  if(currentDeck.length!==8)return;
@@ -3872,7 +3911,7 @@ function continueDeckSelection(){
  if(gameMode==='elixir20'&&!elixir20DifficultyChosen){
   $('deckSetup').style.display='none';$('elixirDifficultyChoice').style.display='block';return;
  }
- startMatch();
+ openCardInputChoice('match');
 }
 $('begin').onclick=continueDeckSelection;
 $('elixirDifficultyEasy').onclick=()=>chooseElixir20Difficulty('easy');
