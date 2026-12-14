@@ -1948,22 +1948,23 @@ function openCardBox(boxType){
  showBoxOpeningAnimation(boxType,rewards);
 }
 function makeTowers(){
- towers=[];
- if(sandboxMode){return;}
- const playerQueenActive=goblinQueenOwned&&!hotseatMode&&!onlineRole;
- laneXs.forEach((x,lane)=>{
-  if(lane===1){
-   towers.push({team:'e',lane,x,y:54,hp:1800,maxHp:1800,cooldown:.45,range:190,kind:'king',active:false});
-   const playerKingHp=playerQueenActive?1500:1800;
-   towers.push({team:'p',lane,x,y:646,hp:playerKingHp,maxHp:playerKingHp,cooldown:.45,range:190,kind:'king',active:false,goblinQueen:playerQueenActive,goblinQueenHp:playerQueenActive?50:0,goblinQueenMaxHp:50,goblinSpawnTimer:20});
-  }else{
-   towers.push({team:'e',lane,x,y:105,hp:760,maxHp:760,cooldown:.4,range:172,kind:'side',active:true});
-   towers.push({team:'p',lane,x,y:595,hp:760,maxHp:760,cooldown:.4,range:172,kind:'side',active:true});
+  towers=[];
+  if(sandboxMode){return;}
+  const threeNormalTowers=gameMode==='threeTowers';
+  const playerQueenActive=goblinQueenOwned&&!hotseatMode&&!onlineRole&&!threeNormalTowers;
+  laneXs.forEach((x,lane)=>{
+   if(lane===1&&!threeNormalTowers){
+    towers.push({team:'e',lane,x,y:54,hp:1800,maxHp:1800,cooldown:.45,range:190,kind:'king',active:false});
+    const playerKingHp=playerQueenActive?1500:1800;
+    towers.push({team:'p',lane,x,y:646,hp:playerKingHp,maxHp:playerKingHp,cooldown:.45,range:190,kind:'king',active:false,goblinQueen:playerQueenActive,goblinQueenHp:playerQueenActive?50:0,goblinQueenMaxHp:50,goblinSpawnTimer:20});
+   }else{
+    towers.push({team:'e',lane,x,y:105,hp:760,maxHp:760,cooldown:.4,range:172,kind:'side',active:true});
+    towers.push({team:'p',lane,x,y:595,hp:760,maxHp:760,cooldown:.4,range:172,kind:'side',active:true});
+   }
+  });
+  if(towerTroopOwned&&!threeNormalTowers){
+   towers.filter(t=>t.team==='p'&&t.kind==='side').forEach(t=>Object.assign(t,{troopHp:38,troopMaxHp:38,troopHits:0,troopIdle:0,troopCooldown:1.3}));
   }
- });
- if(towerTroopOwned){
-  towers.filter(t=>t.team==='p'&&t.kind==='side').forEach(t=>Object.assign(t,{troopHp:500,troopMaxHp:500,troopHits:0,troopIdle:0,troopCooldown:1.3}));
- }
 }
 function towerTroopInterval(hits){
  if(hits<=4)return 1.3;
@@ -2454,7 +2455,7 @@ function placePlayerCard(x,y){
  const cost=cardCost(chosen,'p');
  if(mana<cost){$('msg').textContent='Bu kart için yeterli iksirin yok. ('+cost+' iksir gerekli)';return}
  x=Math.floor(x/CELL)*CELL+CELL/2;y=Math.floor(y/CELL)*CELL+CELL/2;
- const enemyLane=x<198?0:2;
+ const enemyLane=laneXs.reduce((best,laneX,index)=>Math.abs(x-laneX)<Math.abs(x-laneXs[best])?index:best,0);
  const enemyGateOpen=towers.some(t=>t.team==='e'&&t.kind==='side'&&t.lane===enemyLane&&t.hp<=0);
  const inEnemyTerritory=y<310;
  const allowedEnemyLane=Math.abs(x-laneXs[enemyLane])<=88;
@@ -2479,10 +2480,12 @@ cv.addEventListener('pointerdown',e=>{
  const y=(e.clientY-r.top)*H/r.height;
  placePlayerCard(x,y);
 });
+function activeBridgeXs(){return gameMode==='singleBridge'?[198]:bridgeXs;}
 function bridgeFor(u,target){
- if(target.lane===0)return bridgeXs[0];
- if(target.lane===2)return bridgeXs[1];
- return u.x<198?bridgeXs[0]:bridgeXs[1];
+  if(gameMode==='singleBridge')return 198;
+  if(target.lane===0)return bridgeXs[0];
+  if(target.lane===2)return bridgeXs[1];
+  return u.x<198?bridgeXs[0]:bridgeXs[1];
 }
 function getUnitTarget(u){
  const enemies=units.filter(v=>v.team!==u.team&&v.hp>0&&(sandboxMode||!specs[u.k].targetBuildingsOnly||specs[v.k].building));
@@ -2570,19 +2573,23 @@ function resolveUnitCrowding(){
  }
 }
 function moveUnit(u,targetInfo,dt){
- const target=targetInfo.target;
- let dest={x:target.x,y:target.y};
- if(targetInfo.isTower&&!u.flying){
-  if(u.team==='p'&&u.y>310)dest={x:bridgeFor(u,target),y:300};
-  if(u.team==='e'&&u.y<390)dest={x:bridgeFor(u,target),y:400};
- }
- const dx=dest.x-u.x,dy=dest.y-u.y,d=Math.max(1,Math.hypot(dx,dy));
- const s=specs[u.k];
- const speedMultiplier=(u.coffeeStatus?.time>0?(u.coffeeStatus.speedMult||1):1)*(u.runnerStatus?.time>0?(u.runnerStatus.speedMult||1):1)*(u.iceSlow?.time>0?(u.iceSlow.speedMult||1):1);
- const crowdFactor=unitCrowdingFactor(u);
- u.x+=dx/d*s.speed*speedMultiplier*crowdFactor*dt;
- u.y+=dy/d*s.speed*speedMultiplier*crowdFactor*dt;
- u.y=Math.max(82,Math.min(660,u.y));
+  const target=targetInfo.target;
+  let dest={x:target.x,y:target.y};
+  if(gameMode==='singleBridge'&&!specs[u.k].building){
+   const targetOnOppositeSide=u.team==='p'?target.y<310:target.y>405;
+   const unitHasNotCrossed=u.team==='p'?u.y>300:u.y<400;
+   if(targetOnOppositeSide&&unitHasNotCrossed)dest={x:198,y:u.team==='p'?300:400};
+  }else if(targetInfo.isTower&&!u.flying){
+   if(u.team==='p'&&u.y>310)dest={x:bridgeFor(u,target),y:300};
+   if(u.team==='e'&&u.y<390)dest={x:bridgeFor(u,target),y:400};
+  }
+  const dx=dest.x-u.x,dy=dest.y-u.y,d=Math.max(1,Math.hypot(dx,dy));
+  const spec=specs[u.k];
+  const speedMultiplier=(u.coffeeStatus?.time>0?(u.coffeeStatus.speedMult||1):1)*(u.runnerStatus?.time>0?(u.runnerStatus.speedMult||1):1)*(u.iceSlow?.time>0?(u.iceSlow.speedMult||1):1);
+  const crowdFactor=unitCrowdingFactor(u);
+  u.x+=dx/d*spec.speed*speedMultiplier*crowdFactor*dt;
+  u.y+=dy/d*spec.speed*speedMultiplier*crowdFactor*dt;
+  u.y=Math.max(82,Math.min(660,u.y));
 }
 function updateUnits(dt){
  for(const u of [...units]){
@@ -3375,7 +3382,7 @@ function drawTower(t){
   g.fillStyle='#fdf2f8';g.font='bold 16px Arial';g.textAlign='center';g.fillText('👸',t.x,cannonY+6);
   g.fillStyle='#0f172a';g.fillRect(t.x-25,t.y-17,50,5);
   g.fillStyle='#c4b5fd';g.fillRect(t.x-25,t.y-17,50*Math.max(0,t.troopHp/t.troopMaxHp),5);
-  g.fillStyle='#ede9fe';g.font='bold 8px Arial';g.fillText('Küçük Prenses · '+Math.ceil(t.troopHp)+'/500',t.x,t.y-21);
+  g.fillStyle='#ede9fe';g.font='bold 8px Arial';g.fillText('Küçük Prenses · '+Math.ceil(t.troopHp)+'/38',t.x,t.y-21);
  }
  if(t.goblinQueen){
   g.fillStyle='#365314';g.beginPath();g.arc(t.x,cannonY,12,0,Math.PI*2);g.fill();g.strokeStyle='#bef264';g.lineWidth=2;g.stroke();
@@ -3390,7 +3397,7 @@ function drawTower(t){
  g.fillStyle='#0f172a';g.fillRect(t.x-w*.58,t.y+23,w*1.16,6);
  g.fillStyle=p?'#60a5fa':'#f87171';g.fillRect(t.x-w*.58,t.y+23,w*1.16*Math.max(0,t.hp/t.maxHp),6);
  g.fillStyle='#fff';g.font='bold 10px Arial';g.textAlign='center';
- g.fillText(king?'ANA KULE':t.lane===0?'SOL':'SAĞ',t.x,t.y+42);
+ g.fillText(king?'ANA KULE':t.lane===0?'SOL':t.lane===1?'ORTA':'SAĞ',t.x,t.y+42);
  g.font='bold 9px Arial';g.fillText(Math.ceil(t.hp)+'/'+t.maxHp,t.x,t.y+54);
  if(king&&!t.active){g.fillStyle='#dbeafe';g.font='bold 9px Arial';g.fillText('UYUYOR',t.x,t.y+18);}
  if(king&&t.openAnim>0){const q=1-t.openAnim/1.15;g.save();g.globalAlpha=1-q*.65;g.strokeStyle='#fde68a';g.lineWidth=5;g.beginPath();g.arc(t.x,t.y-12,22+q*48,0,Math.PI*2);g.stroke();g.fillStyle='#fff7ae';g.font='bold 11px Arial';g.fillText('ANA KULE AÇILDI!',t.x,t.y-51-q*12);g.restore();}
@@ -3483,13 +3490,22 @@ function draw(){
  g.fillStyle=fieldLight;g.fillRect(0,0,W,H);
  for(let band=0;band<GRID_ROWS;band+=2){const yy=band*CELL;g.fillStyle=band%4===0?'rgba(255,255,255,.035)':'rgba(4,20,15,.025)';g.fillRect(0,yy,W,CELL*2);}
  g.restore();
- const waterLayer=g.createLinearGradient(0,320,0,380);waterLayer.addColorStop(0,'#ffffff20');waterLayer.addColorStop(.25,theme.water);waterLayer.addColorStop(.58,'#0b4268');waterLayer.addColorStop(1,theme.water);
+ if(gameMode==='singleBridge'){
+   const lavaLayer=g.createLinearGradient(0,310,0,390);
+   lavaLayer.addColorStop(0,'#7f1d1d');lavaLayer.addColorStop(.25,'#ea580c');lavaLayer.addColorStop(.55,'#facc15');lavaLayer.addColorStop(.78,'#dc2626');lavaLayer.addColorStop(1,'#7f1d1d');
+   g.fillStyle=lavaLayer;g.fillRect(0,310,W,80);
+   g.save();g.globalAlpha=.55;g.strokeStyle='#fde68a';g.lineWidth=3;
+   for(let crack=0;crack<7;crack++){const cx=18+crack*59,cy=323+(crack%3)*19;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+8,cy+7);g.lineTo(cx+2,cy+15);g.stroke();}
+   g.restore();
+  }else{
+   const waterLayer=g.createLinearGradient(0,320,0,380);waterLayer.addColorStop(0,'#ffffff20');waterLayer.addColorStop(.25,theme.water);waterLayer.addColorStop(.58,'#0b4268');waterLayer.addColorStop(1,theme.water);
  g.fillStyle=waterLayer;g.fillRect(0,320,W,60);
  g.save();g.globalAlpha=.16;g.strokeStyle='#e0f2fe';g.lineWidth=1;
  for(let ripple=0;ripple<6;ripple++){const ry=326+ripple*10;g.beginPath();g.moveTo(0,ry);g.quadraticCurveTo(W*.28,ry-4,W*.52,ry+1);g.quadraticCurveTo(W*.78,ry+5,W,ry);g.stroke();}
  g.restore();
  g.fillStyle='#ffffff';g.globalAlpha=.12;g.fillRect(0,320,W,3);g.globalAlpha=1;
- bridgeXs.forEach(x=>{
+  }
+  activeBridgeXs().forEach(x=>{
   // Köprü tahtalarının alt yüzü ve düşen gölgesi.
   g.fillStyle='#07152570';g.fillRect(x-31,322,62,67);
   g.fillStyle='#5b3b27';g.fillRect(x-29,312,58,75);
@@ -3507,7 +3523,8 @@ function draw(){
  // Arena kenarlarında hafif yükseltilmiş çerçeve hissi.
  g.save();g.strokeStyle='#d1fae5';g.globalAlpha=.18;g.lineWidth=4;g.strokeRect(2,2,W-4,H-4);g.restore();
  g.fillStyle='#fff';g.font='bold 13px Arial';g.textAlign='center';g.textBaseline='alphabetic';
- g.fillText(hotseatMode?'YEREL · 2 OYUNCU':sandboxMode?(sandboxMode==='allEnemies'?'HEPSİ DÜŞMAN':'DOSTLAR VS DÜŞMANLAR'):onlineRole?'ONLINE · '+(onlineRole==='host'?'ODA SAHİBİ':'MİSAFİR'):'YAPAY ZEKÂ',198,20);
+ const battleModeLabel=gameMode==='singleBridge'?'TEK KÖPRÜ':gameMode==='threeTowers'?'3 NORMAL KULE':gameMode==='elixir20'?'20 İKSİR':'YAPAY ZEKÂ';
+  g.fillText(hotseatMode?'YEREL · 2 OYUNCU':sandboxMode?(sandboxMode==='allEnemies'?'HEPSİ DÜŞMAN':'DOSTLAR VS DÜŞMANLAR'):onlineRole?'ONLINE · '+(onlineRole==='host'?'ODA SAHİBİ':'MİSAFİR'):battleModeLabel,198,20);
  g.fillText(hotseatMode?(localPlayerOneName+' VS '+localPlayerTwoName).toUpperCase():sandboxMode?'KARTLARI SEÇ VE ARENAYA BIRAK':onlineStarted?(onlineRole==='guest'?(onlineGuestName+' VS '+onlineHostName):(onlineHostName+' VS '+onlineGuestName)).toUpperCase():pName.toUpperCase(),198,696);
  const guestPerspective=onlineRole==='guest'&&onlineStarted;
  const screenObjects=list=>guestPerspective?list.map(o=>({...o,y:viewY(o.y)})):list;
@@ -3580,7 +3597,7 @@ function purchaseTowerTroop(){
  if(coins<100){$('boxResult').textContent='Kule Birliği için 100 altın gerekiyor.';return;}
  coins-=100;towerTroopOwned=true;
  saveProfile();profileText();updateHomeHeader();refreshBoxShop();
- $('boxResult').textContent='👸 Küçük Prenses satın alındı! Sıradaki maçta yalnızca sağ ve sol kulelerine takılacak. Ana Kuleye takılmaz; yapay zekâ kullanamaz ve düşmanları elektriklemez.';
+ $('boxResult').textContent='👸 Küçük Prenses satın alındı! Sıradaki maçta sağ ve sol kulelerine 38 canlı Küçük Prenses takılacak. Ana Kuleye takılmaz; yapay zekâ kullanamaz ve düşmanları elektriklemez.';
 }
 function purchaseGoblinQueen(){
  if(goblinQueenOwned){$('boxResult').textContent='Goblin Kraliçe zaten satın alındı ve Ana Kuleye takıldı.';return;}
