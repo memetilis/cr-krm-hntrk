@@ -772,6 +772,16 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  .friends-bottom-nav button span{font-size:22px}
 }
 
+.home-progress-actions{display:flex;gap:4px;width:100%;margin-top:3px}
+.home-progress-actions button{flex:1;min-width:0;padding:4px 2px;border:1px solid #75a8d8;border-radius:6px;background:linear-gradient(145deg,#245b91,#15365e);color:#fff;font-size:7px;font-weight:900;line-height:1.1;cursor:pointer}
+.home-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-mode-button{min-height:62px}
+.home-mode-lava{background:linear-gradient(145deg,#c2410c,#7f1d1d);border-color:#fdba74;box-shadow:0 4px 0 #431407}
+.home-mode-three{background:linear-gradient(145deg,#64748b,#334155);border-color:#cbd5e1;box-shadow:0 4px 0 #0f172a}
+.card-rarity-label{display:block;margin-top:3px;font-size:8px;font-weight:900;letter-spacing:.4px}
+.rarity-normal{color:#cbd5e1}.rarity-anormal{color:#4ade80}.rarity-destansi{color:#c4b5fd}.rarity-durum{color:#facc15}
+@media(max-width:480px){.home-progress-actions button{font-size:6px;padding:4px 1px}.home-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-mode-button{min-height:52px}}
+@media(max-height:700px){.home-mode-button{min-height:40px}.home-progress-actions button{font-size:6px;padding:3px 1px}}
 </style>
 </head>
 <body>
@@ -847,7 +857,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
   <div id="modeChoice" style="display:none" class="home-screen">
    <div class="home-topline"><div class="home-player-bar">
     <div class="home-level">👑<span>SEVİYE</span><strong id="homePlayerLevel">1</strong></div>
-    <div class="home-player-name"><small>OYUNCU ADI</small><strong>👤 <span id="homePlayerName">Oyuncu</span></strong><small>ID: <span id="homePlayerId">—</span></small></div>
+    <div class="home-player-name"><small>OYUNCU ADI</small><strong>👤 <span id="homePlayerName">Oyuncu</span></strong><small>ID: <span id="homePlayerId">—</span></small><div class="home-progress-actions"><button type="button" id="openDailyInline">📅 GÜNLÜK GÖREV</button><button type="button" id="openAchievementsInline">🏅 BAŞARIMLAR</button></div></div>
     <div class="home-stat"><small>🏆 KUPA</small><strong id="homeTrophyCount">0</strong></div>
     <div class="home-stat"><small>✅ / ❌</small><strong><span id="homeWins">0</span> / <span id="homeLosses">0</span></strong></div>
    </div><div class="home-wallet"><div>🪙 <strong id="homeGoldCount">100</strong></div><button type="button" id="homeSettings" aria-label="Ses ayarları">⚙️</button></div></div>
@@ -862,6 +872,8 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button class="home-mode-button home-mode-online" id="chooseOnline"><span>🌐</span><strong>Online</strong><small>Diğer oyuncularla savaş</small></button>
     <button class="home-mode-button" id="chooseLocalDuel"><span>👥</span><strong>2 Kişilik</strong><small>Aynı cihazda oyna</small></button>
     <button class="home-mode-button home-mode-20" id="choose20Elixir" type="button"><span>💧</span><strong>20 İksir</strong><small>Maksimum 20 iksir</small></button>
+    <button class="home-mode-button home-mode-lava" id="chooseSingleBridge" type="button"><span>🌋</span><strong>Tek Köprü</strong><small>Lav ve tek orta köprü</small></button>
+    <button class="home-mode-button home-mode-three" id="chooseThreeTowers" type="button"><span>🏰</span><strong>3 Normal Kule</strong><small>Ana Kule yok</small></button>
    </div></section>
    <div class="home-bottom-nav"><button id="homeNavMarket"><span>🛒</span>Market</button><button id="homeNavDeck"><span>🃏</span>Deste</button><button id="homeNavBattle"><span>⚔️</span>Savaş</button><button id="homeNavFriends"><span>👥</span>Arkadaşlar</button></div>
    <button id="openBoxShop" style="display:none" aria-hidden="true"></button><div hidden aria-hidden="true"><button id="homeDeck"></button><button id="homeMarket"></button><button id="openFriends"></button><button id="openDaily"></button><button id="openAchievements"></button><button id="openEmojiCollection"></button></div>
@@ -1058,6 +1070,15 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    </div>
    <button type="button" class="action elixir-difficulty-back" id="elixirDifficultyBack">← Deste seçimine dön</button>
   </div>
+  <div id="cardInputChoice" class="elixir-difficulty" style="display:none">
+   <h2>🎮 KARTI NASIL OYNAMAK İSTERSİN?</h2>
+   <p>Maçtan önce kart kontrolünü seç.</p>
+   <div class="elixir-difficulty-grid">
+    <button type="button" class="elixir-difficulty-button normal" id="chooseDragInput"><strong>🖐️ SÜRÜKLE BIRAK</strong><span>Kartı arenaya taşı</span><small>Basılı tutup sürükle</small></button>
+    <button type="button" class="elixir-difficulty-button easy" id="chooseSelectInput"><strong>👆 SEÇ VE AT</strong><span>Karta, sonra arenaya dokun</span><small>İki ayrı dokunuş</small></button>
+   </div>
+   <button type="button" class="action elixir-difficulty-back" id="cardInputBack">← Deste seçimine dön</button>
+  </div>
  </div>
 </div>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -1123,6 +1144,17 @@ const specs={
 };
 const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','goblinBrawler','goblinBaby'].includes(k));
 const sandboxCards=[...allCards];
+const cardRarityGroups={
+ normal:['knight','archer','giant','fireball','arrows','skeleton','fireSpirit','iceSpirit','hogRider','cannon','zap','log','bowler','electroWizard'],
+ anormal:['musketeer','witch','furnace','tesla','bananaTower','mortar','goblinCage','iceWizard','iceGolem','electroSpirit','fisherman','heal','poison','freeze','mirror','elixirPump','princess'],
+ destansi:['miniPekka','megaKnight','pekka','magicArcher','royalGiant','golem','graveyard','lightning','skeletonArmy'],
+ durum:['ertugrul','cafe','kahveci','coffeeSpell','coffeeSpirit','runner','rocket']
+};
+const cardRarityNames={normal:'NORMAL',anormal:'ANORMAL',destansi:'DESTANSI',durum:'DÜRÜM'};
+function getCardRarity(cardKey){
+ for(const rarity of Object.keys(cardRarityGroups))if(cardRarityGroups[rarity].includes(cardKey))return rarity;
+ return 'normal';
+}
 const cardInfoNotes={
  knight:'Yakındaki düşman kara birliklerine kılıcıyla saldırır. Dengeli canı, hasarı ve hızı vardır.',
  archer:'Kara ve hava birliklerine uzaktan ok atar. Düşman yaklaşmadan destek verebilir.',
@@ -1188,7 +1220,7 @@ function showCardInfo(k){
  if(s.duration)rows.push(['Yerde kalma süresi',formatCardInfoNumber(s.duration)+' sn']);
  if(s.buffDuration)rows.push(['Hız etkisi süresi',formatCardInfoNumber(s.buffDuration)+' sn']);
  $('cardInfoTitle').textContent=s.icon+' '+s.name;
- $('cardInfoType').textContent=s.kind==='spell'?'BÜYÜ':s.building?'BİNA':'BİRLİK';
+ $('cardInfoType').textContent=(s.kind==='spell'?'BÜYÜ':s.building?'BİNA':'BİRLİK')+' · '+cardRarityNames[getCardRarity(k)];
  $('cardInfoGrid').innerHTML=rows.map(([label,value])=>'<div class="card-info-stat">'+label+'<strong>'+value+'</strong></div>').join('');
  $('cardInfoNote').textContent=cardInfoNotes[k]|| (s.kind==='spell'?'Hedeflenen alanda büyü etkisi oluşturur.':s.building?'Arenaya yerleştirilen bir yapıdır.':'Arenaya bırakılan bir birliktir.');
  $('cardInfoOverlay').style.display='flex';
@@ -1668,11 +1700,12 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'🌋',title:'İki yeni savaş modu ve kart kontrolleri',detail:'Tek Köprü modunda su yerine lav ve yalnızca ortada bir köprü var. 3 Normal Kule modunda Ana Kule yok; iki takımda üç normal kule bulunur. Maçtan önce Sürükle Bırak veya Seç ve At kontrolünü seçebilirsin. Telefonda kart açıklaması için karta 3 kez dokun.'},
  {icon:'👑',title:'Goblin Kraliçe Ana Kule zırhı ve yeni YZ desteleri',detail:'Ana Kule normalde 1800 canla başlar. 500 altınlık Goblin Kraliçe alındığında Ana Kule 1500 can ve 50 zırhla başlar; açılınca 10 Goblin Bebek çıkarır ve yıkılana kadar her 20 saniyede bir tekrarlar. YZ her maç farklı bir deste kullanır ve eski sabit destesini kullanmaz.'},
  {icon:'💧',title:'20 İksir modu yenilendi',detail:'İksir dolumu 2 kat hızlandı. Maç öncesi YZ zorluğunu seç: Kolay +10 kupa ve +20 altın, Normal +30 kupa ve +100 altın, Zor +60 kupa ve +200 altın (galibiyet ödülleri).'},
  {icon:'👸',title:'Kule birliği Küçük Prenses oldu',detail:'Sağ ve sol kulelerdeki birlik artık Küçük Prenses. Normal ok atar; düşmanları elektriklemez veya sersemletmez.'},
  {icon:'⚔️',title:'Kule ve kart savaş mekaniği güncellendi',detail:'Kule birliği yalnızca sağ ve sol kulelere takılır. Kartlar sürükle-bırak ile oynanabilir; maçtan önce rakip destesi 5 saniye görünür. Elektro Büyücü ve Buz Golemi eklendi; Ertuğrul 2 kare geri iter; Muz Kulesi 2 Binici vuruşunda yıkılır; Kuduzlar 2,7 iksir ve 4 birlik oldu.'},
- {icon:'👸',title:'Küçük Prenses kule birliği',detail:'Market fiyatı 100 altın. Oyuncunun sağ ve sol kulelerine 500 canlı Küçük Prenses takılır. Normal ok atar; elektrik veya sersemletme etkisi yoktur.'},
+ {icon:'👸',title:'Küçük Prenses kule birliği',detail:'Market fiyatı 100 altın. Oyuncunun sağ ve sol kulelerine 38 canlı Küçük Prenses takılır. Normal ok atar; elektrik veya sersemletme etkisi yoktur.'},
  {icon:'👥',title:'Arkadaşlar ekranı yenilendi',detail:'ID ile arkadaş ekleme, Online/Offline listeleri, sohbet, silme ve ID kopyalama düğmeleri; dostluk maçları alanı eklendi.'},
  {icon:'🔧',title:'Ana ekran ve menü geçişleri düzeltildi',detail:'Önceki ana ekran düzeni geri getirildi. Deste, Market, Savaş ve Arkadaşlar geçişleri düzeltildi; kayıtlı oyuncu adı korunur.'},
  {icon:'⚔️',title:'Savaş ve deste ekranları yenilendi',detail:'Savaş sekmesine mod seçimi, oyuncu bilgileri ve haberler; Deste sekmesine 8 kartlık düzen, emojiler, ortalama iksir ve kilitli kart görünümü eklendi.'},
@@ -1950,8 +1983,8 @@ function renderPicker(){
   b.type='button';
   const isLocked=!isSandboxPick&&!unlockedCards.includes(k);
   b.className='pick-card'+(activeDeck.includes(k)?' chosen':'')+(isLocked?' locked-card':'');
-  const cost=cardCost(k,team);
-  b.innerHTML='<span class="locked-card-content">'+s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'')+'</span>'+(isLocked?'<span class="pick-card-lock" aria-hidden="true">🔒</span>':'');
+  const cost=cardCost(k,team),rarity=getCardRarity(k);
+  b.innerHTML='<span class="locked-card-content">'+s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'')+'</span><span class="card-rarity-label rarity-'+rarity+'">'+cardRarityNames[rarity]+'</span>'+(isLocked?'<span class="pick-card-lock" aria-hidden="true">🔒</span>':'');
   b.classList.toggle('at-limit',!activeDeck.includes(k)&&activeDeck.length>=8);
   attachCardInfo(b,k);
   b.onclick=()=>{
