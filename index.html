@@ -1227,7 +1227,7 @@ const cardInfoNotes={
  kahveci:'590 canı ve 157 yakın dövüş hasarı vardır. Kendi çevresindeki en fazla 3 dosta ve 3 düşmana Kafe ile aynı kahve etkisini birer kez, 5 saniyeliğine uygular.',
  coffeeSpell:'5 iksirlik büyüdür. Yere bırakıldığı noktada 2 saniye boyunca Kafe ile aynı kahve etkisini 6 karelik alanda uygular; kahve etkisi birliklerde 5 saniye sürer.',
  coffeeSpirit:'1 iksirlik ruhtur. En yakın birliğe sıçrar; dostsa hız ve saldırı desteği verir, düşmansa yavaşlatır ve verdiği hasarı artırır. Dost birliğe sıçrayabilen ilk ruhtur.',
- ertugrul:'İksir bedeli her maçta 5, 6 veya 7 olarak eşit olasılıkla belirlenir. 316 canı vardır; Mini P.E.K.K.A’nın 105 hasarlı 3 vuruşunda 1 canı kalır, 4. vuruşunda yok olur. 270 hasarı Mini P.E.K.K.A’nın 360 canını tek vuruşta %75 azaltır. Hareket hızı düşürülmüştür; 0,7 saniyede bir vurur ve sahaya çıkması 3 saniye sürer. Vurduğu düşman birliği 2 kare geri iter. Kahve etkilerinden muaftır.',
+ ertugrul:'İksir bedeli her maçta 5, 6 veya 7 olarak eşit olasılıkla belirlenir. 316 canı vardır; Mini P.E.K.K.A’nın 105 hasarlı 3 vuruşunda 1 canı kalır, 4. vuruşunda yok olur. 270 hasarı Mini P.E.K.K.A’nın 360 canını tek vuruşta %75 azaltır. Hareket hızı düşürülmüştür; 0,7 saniyede bir vurur ve sahaya çıkması 3 saniye sürer. Düşman birliğine vurduğunda kendisi 2 kare geriye çekilir; düşman yerinden oynamaz. Kahve etkilerinden muaftır.',
  runner:'3 iksirlik büyüdür. Yerde 3 saniye kalan ve çapı 3 kare olan alandaki dost birliklerin hareket hızını 5 saniyeliğine +%180 artırır.'
 };
 function formatCardInfoNumber(value){return Number.isInteger(value)?String(value):String(Number(value.toFixed(1))).replace('.',',');}
@@ -1759,7 +1759,7 @@ const royalNewsUpdates=[
  {icon:'👑',title:'Goblin Kraliçe Ana Kule zırhı ve yeni YZ desteleri',detail:'Ana Kule normalde 1800 canla başlar. 500 altınlık Goblin Kraliçe alındığında Ana Kule 1500 can ve 50 zırhla başlar; açılınca 10 Goblin Bebek çıkarır ve yıkılana kadar her 20 saniyede bir tekrarlar. YZ her maç farklı bir deste kullanır ve eski sabit destesini kullanmaz.'},
  {icon:'💧',title:'20 İksir modu yenilendi',detail:'İksir dolumu 2 kat hızlandı. Maç öncesi YZ zorluğunu seç: Kolay +10 kupa ve +20 altın, Normal +30 kupa ve +100 altın, Zor +60 kupa ve +200 altın (galibiyet ödülleri).'},
  {icon:'👸',title:'Kule birliği Küçük Prenses oldu',detail:'Sağ ve sol kulelerdeki birlik artık Küçük Prenses. Normal ok atar; düşmanları elektriklemez veya sersemletmez.'},
- {icon:'⚔️',title:'Kule ve kart savaş mekaniği güncellendi',detail:'Kule birliği yalnızca sağ ve sol kulelere takılır. Kartlar sürükle-bırak ile oynanabilir; maçtan önce rakip destesi 5 saniye görünür. Elektro Büyücü ve Buz Golemi eklendi; Ertuğrul 2 kare geri iter; Muz Kulesi 2 Binici vuruşunda yıkılır; Kuduzlar 2,7 iksir ve 4 birlik oldu.'},
+ {icon:'⚔️',title:'Kule ve kart savaş mekaniği güncellendi',detail:'Kule birliği yalnızca sağ ve sol kulelere takılır. Kartlar sürükle-bırak ile oynanabilir; maçtan önce rakip destesi 5 saniye görünür. Elektro Büyücü ve Buz Golemi eklendi; Ertuğrul vurunca kendisi 2 kare geri çekilir; düşman geri itilmez; Muz Kulesi 2 Binici vuruşunda yıkılır; Kuduzlar 2,7 iksir ve 4 birlik oldu.'},
  {icon:'👸',title:'Küçük Prenses kule birliği',detail:'Market fiyatı 100 altın. Oyuncunun sağ ve sol kulelerine 38 canlı Küçük Prenses takılır. Normal ok atar; elektrik veya sersemletme etkisi yoktur.'},
  {icon:'👥',title:'Arkadaşlar ekranı yenilendi',detail:'ID ile arkadaş ekleme, Online/Offline listeleri, sohbet, silme ve ID kopyalama düğmeleri; dostluk maçları alanı eklendi.'},
  {icon:'🔧',title:'Ana ekran ve menü geçişleri düzeltildi',detail:'Önceki ana ekran düzeni geri getirildi. Deste, Market, Savaş ve Arkadaşlar geçişleri düzeltildi; kayıtlı oyuncu adı korunur.'},
@@ -2765,11 +2765,12 @@ function updateUnits(dt){
     }else{
      const hitDamage=unitDamage(u);
      applyDamage(info.target,hitDamage,u);
-     if(u.k==='ertugrul'&&!info.isTower&&info.target&&info.target.k&&info.target.hp>0){
+     if(u.k==='ertugrul'&&!info.isTower&&info.target&&info.target.k){
       const recoilDistance=CELL*2,rx=info.target.x-u.x,ry=info.target.y-u.y,rd=Math.max(1,Math.hypot(rx,ry));
-      info.target.x=Math.max(12,Math.min(W-12,info.target.x+rx/rd*recoilDistance));
-      info.target.y=Math.max(24,Math.min(H-24,info.target.y+ry/rd*recoilDistance));
-      effects.push({x:u.x,y:u.y,tx:info.target.x,ty:info.target.y,life:.28,spell:'knockback'});
+      const oldX=u.x,oldY=u.y;
+      u.x=Math.max(12,Math.min(W-12,u.x-rx/rd*recoilDistance));
+      u.y=Math.max(24,Math.min(H-24,u.y-ry/rd*recoilDistance));
+      effects.push({x:oldX,y:oldY,tx:u.x,ty:u.y,life:.28,spell:'knockback'});
      }
      if(u.k==='armySkeleton'&&info.isTower)u.hp=0;
      effects.push({x:info.target.x,y:info.target.y,life:.18,spell:'hit'});
