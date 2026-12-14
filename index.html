@@ -1908,6 +1908,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'ℹ️',title:'Seçili modun açıklaması ana ekrana eklendi',detail:'Bir mod seçtikten sonra soldaki Deste düğmesi AÇIKLAMA olur. Bastığında seçtiğin modun kurallarını ve nasıl oynandığını görebilirsin. Deste bölümüne alttaki menüden ulaşabilirsin.'},
  {icon:'🛠️',title:'Ana menü geçişleri düzeltildi',detail:'Deste, OYNA ve Mod Seç ekranları artık birbirini doğru şekilde açıp kapatır. Telefon görünümünde gizlenmesi gereken menü bölümleri ekranda takılı kalmaz.'},
  {icon:'🎮',title:'Ana menü yeniden düzenlendi',detail:'Ana ekranda Deste, ortada sarı OYNA ve sağda MOD SEÇ düğmeleri var. Modları ayrı ekrandan seç; Oyna düğmesi seçtiğin modu başlatır.'},
  {icon:'✨',title:'3 aşamalı Boss, 3 deste yuvası ve yeni görünümler',detail:'Boss Savaşı artık canı %50 ve %20 olduğunda güçlenir. Üç ayrı deste kaydedebilir, profilinden kart görünümlerini ve açık arenaları seçebilir, haftalık görevlerden altın kazanabilirsin. Kule görünümü Profil / Kule menüsündedir.'},
@@ -4140,7 +4141,7 @@ function openCardInputChoice(action){
 }
 function chooseCardInputMode(mode){cardInputMode=mode==='select'?'select':'drag';const action=pendingInputAction;pendingInputAction='';$('cardInputChoice').style.display='none';if(action==='local')startLocalDuel();else if(action==='online'){$('welcome').style.display='flex';$('deckSetup').style.display='block';$('deckGrid').style.display='none';$('deckCount').parentElement.style.display='none';$('begin').style.display='none';$('onlineDeckStatus').style.display='block';startOnlineMatchmaking();}else startMatch();}
 $('modeIntroStart').onclick=()=>{const action=pendingModeStartAction;pendingModeStartAction=null;$('modeIntroPanel').style.display='none';if(action)action();};
-$('modeIntroBack').onclick=()=>{$('modeIntroPanel').style.display='none';$('modeChoice').style.display='block';};
+$('modeIntroBack').onclick=()=>{pendingModeStartAction=null;$('modeIntroStart').style.display='';$('modeIntroBack').textContent='← GERİ';$('modeIntroPanel').style.display='none';$('modeChoice').style.display='block';$('welcome').style.display='flex';};
 $('chooseDragInput').onclick=()=>chooseCardInputMode('drag');
 $('chooseSelectInput').onclick=()=>chooseCardInputMode('select');
 $('cardInputBack').onclick=()=>{$('cardInputChoice').style.display='none';$('deckSetup').style.display='none';$('modeChoice').style.display='block';$('welcome').style.display='flex';};
@@ -4156,16 +4157,25 @@ function chooseElixir20Difficulty(value){
  $('elixirDifficultyChoice').style.display='none';
  openCardInputChoice('match');
 }
-let selectedHomeMode='ai';
+let selectedHomeMode='ai',hasChosenHomeMode=false;
 const homeModeOptions={
  ai:{icon:'🤖',label:'YZ’ye Karşı'},boss:{icon:'🐉',label:'Boss Savaşı'},
  online:{icon:'🌐',label:'Online'},local:{icon:'👥',label:'2 Kişilik'},
  elixir20:{icon:'💧',label:'20 İksir'},singleBridge:{icon:'🌋',label:'Tek Köprü'},
  threeTowers:{icon:'🏰',label:'3 Normal Kule'}
 };
-try{const storedMode=localStorage.getItem('royalAISelectedMode');if(homeModeOptions[storedMode])selectedHomeMode=storedMode;}catch(e){}
+try{const storedMode=localStorage.getItem('royalAISelectedMode');if(homeModeOptions[storedMode]){selectedHomeMode=storedMode;hasChosenHomeMode=true;}if(localStorage.getItem('royalAIHasChosenMode')==='1')hasChosenHomeMode=true;}catch(e){}
 function refreshHomeModeChoice(){
  const option=homeModeOptions[selectedHomeMode]||homeModeOptions.ai;
+ const deckAction=$('homeActionDeck');
+ if(deckAction){
+  const actionIcon=deckAction.querySelector('span');
+  const actionLabel=deckAction.querySelector('strong');
+  if(actionIcon)actionIcon.textContent=hasChosenHomeMode?'ℹ️':'🃏';
+  if(actionLabel)actionLabel.textContent=hasChosenHomeMode?'AÇIKLAMA':'DESTE';
+  deckAction.setAttribute('aria-label',hasChosenHomeMode?'Seçili modun açıklamasını göster':'Desteyi aç');
+  deckAction.title=hasChosenHomeMode?'Seçili modun açıklaması':'Desteyi aç';
+ }
  $('homeSelectedModeIcon').textContent=option.icon;
  $('homeSelectedModeLabel').textContent=option.label;
  Object.entries({chooseAI:'ai',chooseBoss:'boss',chooseOnline:'online',chooseLocalDuel:'local',choose20Elixir:'elixir20',chooseSingleBridge:'singleBridge',chooseThreeTowers:'threeTowers'}).forEach(([id,mode])=>{
@@ -4191,9 +4201,16 @@ function closeHomeModeSelect(){
 }
 function chooseHomeMode(mode){
  if(!homeModeOptions[mode])return;
- selectedHomeMode=mode;
- try{localStorage.setItem('royalAISelectedMode',mode);}catch(e){}
+ selectedHomeMode=mode;hasChosenHomeMode=true;
+ try{localStorage.setItem('royalAISelectedMode',mode);localStorage.setItem('royalAIHasChosenMode','1');}catch(e){}
  refreshHomeModeChoice();closeHomeModeSelect();
+}
+function openSelectedModeDescription(){
+ const info=modeDescriptions[selectedHomeMode];
+ if(!info)return;
+ showModeDescription(selectedHomeMode,null);
+ $('modeIntroStart').style.display='none';
+ $('modeIntroBack').textContent='← ANA EKRANA DÖN';
 }
 function playSelectedHomeMode(){
  const mode=selectedHomeMode;
@@ -4235,7 +4252,7 @@ function playSelectedHomeMode(){
   });
  }
 }
-$('homeActionDeck').onclick=openDeckProfile;
+$('homeActionDeck').onclick=()=>{if(hasChosenHomeMode)openSelectedModeDescription();else openDeckProfile();};
 $('homeActionMode').onclick=openHomeModeSelect;
 $('homeModeSelectBack').onclick=closeHomeModeSelect;
 $('homePlay').onclick=playSelectedHomeMode;
