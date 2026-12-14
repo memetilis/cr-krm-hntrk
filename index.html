@@ -2537,7 +2537,8 @@ function getUnitTarget(u){
   const d=Math.hypot(v.x-u.x,v.y-u.y);
   if(d<closeD){close=v;closeD=d}
  }
- if(close&&closeD<=(u.k==='megaKnight'?170:(specs[u.k].attackRange||specs[u.k].range)+30))return {target:close,distance:closeD,isTower:false};
+ const targetSearchRange=u.k==='megaKnight'?170:(u.k==='ertugrul'?72:(specs[u.k].attackRange||specs[u.k].range)+30);
+ if(close&&closeD<=targetSearchRange)return {target:close,distance:closeD,isTower:false};
  const tower=nearestTower(u);
  if(tower)return {target:tower,distance:Math.hypot(tower.x-u.x,tower.y-u.y),isTower:true};
  if(close)return {target:close,distance:closeD,isTower:false};
@@ -2739,7 +2740,9 @@ function updateUnits(dt){
    u.jump={sx:u.x,sy:u.y,tx:info.target.x-dx/d*30,ty:info.target.y-dy/d*30,t:0,duration:.42};continue;
   }
 
-  if(info.distance<=((u.k==='bowler'||u.k==='princess')?specs[u.k].attackRange:(specs[u.k].attackRange||specs[u.k].range)+(info.isTower?5:8))){
+  const regularAttackRange=(u.k==='bowler'||u.k==='princess')?specs[u.k].attackRange:(specs[u.k].attackRange||specs[u.k].range)+(info.isTower?5:8);
+  const collisionAwareRange=u.k==='ertugrul'?Math.max(58,(specs[u.k].r||19)+(info.isTower?34:(specs[info.target.k]?.r||12))+10):regularAttackRange;
+  if(info.distance<=collisionAwareRange){
    if(u.cd<=0){
     const s=specs[u.k],dx=info.target.x-u.x,dy=info.target.y-u.y;
     u.attackDir=Math.atan2(dy,dx);u.attackAnim=.28;u.cd=attackCooldown(u.team,u.x,u.y,s.rate,u);playSound('attack');
