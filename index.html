@@ -2578,7 +2578,10 @@ function moveUnit(u,targetInfo,dt){
   if(gameMode==='singleBridge'&&!specs[u.k].building){
    const targetOnOppositeSide=u.team==='p'?target.y<310:target.y>405;
    const unitHasNotCrossed=u.team==='p'?u.y>300:u.y<400;
-   if(targetOnOppositeSide&&unitHasNotCrossed)dest={x:198,y:u.team==='p'?300:400};
+   if(targetOnOppositeSide&&unitHasNotCrossed){
+    const alignedWithBridge=Math.abs(u.x-198)<=18;
+    dest=alignedWithBridge?{x:198,y:u.team==='p'?300:400}:{x:198,y:u.y};
+   }
   }else if(targetInfo.isTower&&!u.flying){
    if(u.team==='p'&&u.y>310)dest={x:bridgeFor(u,target),y:300};
    if(u.team==='e'&&u.y<390)dest={x:bridgeFor(u,target),y:400};
