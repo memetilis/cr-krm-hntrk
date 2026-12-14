@@ -3059,7 +3059,7 @@ function handleRemoteOnlinePlay(msg){
  x=Math.max(CELL/2,Math.min(W-CELL/2,Math.floor(x/CELL)*CELL+CELL/2));
  y=Math.max(24,Math.min(H-24,Math.floor(y/CELL)*CELL+CELL/2));
  if(spec.kind==='unit'){
-  const enemyLane=x<198?0:2;
+  const enemyLane=laneXs.reduce((best,laneX,index)=>Math.abs(x-laneX)<Math.abs(x-laneXs[best])?index:best,0);
   const gateOpen=towers.some(t=>t.team==='p'&&t.kind==='side'&&t.lane===enemyLane&&t.hp<=0);
   const inOpponentTerritory=y>405,allowedLane=Math.abs(x-laneXs[enemyLane])<=88;
   if(inOpponentTerritory&&!(gateOpen&&allowedLane)){rejectOnlinePlay('Rakibin bu tarafındaki kuleyi yıkınca oraya kart bırakabilirsin.');return;}
