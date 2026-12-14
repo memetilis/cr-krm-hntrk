@@ -832,6 +832,44 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .boss-hud-phase{font-size:10px;font-weight:900;letter-spacing:.35px;color:#fdba74;text-align:center}
 .home-mode-boss:active,.profile-menu-button:active{transform:translateY(1px)}
 
+
+/* Ana menü: Deste - Oyna - Mod Seç */
+.home-action-bar{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.55fr) minmax(0,.82fr);align-items:stretch;gap:8px;flex:0 0 auto;margin:2px 0}
+.home-side-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:76px;padding:7px 4px;border:1px solid #60a5fa;border-radius:13px;background:linear-gradient(145deg,#1e4e87,#10284b);color:#fff;box-shadow:0 4px 0 #0b2342;cursor:pointer}
+.home-side-action span{font-size:25px;line-height:1}
+.home-side-action strong{font-size:11px;letter-spacing:.35px}
+.home-play-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:76px;padding:7px 5px;border:2px solid #fff0a6;border-radius:15px;background:linear-gradient(180deg,#fde047,#eab308 65%,#ca8a04);color:#422006;box-shadow:0 5px 0 #713f12,0 0 16px #facc1540;cursor:pointer}
+.home-play-button>span{font-size:clamp(22px,4vw,31px);font-weight:1000;line-height:1;letter-spacing:1.3px;text-shadow:0 1px #fff8}
+.home-play-button small{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:900;color:#713f12;line-height:1.1}
+.home-side-action:active,.home-play-button:active{transform:translateY(2px);box-shadow:0 2px 0 #0b2342}
+.home-modes{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 2px 8px}
+.home-mode-select-back{width:100%;margin-top:9px;background:#334155;color:#fff;border:1px solid #64748b}
+.home-mode-button.selected{outline:3px solid #fde68a;outline-offset:1px;filter:brightness(1.15)}
+@media(max-width:480px){
+ .home-action-bar{grid-template-columns:minmax(0,.82fr) minmax(0,1.55fr) minmax(0,.82fr);gap:5px;margin:1px 0}
+ .home-side-action,.home-play-button{min-height:65px;border-radius:10px;padding:5px 3px}
+ .home-side-action span{font-size:22px}.home-side-action strong{font-size:9px}
+ .home-play-button>span{font-size:26px}.home-play-button small{font-size:8px}
+}
+@media (orientation:portrait) and (max-width:600px){
+ .home-action-bar{flex:0 0 auto;grid-template-columns:minmax(0,.82fr) minmax(0,1.55fr) minmax(0,.82fr);gap:5px}
+ .home-side-action,.home-play-button{min-height:64px;padding:5px 2px}
+ .home-play-button>span{font-size:25px}.home-play-button small{font-size:8px}
+ .home-modes{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:8px}
+ .home-modes .home-section-title{font-size:12px}
+ .home-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .home-mode-button{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;min-height:54px;padding:5px 6px;column-gap:5px;row-gap:1px;text-align:left;border-radius:9px}
+ .home-mode-button>span{grid-row:1/3;font-size:20px;text-align:center}
+ .home-mode-button strong{font-size:10px}.home-mode-button small{font-size:7px}
+ .home-mode-boss{grid-column:span 2}
+}
+@media (orientation:portrait) and (max-width:380px){
+ .home-action-bar{gap:4px}
+ .home-side-action,.home-play-button{min-height:59px}
+ .home-side-action span{font-size:19px}.home-side-action strong{font-size:8px}
+ .home-play-button>span{font-size:23px}.home-play-button small{font-size:7px}
+}
+
 </style>
 </head>
 <body>
@@ -914,21 +952,30 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <div class="home-stat"><small>🏆 KUPA</small><strong id="homeTrophyCount">0</strong></div>
     <div class="home-stat"><small>✅ / ❌</small><strong><span id="homeWins">0</span> / <span id="homeLosses">0</span></strong></div>
    </div><div class="home-wallet"><div>🪙 <strong id="homeGoldCount">100</strong></div><button type="button" id="homeSettings" aria-label="Ses ayarları">⚙️</button></div></div>
-   <div class="home-hero">
+   <div class="home-hero" id="homeHero">
     <section class="home-arena-card" aria-label="Ana Kule arenası"><div class="home-arena-shield">👑</div><div class="home-arena-sky"><span>🏰</span><span>🏰</span></div><div class="home-arena-ground"><div class="home-arena-tower blue">🏯</div><div class="home-arena-river"></div><div class="home-arena-tower red">🏯</div><div class="home-arena-bridge">▰ ▰ ▰</div></div><div class="home-arena-caption">ANA KULE ARENASI</div></section>
     <section class="home-side-stack"><div class="home-news-panel"><div class="home-news-heading"><strong>📣 HABERLER</strong><span>SON 10 GÜNCELLEME</span></div><div id="homeNewsPreview" class="home-news-preview"></div><button class="home-news-more" id="homeNewsOpen">Tüm haberleri gör ›</button></div>
      <div class="home-about-card"><div class="home-about-heading"><span class="home-king-art">👑</span><div><small>OYUNUN YAPIMCISI</small><h2>MEMETİLİS</h2></div></div><p>Adı kardeşiyle oynadığı bir oyunda rastgele harflere basarak oluştu. O günden beri tüm oyunlarda bu ismi kullanıyor. En sevdiği oyun olan Clash Royale'ye özenerek bu oyunu yaptı. İstek kartları ve oyun ile ilgili önerileri okur.</p><button type="button" class="home-about-comments" id="openCreatorComments">💬 YORUM</button></div>
     </section>
    </div>
-   <section class="home-modes"><h2 class="home-section-title">⚔️ SAVAŞ MODLARI</h2><div class="home-mode-grid">
-    <button class="home-mode-button home-mode-boss" id="chooseBoss" type="button"><span>🐉</span><strong>Boss Savaşı</strong><small>3 aşamalı Kadim Boss'u yen</small></button>
-    <button class="home-mode-button" id="chooseAI"><span>🤖</span><strong>YZ'ye Karşı</strong><small>Bilgisayara karşı savaş</small></button>
-    <button class="home-mode-button home-mode-online" id="chooseOnline"><span>🌐</span><strong>Online</strong><small>Diğer oyuncularla savaş</small></button>
-    <button class="home-mode-button" id="chooseLocalDuel"><span>👥</span><strong>2 Kişilik</strong><small>Aynı cihazda oyna</small></button>
-    <button class="home-mode-button home-mode-20" id="choose20Elixir" type="button"><span>💧</span><strong>20 İksir</strong><small>Maksimum 20 iksir</small></button>
-    <button class="home-mode-button home-mode-lava" id="chooseSingleBridge" type="button"><span>🌋</span><strong>Tek Köprü</strong><small>Lav ve tek orta köprü</small></button>
-    <button class="home-mode-button home-mode-three" id="chooseThreeTowers" type="button"><span>🏰</span><strong>3 Normal Kule</strong><small>Ana Kule yok</small></button>
-   </div></section>
+   <section class="home-modes" id="modeSelectionPanel" style="display:none">
+    <h2 class="home-section-title">⚔️ OYUN MODUNU SEÇ</h2>
+    <div class="home-mode-grid">
+     <button class="home-mode-button home-mode-boss" id="chooseBoss" type="button"><span>🐉</span><strong>Boss Savaşı</strong><small>3 aşamalı Kadim Boss'u yen</small></button>
+     <button class="home-mode-button" id="chooseAI"><span>🤖</span><strong>YZ'ye Karşı</strong><small>Bilgisayara karşı savaş</small></button>
+     <button class="home-mode-button home-mode-online" id="chooseOnline"><span>🌐</span><strong>Online</strong><small>Diğer oyuncularla savaş</small></button>
+     <button class="home-mode-button" id="chooseLocalDuel"><span>👥</span><strong>2 Kişilik</strong><small>Aynı cihazda oyna</small></button>
+     <button class="home-mode-button home-mode-20" id="choose20Elixir" type="button"><span>💧</span><strong>20 İksir</strong><small>Maksimum 20 iksir</small></button>
+     <button class="home-mode-button home-mode-lava" id="chooseSingleBridge" type="button"><span>🌋</span><strong>Tek Köprü</strong><small>Lav ve tek orta köprü</small></button>
+     <button class="home-mode-button home-mode-three" id="chooseThreeTowers" type="button"><span>🏰</span><strong>3 Normal Kule</strong><small>Ana Kule yok</small></button>
+    </div>
+    <button type="button" class="action home-mode-select-back" id="homeModeSelectBack">← ANA EKRANA DÖN</button>
+   </section>
+   <div class="home-action-bar" id="homeActionBar">
+    <button type="button" id="homeActionDeck" class="home-side-action"><span>🃏</span><strong>DESTE</strong></button>
+    <button type="button" id="homePlay" class="home-play-button"><span>OYNA</span><small><span id="homeSelectedModeIcon">🤖</span> <span id="homeSelectedModeLabel">YZ'ye Karşı</span></small></button>
+    <button type="button" id="homeActionMode" class="home-side-action"><span>⚔️</span><strong>MOD SEÇ</strong></button>
+   </div>
    <div class="home-bottom-nav"><button id="homeNavMarket"><span>🛒</span>Market</button><button id="homeNavDeck"><span>🃏</span>Deste</button><button id="homeNavBattle"><span>⚔️</span>Savaş</button><button id="homeNavFriends"><span>👥</span>Arkadaşlar</button></div>
    <button id="openBoxShop" style="display:none" aria-hidden="true"></button><div hidden aria-hidden="true"><button id="homeDeck"></button><button id="homeMarket"></button><button id="openFriends"></button><button id="openDaily"></button><button id="openAchievements"></button><button id="openEmojiCollection"></button></div>
    <button class="action home-code" id="openCode">🔐 Kod gir</button>
@@ -4107,13 +4154,97 @@ function chooseElixir20Difficulty(value){
  $('elixirDifficultyChoice').style.display='none';
  openCardInputChoice('match');
 }
-$('chooseAI').onclick=()=>showModeDescription('ai',()=>prepareAiMode('ai'));
-$('choose20Elixir').onclick=()=>showModeDescription('elixir20',()=>{closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;$('hotseatControls').style.display='none';gameMode='elixir20';elixir20DifficultyChosen=false;sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];$('modeIntroPanel').style.display='none';$('elixirDifficultyChoice').style.display='block';});
-$('chooseSingleBridge').onclick=()=>chooseCustomAiMode('singleBridge');
-$('chooseThreeTowers').onclick=()=>chooseCustomAiMode('threeTowers');
-$('chooseBoss').onclick=()=>showModeDescription('boss',()=>{prepareAiMode('boss');noTrophyMatch=true;});
-$('chooseLocalDuel').onclick=()=>showModeDescription('local',()=>{gameMode='ai';elixir20DifficultyChosen=false;closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';$('emojiChoice').style.display='none';$('battleEmotes').style.display='none';$('emoteBubble').classList.remove('show');localDeckOne=savedDeck.slice();localDeckTwo=savedDeck.slice();pickedDeck=savedDeck.slice();opponentPickedDeck=[];deckPickerTarget='localReady';$('modeIntroPanel').style.display='none';$('deckSetup').style.display='block';$('localDuelNamePanel').style.display='block';$('localDuelPlayerTwoName').value='';$('onlineDeckStatus').style.display='none';$('deckGrid').style.display='none';$('deckCount').parentElement.style.display='none';$('playerName').style.display='none';$('upgradeCard').style.display='none';$('begin').style.display='block';$('begin').disabled=false;$('begin').textContent='MAÇA BAŞLA';$('backToModes').textContent='← Oyun moduna dön';$('localDuelPlayerTwoName').focus();});
-$('chooseOnline').onclick=()=>showModeDescription('online',()=>{elixir20DifficultyChosen=false;closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;$('hotseatControls').style.display='none';onlineFlow=true;onlineNameStep=false;gameMode='online';sandboxMode=null;noTrophyMatch=false;deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];customOpponentUnlocked=false;onlineLocalDeck=savedDeck.slice();onlineLocalName=profilePlayerName;$('playerName').value=profilePlayerName;openCardInputChoice('online');});
+let selectedHomeMode='ai';
+const homeModeOptions={
+ ai:{icon:'🤖',label:'YZ’ye Karşı'},boss:{icon:'🐉',label:'Boss Savaşı'},
+ online:{icon:'🌐',label:'Online'},local:{icon:'👥',label:'2 Kişilik'},
+ elixir20:{icon:'💧',label:'20 İksir'},singleBridge:{icon:'🌋',label:'Tek Köprü'},
+ threeTowers:{icon:'🏰',label:'3 Normal Kule'}
+};
+try{const storedMode=localStorage.getItem('royalAISelectedMode');if(homeModeOptions[storedMode])selectedHomeMode=storedMode;}catch(e){}
+function refreshHomeModeChoice(){
+ const option=homeModeOptions[selectedHomeMode]||homeModeOptions.ai;
+ $('homeSelectedModeIcon').textContent=option.icon;
+ $('homeSelectedModeLabel').textContent=option.label;
+ Object.entries({chooseAI:'ai',chooseBoss:'boss',chooseOnline:'online',chooseLocalDuel:'local',choose20Elixir:'elixir20',chooseSingleBridge:'singleBridge',chooseThreeTowers:'threeTowers'}).forEach(([id,mode])=>{
+  const button=$(id);if(!button)return;
+  button.classList.toggle('selected',mode===selectedHomeMode);
+  button.setAttribute('aria-pressed',String(mode===selectedHomeMode));
+ });
+}
+function openHomeModeSelect(){
+ $('homeHero').style.display='none';$('homeActionBar').style.display='none';
+ document.querySelector('.home-bottom-nav').style.display='none';
+ $('openCode').style.display='none';$('onlineNote').style.display='none';
+ $('codeEntry').style.display='none';
+ $('modeSelectionPanel').style.display='block';
+ $('welcome').style.display='flex';
+}
+function closeHomeModeSelect(){
+ $('modeSelectionPanel').style.display='none';$('homeHero').style.display='grid';
+ $('homeActionBar').style.display='grid';
+ document.querySelector('.home-bottom-nav').style.display='grid';
+ $('openCode').style.display='block';$('onlineNote').style.display='block';
+ $('modeChoice').style.display='block';$('welcome').style.display='flex';
+}
+function chooseHomeMode(mode){
+ if(!homeModeOptions[mode])return;
+ selectedHomeMode=mode;
+ try{localStorage.setItem('royalAISelectedMode',mode);}catch(e){}
+ refreshHomeModeChoice();closeHomeModeSelect();
+}
+function playSelectedHomeMode(){
+ const mode=selectedHomeMode;
+ if(mode==='ai'){showModeDescription('ai',()=>prepareAiMode('ai'));return;}
+ if(mode==='boss'){showModeDescription('boss',()=>{prepareAiMode('boss');noTrophyMatch=true;});return;}
+ if(mode==='singleBridge'||mode==='threeTowers'){showModeDescription(mode,()=>prepareAiMode(mode));return;}
+ if(mode==='elixir20'){
+  showModeDescription('elixir20',()=>{
+   closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');
+   $('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';
+   localDuelFlow=false;$('hotseatControls').style.display='none';gameMode='elixir20';
+   elixir20DifficultyChosen=false;sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;
+   aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];
+   $('modeIntroPanel').style.display='none';$('elixirDifficultyChoice').style.display='block';
+  });return;
+ }
+ if(mode==='local'){
+  showModeDescription('local',()=>{
+   gameMode='ai';elixir20DifficultyChosen=false;closeOnlineSession();localDuelFlow=true;hotseatMode=false;onlineFlow=false;onlineNameStep=false;
+   $('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';
+   $('emojiChoice').style.display='none';$('battleEmotes').style.display='none';$('emoteBubble').classList.remove('show');
+   localDeckOne=savedDeck.slice();localDeckTwo=savedDeck.slice();pickedDeck=savedDeck.slice();opponentPickedDeck=[];
+   deckPickerTarget='localReady';$('modeIntroPanel').style.display='none';$('deckSetup').style.display='block';
+   $('localDuelNamePanel').style.display='block';$('localDuelPlayerTwoName').value='';
+   $('onlineDeckStatus').style.display='none';$('deckGrid').style.display='none';$('deckCount').parentElement.style.display='none';
+   $('playerName').style.display='none';$('upgradeCard').style.display='none';$('begin').style.display='block';
+   $('begin').disabled=false;$('begin').textContent='MAÇA BAŞLA';$('backToModes').textContent='← Oyun moduna dön';
+   $('localDuelPlayerTwoName').focus();
+  });return;
+ }
+ if(mode==='online'){
+  showModeDescription('online',()=>{
+   elixir20DifficultyChosen=false;closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');
+   $('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';
+   localDuelFlow=false;$('hotseatControls').style.display='none';onlineFlow=true;onlineNameStep=false;gameMode='online';
+   sandboxMode=null;noTrophyMatch=false;deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];
+   customOpponentUnlocked=false;onlineLocalDeck=savedDeck.slice();onlineLocalName=profilePlayerName;
+   $('playerName').value=profilePlayerName;openCardInputChoice('online');
+  });
+ }
+}
+$('homeActionDeck').onclick=openDeckProfile;
+$('homeActionMode').onclick=openHomeModeSelect;
+$('homeModeSelectBack').onclick=closeHomeModeSelect;
+$('homePlay').onclick=playSelectedHomeMode;
+$('chooseAI').onclick=()=>chooseHomeMode('ai');
+$('choose20Elixir').onclick=()=>chooseHomeMode('elixir20');
+$('chooseSingleBridge').onclick=()=>chooseHomeMode('singleBridge');
+$('chooseThreeTowers').onclick=()=>chooseHomeMode('threeTowers');
+$('chooseBoss').onclick=()=>chooseHomeMode('boss');
+$('chooseLocalDuel').onclick=()=>chooseHomeMode('local');
+$('chooseOnline').onclick=()=>chooseHomeMode('online');
+refreshHomeModeChoice();
 $('openCode').onclick=()=>{$('codeEntry').style.display=$('codeEntry').style.display==='none'?'block':'none';$('secretCode').focus();};
 $('checkCode').onclick=()=>{
  const code=$('secretCode').value.trim().toLocaleLowerCase('tr-TR');
