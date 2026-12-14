@@ -972,7 +972,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button type="button" class="action home-mode-select-back" id="homeModeSelectBack">← ANA EKRANA DÖN</button>
    </section>
    <div class="home-action-bar" id="homeActionBar">
-    <button type="button" id="homeActionDeck" class="home-side-action"><span>🃏</span><strong>DESTE</strong></button>
+    <button type="button" id="homeActionDeck" class="home-side-action" aria-label="Seçili modun açıklamasını göster" title="Seçili modun açıklaması"><span>ℹ️</span><strong>AÇIKLAMA</strong></button>
     <button type="button" id="homePlay" class="home-play-button"><span>OYNA</span><small><span id="homeSelectedModeIcon">🤖</span> <span id="homeSelectedModeLabel">YZ'ye Karşı</span></small></button>
     <button type="button" id="homeActionMode" class="home-side-action"><span>⚔️</span><strong>MOD SEÇ</strong></button>
    </div>
@@ -1908,6 +1908,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'ℹ️',title:'Ana ekranda AÇIKLAMA düğmesi',detail:'OYNA düğmesinin solundaki düğmenin adı artık her zaman AÇIKLAMA. Bastığında seçili modun açıklamasını açar; desteye alttaki menüden ulaşabilirsin.'},
  {icon:'ℹ️',title:'Seçili modun açıklaması ana ekrana eklendi',detail:'Bir mod seçtikten sonra soldaki Deste düğmesi AÇIKLAMA olur. Bastığında seçtiğin modun kurallarını ve nasıl oynandığını görebilirsin. Deste bölümüne alttaki menüden ulaşabilirsin.'},
  {icon:'🛠️',title:'Ana menü geçişleri düzeltildi',detail:'Deste, OYNA ve Mod Seç ekranları artık birbirini doğru şekilde açıp kapatır. Telefon görünümünde gizlenmesi gereken menü bölümleri ekranda takılı kalmaz.'},
  {icon:'🎮',title:'Ana menü yeniden düzenlendi',detail:'Ana ekranda Deste, ortada sarı OYNA ve sağda MOD SEÇ düğmeleri var. Modları ayrı ekrandan seç; Oyna düğmesi seçtiğin modu başlatır.'},
@@ -4171,10 +4172,10 @@ function refreshHomeModeChoice(){
  if(deckAction){
   const actionIcon=deckAction.querySelector('span');
   const actionLabel=deckAction.querySelector('strong');
-  if(actionIcon)actionIcon.textContent=hasChosenHomeMode?'ℹ️':'🃏';
-  if(actionLabel)actionLabel.textContent=hasChosenHomeMode?'AÇIKLAMA':'DESTE';
-  deckAction.setAttribute('aria-label',hasChosenHomeMode?'Seçili modun açıklamasını göster':'Desteyi aç');
-  deckAction.title=hasChosenHomeMode?'Seçili modun açıklaması':'Desteyi aç';
+  if(actionIcon)actionIcon.textContent='ℹ️';
+  if(actionLabel)actionLabel.textContent='AÇIKLAMA';
+  deckAction.setAttribute('aria-label','Seçili modun açıklamasını göster');
+  deckAction.title='Seçili modun açıklaması';
  }
  $('homeSelectedModeIcon').textContent=option.icon;
  $('homeSelectedModeLabel').textContent=option.label;
@@ -4252,7 +4253,7 @@ function playSelectedHomeMode(){
   });
  }
 }
-$('homeActionDeck').onclick=()=>{if(hasChosenHomeMode)openSelectedModeDescription();else openDeckProfile();};
+$('homeActionDeck').onclick=openSelectedModeDescription;
 $('homeActionMode').onclick=openHomeModeSelect;
 $('homeModeSelectBack').onclick=closeHomeModeSelect;
 $('homePlay').onclick=playSelectedHomeMode;
