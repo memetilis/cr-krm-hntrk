@@ -990,7 +990,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 <div id="hotseatControls" style="display:none"></div>
 <div id="hotseatBottomLabel" class="hotseat-hand-title" style="display:none">🔵 1. Oyuncu</div>
 <div id="hand" class="hand"></div>
-<div class="hero-ability-bar"><button type="button" id="heroAbilityButton" class="hero-ability-button" style="display:none" disabled>👑 KAHRAMAN YETENEĞİ</button></div>
+<div class="hero-ability-bar" style="display:none"><button type="button" id="heroAbilityButton" class="hero-ability-button" style="display:none" disabled>👑 KAHRAMAN YETENEĞİ</button></div>
 <div class="next-card" id="nextPreview">Sonraki kart: —</div>
 <div class="hint" id="hint">8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda ayarladığın kadar dokun.</div>
 <div class="actions"><button class="action" id="again">↻ Deste / yeniden başlat</button><button class="action" id="mode">YZ: Normal</button><button class="action" id="theme">🏟️ Orman</button><button class="action" id="soundToggle">🔊 Ses açık</button></div>
@@ -2566,9 +2566,12 @@ function openDeckProfile(){
 
 function updateHeroAbilityUI(){
  const button=$('heroAbilityButton');if(!button)return;
- if(sandboxMode||hotseatMode||over||onlineRole==='guest'){button.style.display='none';return;}
- const hero=units.find(u=>u.k==='musketeer'&&u.team==='p'&&u.hp>0);
- if(!hero){button.style.display='none';return;}
+ const bar=button.parentElement;
+ if(sandboxMode||hotseatMode||over||onlineRole==='guest'){button.style.display='none';if(bar)bar.style.display='none';return;}
+ const heroes=units.filter(u=>u.k==='musketeer'&&u.team==='p'&&u.hp>0);
+ const hero=heroes.find(u=>(u.heroCooldown||0)<=0)||heroes[0];
+ if(!hero){button.style.display='none';if(bar)bar.style.display='none';return;}
+ if(bar)bar.style.display='flex';
  button.style.display='inline-flex';
  const cooldown=Math.max(0,hero.heroCooldown||0);
  button.disabled=cooldown>0;
@@ -2576,8 +2579,8 @@ function updateHeroAbilityUI(){
  else button.textContent=cooldown>0?'⏳ YETENEK · '+cooldown.toFixed(1)+' sn':'👑 NİŞANCI GÜCÜNÜ KULLAN';
 }
 function activateHeroMusketeerAbility(){
- const hero=units.find(u=>u.k==='musketeer'&&u.team==='p'&&u.hp>0);
- if(!hero||over||sandboxMode||hotseatMode||(hero.heroCooldown||0)>0)return;
+ const hero=units.find(u=>u.k==='musketeer'&&u.team==='p'&&u.hp>0&&(u.heroCooldown||0)<=0);
+ if(!hero||over||sandboxMode||hotseatMode)return;
  hero.heroShots=3;hero.heroActiveTime=6;hero.heroCooldown=18;
  effects.push({x:hero.x,y:hero.y,life:.7,spell:'heroPower'});
  $('msg').textContent='👑 Kahraman Silahşör: sonraki 3 atışı güçlendi!';
@@ -2689,7 +2692,7 @@ function renderSandboxHand(){
  deck.forEach(k=>{
   const s=specs[k],b=document.createElement('button');
   b.type='button';b.className='card'+(selected===k?' selected':'');
-  b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">∞ iksir</span>';
+  b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">∞ iksir</span><br>'+cardMetaHTML(k,sandboxSide==='e'?'e':'p',true);
   attachCardInfo(b,k);attachCardDrag(b,k,'sandbox');
   b.onclick=()=>{$('msg').textContent=lastCardSelectionWasMouse?'Kart seçildi. Arenaya tıkla.':'Kartı sürükleyip arenaya bırak.';};
   host.appendChild(b);
