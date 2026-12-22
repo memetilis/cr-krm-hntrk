@@ -870,6 +870,24 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  .home-play-button>span{font-size:23px}.home-play-button small{font-size:7px}
 }
 
+
+/* Kart havuzu: alt satırlara dokunarak kaydırılabilsin */
+.deck-profile-cards{
+ grid-auto-rows:minmax(58px,auto)!important;
+ align-content:start;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-y;
+ scrollbar-width:thin;
+}
+.deck-profile-card{min-height:58px}
+@media(max-width:480px){
+ .deck-profile-cards{grid-auto-rows:minmax(52px,auto)!important}
+ .deck-profile-card{min-height:52px}
+}
+
 </style>
 </head>
 <body>
@@ -1337,9 +1355,15 @@ function showCardInfo(k){
  $('cardInfoOverlay').style.display='flex';
 }
 function closeCardInfo(){$('cardInfoOverlay').style.display='none';}
+const cardInfoTapStates=new Map();
 function attachCardInfo(button,k){
-  button.addEventListener('contextmenu',e=>{e.preventDefault();showCardInfo(k);});
-  let tapCount=0,tapTimer=null,startX=0,startY=0,tapStartedAt=0,tapMoved=false;
+  const tapKey=button.classList.contains('deck-profile-card')?'deck-profile:'+k:
+   button.classList.contains('deck-profile-slot')?'deck-profile-slot:'+k:'card:'+k;
+  button.addEventListener('contextmenu',e=>{
+   e.preventDefault();
+   if(e.button===2)showCardInfo(k);
+  });
+  let startX=0,startY=0,tapStartedAt=0,tapMoved=false;
   button.addEventListener('pointerdown',e=>{
    if(e.pointerType==='mouse')return;
    startX=e.clientX;startY=e.clientY;tapStartedAt=Date.now();tapMoved=false;
@@ -1350,12 +1374,20 @@ function attachCardInfo(button,k){
   button.addEventListener('pointerup',e=>{
    if(e.pointerType==='mouse'||!tapStartedAt)return;
    const valid=!tapMoved&&Date.now()-tapStartedAt<450;tapStartedAt=0;
-   if(!valid)return;
-   tapCount++;
-   if(tapTimer!==null)clearTimeout(tapTimer);
-   tapTimer=setTimeout(()=>{tapCount=0;tapTimer=null;},1100);
-   if(tapCount>=3){
-    tapCount=0;if(tapTimer!==null)clearTimeout(tapTimer);tapTimer=null;
+   if(!valid){
+    const previous=cardInfoTapStates.get(tapKey);
+    if(previous&&previous.timer!==null)clearTimeout(previous.timer);
+    cardInfoTapStates.delete(tapKey);
+    return;
+   }
+   const state=cardInfoTapStates.get(tapKey)||{count:0,timer:null};
+   state.count++;
+   if(state.timer!==null)clearTimeout(state.timer);
+   state.timer=setTimeout(()=>cardInfoTapStates.delete(tapKey),1200);
+   cardInfoTapStates.set(tapKey,state);
+   if(state.count>=3){
+    if(state.timer!==null)clearTimeout(state.timer);
+    cardInfoTapStates.delete(tapKey);
     button.dataset.royalInfoOpened='1';showCardInfo(k);
    }
   });
@@ -2321,7 +2353,7 @@ function renderDeckProfile(){
   };
   cards.appendChild(button);
  });
- $('deckProfileStatus').textContent=savedDeck.length===8?'Deste hazır. Kart bilgisi için basılı tut veya sağ tıkla.':(8-savedDeck.length)+' kart daha seçmelisin.';
+ $('deckProfileStatus').textContent=savedDeck.length===8?'Deste hazır. Kart bilgisi için telefonda 3 kez dokun, bilgisayarda sağ tıkla.':(8-savedDeck.length)+' kart daha seçmelisin.';
 }
 function openDeckProfile(){
  if(!profilePlayerName){$('nameChoice').style.display='block';$('modeChoice').style.display='none';$('welcome').style.display='flex';return;}
