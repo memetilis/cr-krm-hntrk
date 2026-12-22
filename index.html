@@ -888,6 +888,41 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  .deck-profile-card{min-height:52px}
 }
 
+
+/* Ana ekrandaki dişli için gerçek ayarlar paneli */
+.settings-panel{
+ display:none;width:100%;max-width:560px;max-height:100%;overflow-y:auto;
+ margin:auto;padding:clamp(14px,3vh,28px);text-align:center;
+ border:1px solid #527ba8;border-radius:16px;
+ background:linear-gradient(155deg,#203957,#101d31);
+ box-shadow:0 12px 34px #0008;
+}
+.settings-panel h2{margin:0 0 8px;color:#fde68a;font-size:clamp(18px,3vw,24px)}
+.settings-panel>p{color:#cbd5e1;font-size:13px;line-height:1.4}
+.settings-option{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:18px 0 10px;padding:13px;border:1px solid #5b7898;
+ border-radius:12px;background:#132942;text-align:left
+}
+.settings-option>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.settings-option strong{color:#fff;font-size:14px}
+.settings-option small{color:#cbd5e1;font-size:11px;line-height:1.35}
+#settingsSoundToggle{
+ flex:0 0 auto;min-width:96px;margin:0;padding:10px 12px;
+ border:1px solid #86efac;border-radius:9px;background:#14532d;color:#dcfce7;
+ font-size:12px;font-weight:900;cursor:pointer
+}
+#settingsSoundToggle[aria-pressed="false"]{border-color:#94a3b8;background:#334155;color:#e2e8f0}
+.settings-panel .settings-note{font-size:10px;color:#94a3b8}
+.settings-panel .panel-back{width:100%;margin-top:12px}
+@media(max-width:420px){
+ .settings-panel{padding:14px 10px;border-radius:12px}
+ .settings-option{padding:10px;gap:7px}
+ .settings-option strong{font-size:12px}
+ .settings-option small{font-size:10px}
+ #settingsSoundToggle{min-width:82px;padding:9px 8px;font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -1003,6 +1038,16 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
   <div id="playerProfilePanel" class="player-profile-panel"><h2>🎨 OYUNCU PROFİLİ</h2><p>Profil çerçeveni, arka planını ve unvanını seç.</p><div class="profile-look-preview" id="profileLookPreview"><strong id="profilePreviewName">Oyuncu</strong><small id="profilePreviewTitle">SAVAŞÇI</small></div>
    <div class="profile-settings-grid"><div class="profile-setting"><label for="profileFrameSelect">ÇERÇEVE</label><select id="profileFrameSelect"><option value="blue">Mavi</option><option value="gold">Altın</option><option value="purple">Mor</option><option value="red">Kızıl</option><option value="green">Zümrüt</option></select></div><div class="profile-setting"><label for="profileBackgroundSelect">ARKA PLAN</label><select id="profileBackgroundSelect"><option value="classic">Klasik</option><option value="forest">Orman</option><option value="ice">Buz</option><option value="volcano">Volkan</option><option value="night">Gece</option><option value="crystal">Kristal</option></select></div><div class="profile-setting"><label for="profileTitleSelect">UNVAN</label><select id="profileTitleSelect"><option value="Savaşçı">Savaşçı</option><option value="Kule Avcısı">Kule Avcısı</option><option value="Zafer Ustası">Zafer Ustası</option><option value="Efsane">Efsane</option><option value="Sessiz Güç">Sessiz Güç</option><option value="Arena Kralı">Arena Kralı</option></select></div><div class="profile-setting"><label for="profileTowerSkinSelect">🏰 KULE GÖRÜNÜMÜ</label><select id="profileTowerSkinSelect"><option value="classic">Klasik Taş</option><option value="ice">Buz Kristali</option><option value="lava">Lav Kayası</option><option value="crystal">Mavi Kristal</option><option value="gold">Altın Zırh</option></select></div><div class="profile-setting"><label for="profileArenaSelect">🏟️ ARENA SEÇİMİ</label><select id="profileArenaSelect"><option value="0">Orman</option><option value="1">Çöl</option><option value="2">Buz</option><option value="3">Volkan</option><option value="4">Kristal</option><option value="5">Gece</option></select></div></div><p id="profileTowerSkinNote" class="profile-tower-note">Kule görünümün tüm savaşlarda kullanılır.</p><p id="profileArenaNote" class="profile-arena-note">Açık arenalar arasından seçim yap.</p><details class="profile-card-skins"><summary>✨ KART GÖRÜNÜMLERİ</summary><p>Açılmış kartlarına altın, buz veya gölge görünümü ver. Değişiklikler otomatik kaydedilir.</p><div id="profileCardSkinList" class="profile-card-skin-list"></div></details>
    <p id="profileLookStatus" class="deck-status"></p><div class="profile-panel-actions"><button type="button" class="start" id="saveProfileLook">GÖRÜNÜMÜ KAYDET</button><button type="button" class="action" id="changeProfileNameFromPanel" style="background:#475569;color:white">İSMİ DEĞİŞTİR</button></div><button type="button" class="action panel-back" id="profilePanelBack">← ANA MENÜ</button></div>
+  <div id="settingsPanel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+   <h2 id="settingsTitle">⚙️ OYUN AYARLARI</h2>
+   <p>Oyun seslerini buradan açıp kapatabilirsin.</p>
+   <div class="settings-option">
+    <div><strong>🔊 Ses efektleri</strong><small>Savaş ve kart seslerini açar veya kapatır.</small></div>
+    <button type="button" id="settingsSoundToggle" aria-pressed="true">🔊 AÇIK</button>
+   </div>
+   <p class="settings-note">Ses tercihin bu cihazda saklanır.</p>
+   <button type="button" class="action panel-back" id="settingsClose">← ANA MENÜ</button>
+  </div>
   <div id="masteryPanel" class="mastery-panel"><h2>🎖️ KART USTALIĞI</h2><p>Bir kartı ne kadar çok kullanırsan ustalık seviyesi o kadar yükselir.</p><div id="masteryList" class="mastery-list"></div><button type="button" class="action panel-back" id="masteryBack">← ANA MENÜ</button></div>
   <div id="replayPanel" class="replay-panel"><h2>📼 SAVAŞ TEKRARLARI</h2><p>Son maçlarının kayıtlarını bu cihazda izleyebilirsin.</p><div id="replayList" class="replay-list"></div><button type="button" class="action panel-back" id="replayPanelBack">← ANA MENÜ</button></div>
   <div id="deckProfilePanel" class="deck-profile-screen" style="display:none">
@@ -1484,8 +1529,34 @@ function cardCost(k,team='p'){
 }
 let aiLastPlayedCard='';
 let audioCtx=null,soundsEnabled=true,lastSoundAt=0,miniPekkaAudio=null;
+try{const savedSoundSetting=localStorage.getItem('royalAISoundsEnabled');if(savedSoundSetting!==null)soundsEnabled=savedSoundSetting==='1';}catch(e){}
 fetch('mini-pekka.b64').then(r=>r.text()).then(b=>{const raw=atob(b.trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);miniPekkaAudio=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})));miniPekkaAudio.preload='auto';}).catch(()=>{});
 function playMiniPekka(){if(!soundsEnabled||!miniPekkaAudio)return;try{miniPekkaAudio.pause();miniPekkaAudio.currentTime=0;const p=miniPekkaAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function updateSoundSettingButtons(){
+ const label=soundsEnabled?'🔊 AÇIK':'🔇 KAPALI';
+ const setting=$('settingsSoundToggle');
+ if(setting){setting.textContent=label;setting.setAttribute('aria-pressed',String(soundsEnabled));}
+ const battle=$('soundToggle');
+ if(battle)battle.textContent=soundsEnabled?'🔊 Ses açık':'🔇 Ses kapalı';
+}
+function setSoundEnabled(enabled){
+ soundsEnabled=!!enabled;
+ try{localStorage.setItem('royalAISoundsEnabled',soundsEnabled?'1':'0');}catch(e){}
+ updateSoundSettingButtons();
+ if(soundsEnabled)playSound('drop');
+}
+function openSettingsPanel(){
+ ['nameChoice','deckSetup','emojiChoice','boxShop','deckProfilePanel','dailyPanel','achievementPanel','friendPanel','playerProfilePanel','masteryPanel','replayPanel','modeIntroPanel'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});
+ $('modeChoice').style.display='none';
+ $('settingsPanel').style.display='block';
+ $('welcome').style.display='flex';
+ updateSoundSettingButtons();
+}
+function closeSettingsPanel(){
+ $('settingsPanel').style.display='none';
+ $('modeChoice').style.display='block';
+ $('welcome').style.display='flex';
+}
 function playSound(type){
  if(!soundsEnabled)return;
  try{
@@ -1940,6 +2011,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'⚙️',title:'Gerçek oyun ayarları eklendi',detail:'Ana ekrandaki dişli düğmesi artık ayarlar penceresini açar. Ses efektlerini buradan açıp kapatabilirsin; tercih bu cihazda saklanır.'},
  {icon:'📜',title:'Deste kart listesi kaydırma ve açıklama dokunuşu',detail:'Deste ekranındaki kart havuzu artık aşağı kaydırılabilir. Telefonda kart açıklaması basılı tutmak yerine aynı karta 3 kez dokununca açılır; bilgisayarda sağ tık kullanılabilir.'},
  {icon:'ℹ️',title:'Ana ekranda AÇIKLAMA düğmesi',detail:'OYNA düğmesinin solundaki düğmenin adı artık her zaman AÇIKLAMA. Bastığında seçili modun açıklamasını açar; desteye alttaki menüden ulaşabilirsin.'},
  {icon:'ℹ️',title:'Seçili modun açıklaması ana ekrana eklendi',detail:'Bir mod seçtikten sonra soldaki Deste düğmesi AÇIKLAMA olur. Bastığında seçtiğin modun kurallarını ve nasıl oynandığını görebilirsin. Deste bölümüne alttaki menüden ulaşabilirsin.'},
@@ -4041,7 +4113,9 @@ $('openCode').onclick=()=>{$('codeEntry').style.display=$('codeEntry').style.dis
 
 $('homeNavFriends').onclick=()=>openProgressPanel('friends');
 $('homeNavBattle').onclick=openBattlePanel;
-$('homeSettings').onclick=()=>{$('soundToggle').click();};
+$('homeSettings').onclick=openSettingsPanel;
+$('settingsSoundToggle').onclick=()=>setSoundEnabled(!soundsEnabled);
+$('settingsClose').onclick=closeSettingsPanel;
 $('homeNewsOpen').onclick=()=>{$('newsToggle').click();};
 $('homeDeck').onclick=$('homeNavDeck').onclick=openDeckProfile;
 $('deckTabMarket').onclick=openBoxShopPanel;
@@ -4435,7 +4509,8 @@ $('sandboxEnemy').onclick=()=>{if(sandboxMode!=='teams')return;sandboxSide='e';$
 $('closeCardInfo').onclick=closeCardInfo;
 $('cardInfoOverlay').addEventListener('click',e=>{if(e.target===$('cardInfoOverlay'))closeCardInfo();});
 window.addEventListener('keydown',e=>{if(e.key==='Escape')closeCardInfo();});
-$('soundToggle').onclick=()=>{soundsEnabled=!soundsEnabled;$('soundToggle').textContent=soundsEnabled?'🔊 Ses açık':'🔇 Ses kapalı';if(soundsEnabled)playSound('drop');};
+$('soundToggle').onclick=()=>setSoundEnabled(!soundsEnabled);
+updateSoundSettingButtons();
 $('upgradeCard').onclick=()=>{if(!upgradeTarget)return;const lv=cardLevels[upgradeTarget]||1,cost=50*lv;if(lv>=5||coins<cost)return;coins-=cost;cardLevels[upgradeTarget]=lv+1;saveProfile();renderPicker();updateUpgradeUI();profileText();$('msg').textContent=specs[upgradeTarget].name+' seviye '+(lv+1)+' oldu!';};
 $('theme').onclick=()=>{
  const available=arenaThemes.map((t,i)=>({t,i})).filter(x=>x.t.level<=currentPlayerLevel());
