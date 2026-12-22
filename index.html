@@ -923,6 +923,23 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
  #settingsSoundToggle{min-width:82px;padding:9px 8px;font-size:10px}
 }
 
+.settings-group{margin:13px 0;padding:10px;border:1px solid #405d7c;border-radius:12px;background:#172a41;text-align:left}
+.settings-group h3{margin:0 0 8px;color:#fde68a;font-size:12px;letter-spacing:.5px}
+.settings-option{margin:8px 0;padding:10px;background:#1b344f;border-color:#526e8d}
+.settings-option select{max-width:110px;min-width:92px;padding:8px;border:1px solid #64748b;border-radius:8px;background:#0f1d30;color:#fff;font-weight:800}
+.settings-toggle,.settings-status{flex:0 0 auto;min-width:88px;margin:0;padding:9px 10px;border:1px solid #86efac;border-radius:9px;background:#14532d;color:#dcfce7;font-size:11px;font-weight:900;text-align:center}
+.settings-toggle[aria-pressed="false"]{border-color:#94a3b8;background:#334155;color:#e2e8f0}
+.settings-status{border-color:#64748b;background:#334155;color:#cbd5e1}
+.settings-option-column{display:block}
+.settings-range-row{display:flex;align-items:center;gap:12px;margin-top:8px}
+.settings-range-row input{flex:1;min-width:0;accent-color:#facc15}
+.settings-range-row strong{width:42px;color:#fde68a;text-align:right;font-size:12px}
+.settings-wide-button{width:100%;margin:7px 0;padding:10px;border:1px solid #64748b;border-radius:9px;background:#263f5d;color:#fff;font-weight:900}
+.settings-wide-button.danger{border-color:#b45353;background:#7f1d1d}
+.settings-creator{display:flex;flex-direction:column;gap:5px;margin:8px 0;padding:11px;border:1px solid #9a7b30;border-radius:9px;background:#3b321b}
+.settings-creator strong{color:#fde68a;font-size:12px}
+.settings-creator small{color:#e2e8f0;font-size:10px;line-height:1.4}
+@media(max-width:420px){.settings-group{padding:8px}.settings-option{padding:9px}.settings-toggle,.settings-status{min-width:76px;padding:8px 6px;font-size:10px}.settings-option select{min-width:84px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -1004,7 +1021,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <div class="home-player-name" id="homePlayerNameBox"><small>OYUNCU ADI</small><strong>👤 <span id="homePlayerName">Oyuncu</span></strong><small>ID: <span id="homePlayerId">—</span></small><small id="homeProfileTitle" class="home-profile-title">SAVAŞÇI</small><div class="home-progress-actions"><button type="button" id="openDailyInline">📅 GÜNLÜK GÖREV</button><button type="button" id="openAchievementsInline">🏅 BAŞARIMLAR</button></div><div class="home-progress-actions secondary"><button type="button" id="openMasteryInline">🎖️ KART USTALIĞI</button><button type="button" id="openReplaysInline">📼 TEKRARLAR</button></div></div>
     <div class="home-stat"><small>🏆 KUPA</small><strong id="homeTrophyCount">0</strong></div>
     <div class="home-stat"><small>✅ / ❌</small><strong><span id="homeWins">0</span> / <span id="homeLosses">0</span></strong></div>
-   </div><div class="home-wallet"><div>🪙 <strong id="homeGoldCount">100</strong></div><button type="button" id="homeSettings" aria-label="Ses ayarları">⚙️</button></div></div>
+   </div><div class="home-wallet"><div>🪙 <strong id="homeGoldCount">100</strong></div><button type="button" id="homeSettings" aria-label="Oyun ayarları">⚙️</button></div></div>
    <div class="home-hero" id="homeHero">
     <section class="home-arena-card" aria-label="Ana Kule arenası"><div class="home-arena-shield">👑</div><div class="home-arena-sky"><span>🏰</span><span>🏰</span></div><div class="home-arena-ground"><div class="home-arena-tower blue">🏯</div><div class="home-arena-river"></div><div class="home-arena-tower red">🏯</div><div class="home-arena-bridge">▰ ▰ ▰</div></div><div class="home-arena-caption">ANA KULE ARENASI</div></section>
     <section class="home-side-stack"><div class="home-news-panel"><div class="home-news-heading"><strong>📣 HABERLER</strong><span>SON 10 GÜNCELLEME</span></div><div id="homeNewsPreview" class="home-news-preview"></div><button class="home-news-more" id="homeNewsOpen">Tüm haberleri gör ›</button></div>
@@ -1040,12 +1057,54 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    <p id="profileLookStatus" class="deck-status"></p><div class="profile-panel-actions"><button type="button" class="start" id="saveProfileLook">GÖRÜNÜMÜ KAYDET</button><button type="button" class="action" id="changeProfileNameFromPanel" style="background:#475569;color:white">İSMİ DEĞİŞTİR</button></div><button type="button" class="action panel-back" id="profilePanelBack">← ANA MENÜ</button></div>
   <div id="settingsPanel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
    <h2 id="settingsTitle">⚙️ OYUN AYARLARI</h2>
-   <p>Oyun seslerini buradan açıp kapatabilirsin.</p>
-   <div class="settings-option">
-    <div><strong>🔊 Ses efektleri</strong><small>Savaş ve kart seslerini açar veya kapatır.</small></div>
-    <button type="button" id="settingsSoundToggle" aria-pressed="true">🔊 AÇIK</button>
-   </div>
-   <p class="settings-note">Ses tercihin bu cihazda saklanır.</p>
+   <p>Ses, görüntü ve kart açıklaması tercihlerini düzenle.</p>
+   <section class="settings-group">
+    <h3>🔊 SES AYARLARI</h3>
+    <div class="settings-option">
+     <div><strong>Ses efektleri</strong><small>Savaş ve kart seslerini açıp kapatır.</small></div>
+     <button type="button" class="settings-toggle" id="settingsSoundToggle" aria-pressed="true">🔊 AÇIK</button>
+    </div>
+    <div class="settings-option">
+     <div><strong>🎵 Arka plan müziği</strong><small>Bu sürümde arka plan müziği bulunmuyor.</small></div>
+     <span class="settings-status">YAKINDA</span>
+    </div>
+    <div class="settings-option settings-option-column">
+     <div><strong>Ses seviyesi</strong><small>Ses efektlerinin yüksekliğini ayarla.</small></div>
+     <div class="settings-range-row"><input id="settingsVolume" type="range" min="0" max="100" value="70"><strong id="settingsVolumeValue">70%</strong></div>
+    </div>
+   </section>
+   <section class="settings-group">
+    <h3>🖥️ GÖRÜNTÜ AYARLARI</h3>
+    <div class="settings-option">
+     <div><strong>Grafik ayrıntısı</strong><small>Yüksek ayar arena ızgarası ve kenar ayrıntılarını gösterir.</small></div>
+     <select id="settingsGraphics"><option value="high">Yüksek</option><option value="normal">Normal</option></select>
+    </div>
+    <div class="settings-option">
+     <div><strong>Ekran sarsıntısı</strong><small>Kule yıkıldığında kısa bir sarsıntı efekti.</small></div>
+     <button type="button" class="settings-toggle" id="settingsShakeToggle" aria-pressed="true">AÇIK</button>
+    </div>
+    <div class="settings-option">
+     <div><strong>Hasar sayıları</strong><small>Birlikler ve kuleler hasar aldığında sayıları gösterir.</small></div>
+     <button type="button" class="settings-toggle" id="settingsDamageToggle" aria-pressed="true">AÇIK</button>
+    </div>
+   </section>
+   <section class="settings-group">
+    <h3>🃏 KART AÇIKLAMASI</h3>
+    <div class="settings-option">
+     <div><strong>Telefonda kaç kez dokunulsun?</strong><small>Aynı karta kısa aralıkla dokunarak açıklamasını aç.</small></div>
+     <select id="settingsCardTaps"><option value="2">2 kez</option><option value="3">3 kez</option><option value="4">4 kez</option></select>
+    </div>
+   </section>
+   <section class="settings-group">
+    <h3>📌 DİĞER</h3>
+    <button type="button" class="settings-wide-button" id="settingsOpenNews">📰 Güncelleme geçmişi</button>
+    <div class="settings-creator">
+     <strong>👑 Oyun Yapımcısı: MEMETİLİS</strong>
+     <small>Bu oyun, Clash Royale'den esinlenerek geliştirilen bağımsız bir projedir.</small>
+    </div>
+    <button type="button" class="settings-wide-button danger" id="settingsReset">↩️ Ayarları varsayılana döndür</button>
+   </section>
+   <p class="settings-note">Tercihlerin bu cihazda saklanır. Ayarları sıfırlamak oyun ilerlemeni silmez.</p>
    <button type="button" class="action panel-back" id="settingsClose">← ANA MENÜ</button>
   </div>
   <div id="masteryPanel" class="mastery-panel"><h2>🎖️ KART USTALIĞI</h2><p>Bir kartı ne kadar çok kullanırsan ustalık seviyesi o kadar yükselir.</p><div id="masteryList" class="mastery-list"></div><button type="button" class="action panel-back" id="masteryBack">← ANA MENÜ</button></div>
@@ -1430,7 +1489,7 @@ function attachCardInfo(button,k){
    if(state.timer!==null)clearTimeout(state.timer);
    state.timer=setTimeout(()=>cardInfoTapStates.delete(tapKey),1200);
    cardInfoTapStates.set(tapKey,state);
-   if(state.count>=3){
+   if(state.count>=cardInfoTapCount){
     if(state.timer!==null)clearTimeout(state.timer);
     cardInfoTapStates.delete(tapKey);
     button.dataset.royalInfoOpened='1';showCardInfo(k);
@@ -1471,7 +1530,7 @@ function generateFreshAiDeck(){
  const signature=fallback.slice().sort().join('|');lastAiDeckSignature=signature;try{localStorage.setItem('royalAI_last_ai_deck',signature);}catch(e){}return fallback;
 }
 let aiHand=[],aiQueue=[],aiMana=5;
-let units=[],towers=[],arrows=[],projectiles=[],deployments=[],effects=[],graveyardZones=[],rollingLogs=[],rocketStrikes=[],coffeeZones=[],runnerZones=[];
+let units=[],towers=[],arrows=[],projectiles=[],deployments=[],effects=[],damageNumbers=[],graveyardZones=[],rollingLogs=[],rocketStrikes=[],coffeeZones=[],runnerZones=[];
 let mana=5,pName='Oyuncu',over=true,level=1,aiTimer=2.7,last=0;
 let opponentDeckRevealLeft=0;
 let matchTime=120,suddenDeath=false,poisonZones=[],themeIndex=0,matchResult='';
@@ -1529,22 +1588,52 @@ function cardCost(k,team='p'){
 }
 let aiLastPlayedCard='';
 let audioCtx=null,soundsEnabled=true,lastSoundAt=0,miniPekkaAudio=null;
-try{const savedSoundSetting=localStorage.getItem('royalAISoundsEnabled');if(savedSoundSetting!==null)soundsEnabled=savedSoundSetting==='1';}catch(e){}
+let effectsVolume=70,graphicsQuality='high',screenShakeEnabled=true,damageNumbersEnabled=true,cardInfoTapCount=3;
+let screenShakeUntil=0;
+try{
+ const savedPrefs=JSON.parse(localStorage.getItem('royalAIGameSettings')||'{}');
+ if(Number.isFinite(Number(savedPrefs.effectsVolume)))effectsVolume=Math.max(0,Math.min(100,Number(savedPrefs.effectsVolume)));
+ if(savedPrefs.graphicsQuality==='normal'||savedPrefs.graphicsQuality==='high')graphicsQuality=savedPrefs.graphicsQuality;
+ if(typeof savedPrefs.screenShakeEnabled==='boolean')screenShakeEnabled=savedPrefs.screenShakeEnabled;
+ if(typeof savedPrefs.damageNumbersEnabled==='boolean')damageNumbersEnabled=savedPrefs.damageNumbersEnabled;
+ if([2,3,4].includes(Number(savedPrefs.cardInfoTapCount)))cardInfoTapCount=Number(savedPrefs.cardInfoTapCount);
+ const savedSoundSetting=localStorage.getItem('royalAISoundsEnabled');
+ if(savedSoundSetting!==null)soundsEnabled=savedSoundSetting==='1';
+ else if(typeof savedPrefs.soundsEnabled==='boolean')soundsEnabled=savedPrefs.soundsEnabled;
+}catch(e){}
+function saveGameSettings(){
+ const prefs={soundsEnabled,effectsVolume,graphicsQuality,screenShakeEnabled,damageNumbersEnabled,cardInfoTapCount};
+ try{localStorage.setItem('royalAIGameSettings',JSON.stringify(prefs));localStorage.setItem('royalAISoundsEnabled',soundsEnabled?'1':'0');}catch(e){}
+}
 fetch('mini-pekka.b64').then(r=>r.text()).then(b=>{const raw=atob(b.trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);miniPekkaAudio=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})));miniPekkaAudio.preload='auto';}).catch(()=>{});
-function playMiniPekka(){if(!soundsEnabled||!miniPekkaAudio)return;try{miniPekkaAudio.pause();miniPekkaAudio.currentTime=0;const p=miniPekkaAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function playMiniPekka(){if(!soundsEnabled||!miniPekkaAudio)return;try{miniPekkaAudio.pause();miniPekkaAudio.currentTime=0;miniPekkaAudio.volume=effectsVolume/100;const p=miniPekkaAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 function updateSoundSettingButtons(){
  const label=soundsEnabled?'🔊 AÇIK':'🔇 KAPALI';
  const setting=$('settingsSoundToggle');
  if(setting){setting.textContent=label;setting.setAttribute('aria-pressed',String(soundsEnabled));}
  const battle=$('soundToggle');
  if(battle)battle.textContent=soundsEnabled?'🔊 Ses açık':'🔇 Ses kapalı';
+ const volume=$('settingsVolume'),volumeLabel=$('settingsVolumeValue');
+ if(volume)volume.value=String(effectsVolume);
+ if(volumeLabel)volumeLabel.textContent=effectsVolume+'%';
+ const graphics=$('settingsGraphics');if(graphics)graphics.value=graphicsQuality;
+ const shake=$('settingsShakeToggle');if(shake){shake.textContent=screenShakeEnabled?'AÇIK':'KAPALI';shake.setAttribute('aria-pressed',String(screenShakeEnabled));}
+ const damage=$('settingsDamageToggle');if(damage){damage.textContent=damageNumbersEnabled?'AÇIK':'KAPALI';damage.setAttribute('aria-pressed',String(damageNumbersEnabled));}
+ const taps=$('settingsCardTaps');if(taps)taps.value=String(cardInfoTapCount);
 }
 function setSoundEnabled(enabled){
- soundsEnabled=!!enabled;
- try{localStorage.setItem('royalAISoundsEnabled',soundsEnabled?'1':'0');}catch(e){}
- updateSoundSettingButtons();
- if(soundsEnabled)playSound('drop');
+ soundsEnabled=!!enabled;saveGameSettings();updateSoundSettingButtons();
+ if(soundsEnabled&&effectsVolume>0)playSound('drop');
 }
+function setEffectsVolume(value){
+ effectsVolume=Math.max(0,Math.min(100,Number(value)||0));
+ saveGameSettings();updateSoundSettingButtons();
+ if(miniPekkaAudio)miniPekkaAudio.volume=effectsVolume/100;
+}
+function setGraphicsQuality(value){graphicsQuality=value==='normal'?'normal':'high';saveGameSettings();updateSoundSettingButtons();}
+function setScreenShakeEnabled(value){screenShakeEnabled=!!value;saveGameSettings();updateSoundSettingButtons();}
+function setDamageNumbersEnabled(value){damageNumbersEnabled=!!value;saveGameSettings();updateSoundSettingButtons();}
+function setCardInfoTapCount(value){const count=Number(value);if([2,3,4].includes(count)){cardInfoTapCount=count;saveGameSettings();updateSoundSettingButtons();}}
 function openSettingsPanel(){
  ['nameChoice','deckSetup','emojiChoice','boxShop','deckProfilePanel','dailyPanel','achievementPanel','friendPanel','playerProfilePanel','masteryPanel','replayPanel','modeIntroPanel'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});
  $('modeChoice').style.display='none';
@@ -1568,7 +1657,7 @@ function playSound(type){
   const tones={drop:[260,390],attack:[180,130],spell:[520,780],tower:[130,65],win:[440,660],loss:[220,110],spawn:[340,480]};
   const pair=tones[type]||tones.drop;osc.type=type==='tower'?'sawtooth':'triangle';
   osc.frequency.setValueAtTime(pair[0],now);osc.frequency.exponentialRampToValueAtTime(Math.max(45,pair[1]),now+.11);
-  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.15);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.055*(effectsVolume/100),now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.15);
   osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.16);
  }catch(e){}
 }
@@ -2011,6 +2100,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'⚙️',title:'Ayarlar genişletildi',detail:'Ses seviyesi, grafik ayrıntısı, ekran sarsıntısı, hasar sayıları ve kart açıklaması için 2/3/4 dokunma tercihi eklendi. Güncelleme geçmişi ve ayarları sıfırlama da ayarlar ekranında.'},
  {icon:'⚙️',title:'Gerçek oyun ayarları eklendi',detail:'Ana ekrandaki dişli düğmesi artık ayarlar penceresini açar. Ses efektlerini buradan açıp kapatabilirsin; tercih bu cihazda saklanır.'},
  {icon:'📜',title:'Deste kart listesi kaydırma ve açıklama dokunuşu',detail:'Deste ekranındaki kart havuzu artık aşağı kaydırılabilir. Telefonda kart açıklaması basılı tutmak yerine aynı karta 3 kez dokununca açılır; bilgisayarda sağ tık kullanılabilir.'},
  {icon:'ℹ️',title:'Ana ekranda AÇIKLAMA düğmesi',detail:'OYNA düğmesinin solundaki düğmenin adı artık her zaman AÇIKLAMA. Bastığında seçili modun açıklamasını açar; desteye alttaki menüden ulaşabilirsin.'},
@@ -2689,6 +2779,7 @@ function applyDamage(target,amount,source=null,sourceTeam=null){
  if(target.coffeeStatus?.time>0)amount*=target.coffeeStatus.damageTaken||1;
  target.hp=Math.max(0,target.hp-amount);
  const dealt=Math.max(0,before-target.hp);
+ if(damageNumbersEnabled&&dealt>0){damageNumbers.push({x:target.x,y:target.y-25,amount:Math.round(dealt),team:target.team||'e',born:performance.now()});if(damageNumbers.length>45)damageNumbers.shift();}
  if(matchStats&&creditTeam==='p'&&target.team==='e'&&dealt>0){
   matchStats.damage+=dealt;
   if(target.kind)matchStats.towerDamage+=dealt;else matchStats.unitDamage+=dealt;
@@ -2704,7 +2795,7 @@ function applyDamage(target,amount,source=null,sourceTeam=null){
   if(target.k==='golem'&&!target.didSplit){target.didSplit=true;spawn('golemite',target.team,target.x-10,target.y,2);}
   if(target.k==='goblinCage')releaseGoblinCage(target);
  }
- if(target.kind&&before>0&&target.hp<=0){playSound('tower');effects.push({x:target.x,y:target.y,life:1.1,spell:'towerfall',team:target.team});}
+ if(target.kind&&before>0&&target.hp<=0){if(screenShakeEnabled)screenShakeUntil=performance.now()+320;playSound('tower');effects.push({x:target.x,y:target.y,life:1.1,spell:'towerfall',team:target.team});}
 }
 function cast(k,x,y,team){
  playSound('spell');
@@ -3908,6 +3999,9 @@ function drawDeployments(){
 
 function draw(){
  g.clearRect(0,0,W,H);
+ const shakeRemaining=screenShakeEnabled?Math.max(0,screenShakeUntil-performance.now()):0;
+ g.save();
+ if(shakeRemaining>0){const strength=5*(shakeRemaining/320);g.translate((Math.random()-.5)*strength,(Math.random()-.5)*strength);}
  const theme=arenaThemes[themeIndex];
  const ground=g.createLinearGradient(0,0,0,H);ground.addColorStop(0,'#345d48');ground.addColorStop(.48,theme.grass);ground.addColorStop(1,'#28513b');g.fillStyle=ground;g.fillRect(0,0,W,H);
  // 2.5D saha: zemine yumuşak ışık, kenar gölgesi ve derinlik katmanları.
@@ -3942,13 +4036,14 @@ function draw(){
   g.strokeStyle='#4b3022';g.lineWidth=3;g.strokeRect(x-28,310,56,72);
   g.strokeStyle='#fff4d1';g.globalAlpha=.35;g.lineWidth=1;g.beginPath();g.moveTo(x-25,312);g.lineTo(x+25,312);g.stroke();g.globalAlpha=1;
  });
- // Izgara çizgileri uzak tarafta incelir, oyuncuya yakınlaştıkça belirginleşir.
- g.save();
- for(let row=0;row<=GRID_ROWS;row++){const y=row*CELL,depth=row/GRID_ROWS;g.strokeStyle='rgba(255,255,255,'+(0.035+depth*.085)+')';g.lineWidth=.55+depth*.55;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
- for(let col=0;col<=GRID_COLS;col++){const x=col*CELL;g.strokeStyle='rgba(255,255,255,.055)';g.lineWidth=.65;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
- g.restore();
- // Arena kenarlarında hafif yükseltilmiş çerçeve hissi.
- g.save();g.strokeStyle='#d1fae5';g.globalAlpha=.18;g.lineWidth=4;g.strokeRect(2,2,W-4,H-4);g.restore();
+ if(graphicsQuality==='high'){
+  // Yüksek grafik ayrıntısında arena ızgarası ve kenar çerçevesi çizilir.
+  g.save();
+  for(let row=0;row<=GRID_ROWS;row++){const y=row*CELL,depth=row/GRID_ROWS;g.strokeStyle='rgba(255,255,255,'+(0.035+depth*.085)+')';g.lineWidth=.55+depth*.55;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  for(let col=0;col<=GRID_COLS;col++){const x=col*CELL;g.strokeStyle='rgba(255,255,255,.055)';g.lineWidth=.65;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+  g.restore();
+  g.save();g.strokeStyle='#d1fae5';g.globalAlpha=.18;g.lineWidth=4;g.strokeRect(2,2,W-4,H-4);g.restore();
+ }
  g.fillStyle='#fff';g.font='bold 13px Arial';g.textAlign='center';g.textBaseline='alphabetic';
  const battleModeLabel=gameMode==='boss'?'BOSS SAVAŞI':gameMode==='singleBridge'?'TEK KÖPRÜ':gameMode==='threeTowers'?'3 NORMAL KULE':gameMode==='elixir20'?'20 İKSİR':'YAPAY ZEKÂ';
   g.fillText(hotseatMode?'YEREL · 2 OYUNCU':sandboxMode?(sandboxMode==='allEnemies'?'HEPSİ DÜŞMAN':'DOSTLAR VS DÜŞMANLAR'):onlineRole?'ONLINE · '+(onlineRole==='host'?'ODA SAHİBİ':'MİSAFİR'):battleModeLabel,198,20);
@@ -3998,6 +4093,14 @@ function draw(){
   else{g.fillStyle=e.color||'#fde68a';g.fillRect(e.x,e.y,e.r||5,e.r||5)}
   g.globalAlpha=1;
  });
+ const nowDamageTime=performance.now();
+ damageNumbers=damageNumbers.filter(n=>nowDamageTime-n.born<850);
+ const guestPerspectiveForDamage=onlineRole==='guest'&&onlineStarted;
+ damageNumbers.forEach(n=>{
+  const age=Math.max(0,(nowDamageTime-n.born)/850),shownY=(guestPerspectiveForDamage?viewY(n.y):n.y)-age*28;
+  g.save();g.globalAlpha=1-age;g.font='bold 13px Arial';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#0f172a';g.strokeText('-'+n.amount,n.x,shownY);
+  g.fillStyle=n.team==='p'?'#bfdbfe':'#fecaca';g.fillText('-'+n.amount,n.x,shownY);g.restore();
+ });
  if(over){
   g.fillStyle='#0f172acc';g.fillRect(0,0,W,H);
   g.fillStyle='#fff';g.font='bold 32px Arial';g.textAlign='center';
@@ -4007,6 +4110,7 @@ function draw(){
   g.font=resultText.length>12?'bold 21px Arial':'bold 32px Arial';
   g.fillText(resultText,198,355);
  }
+ g.restore();
 }
 function loop(t){
  const dt=Math.min(.04,(t-last)/1000||0);
@@ -4115,6 +4219,18 @@ $('homeNavFriends').onclick=()=>openProgressPanel('friends');
 $('homeNavBattle').onclick=openBattlePanel;
 $('homeSettings').onclick=openSettingsPanel;
 $('settingsSoundToggle').onclick=()=>setSoundEnabled(!soundsEnabled);
+$('settingsVolume').addEventListener('input',e=>setEffectsVolume(e.target.value));
+$('settingsGraphics').addEventListener('change',e=>setGraphicsQuality(e.target.value));
+$('settingsShakeToggle').onclick=()=>setScreenShakeEnabled(!screenShakeEnabled);
+$('settingsDamageToggle').onclick=()=>setDamageNumbersEnabled(!damageNumbersEnabled);
+$('settingsCardTaps').addEventListener('change',e=>setCardInfoTapCount(e.target.value));
+$('settingsOpenNews').onclick=()=>{$('settingsPanel').style.display='none';$('newsToggle').click();};
+$('settingsReset').onclick=()=>{
+ if(!window.confirm('Ses, görüntü ve kart açıklaması ayarları varsayılana dönsün mü? Oyun ilerlemen silinmez.'))return;
+ soundsEnabled=true;effectsVolume=70;graphicsQuality='high';screenShakeEnabled=true;damageNumbersEnabled=true;cardInfoTapCount=3;screenShakeUntil=0;
+ saveGameSettings();updateSoundSettingButtons();
+ if(miniPekkaAudio)miniPekkaAudio.volume=effectsVolume/100;
+};
 $('settingsClose').onclick=closeSettingsPanel;
 $('homeNewsOpen').onclick=()=>{$('newsToggle').click();};
 $('homeDeck').onclick=$('homeNavDeck').onclick=openDeckProfile;
