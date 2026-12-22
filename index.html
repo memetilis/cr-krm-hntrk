@@ -1097,7 +1097,6 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
    </section>
    <section class="settings-group">
     <h3>📌 DİĞER</h3>
-    <button type="button" class="settings-wide-button" id="settingsOpenNews">📰 Güncelleme geçmişi</button>
     <div class="settings-creator">
      <strong>👑 Oyun Yapımcısı: MEMETİLİS</strong>
      <small>Bu oyun, Clash Royale'den esinlenerek geliştirilen bağımsız bir projedir.</small>
@@ -4224,7 +4223,6 @@ $('settingsGraphics').addEventListener('change',e=>setGraphicsQuality(e.target.v
 $('settingsShakeToggle').onclick=()=>setScreenShakeEnabled(!screenShakeEnabled);
 $('settingsDamageToggle').onclick=()=>setDamageNumbersEnabled(!damageNumbersEnabled);
 $('settingsCardTaps').addEventListener('change',e=>setCardInfoTapCount(e.target.value));
-$('settingsOpenNews').onclick=()=>{$('settingsPanel').style.display='none';$('newsToggle').click();};
 $('settingsReset').onclick=()=>{
  if(!window.confirm('Ses, görüntü ve kart açıklaması ayarları varsayılana dönsün mü? Oyun ilerlemen silinmez.'))return;
  soundsEnabled=true;effectsVolume=70;graphicsQuality='high';screenShakeEnabled=true;damageNumbersEnabled=true;cardInfoTapCount=3;screenShakeUntil=0;
