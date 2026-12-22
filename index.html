@@ -778,8 +778,23 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .home-mode-button{min-height:62px}
 .home-mode-lava{background:linear-gradient(145deg,#c2410c,#7f1d1d);border-color:#fdba74;box-shadow:0 4px 0 #431407}
 .home-mode-three{background:linear-gradient(145deg,#64748b,#334155);border-color:#cbd5e1;box-shadow:0 4px 0 #0f172a}
-.card-rarity-label{display:block;margin-top:3px;font-size:8px;font-weight:900;letter-spacing:.4px}
-.rarity-normal{color:#cbd5e1}.rarity-anormal{color:#4ade80}.rarity-destansi{color:#c4b5fd}.rarity-durum{color:#facc15}
+.card-badge-row{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;margin-top:3px;line-height:1;position:relative;z-index:4}
+.card-rarity-label{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:2px 4px;border:1px solid #64748b;border-radius:5px;background:#0b1220e8;font-size:8px;font-weight:900;letter-spacing:.35px;line-height:1.2;white-space:nowrap}
+.rarity-normal{color:#e2e8f0;border-color:#94a3b8}.rarity-anormal{color:#86efac;border-color:#22c55e}.rarity-destansi{color:#ddd6fe;border-color:#a78bfa}.rarity-durum{color:#fde68a;border-color:#eab308}
+.card-role-badge{display:inline-flex;align-items:center;justify-content:center;padding:2px 4px;border-radius:5px;font-size:7px;font-weight:900;line-height:1.2;white-space:nowrap}
+.hero-ability-bar{display:flex;justify-content:center;align-items:center;margin:4px 0}
+.hero-ability-button{width:min(100%,310px);padding:9px 12px;border:1px solid #facc15;border-radius:10px;background:linear-gradient(145deg,#854d0e,#713f12);color:#fff7c2;font-size:11px;font-weight:900;box-shadow:0 3px 0 #422006}
+.hero-ability-button:disabled{opacity:.72;cursor:not-allowed}
+.role-evolution{background:#7c2d12;border:1px solid #fb923c;color:#ffedd5}
+.role-hero{background:#713f12;border:1px solid #facc15;color:#fef3c7}
+.pick-card{position:relative;min-height:78px;padding-bottom:24px}
+.pick-card>.card-badge-row{position:absolute;left:2px;right:2px;bottom:3px;margin:0;z-index:4;gap:2px}
+.pick-card-lock{z-index:2}
+.card{min-height:78px}
+.deck-profile-card>.card-badge-row{gap:1px;margin-top:1px;z-index:4}
+.deck-profile-card .card-rarity-label{font-size:5.5px;padding:1px 2px}
+.deck-profile-card .card-role-badge{font-size:5.5px;padding:1px 2px}
+.deck-profile-card .deck-profile-lock{z-index:2}
 @media(max-width:480px){.home-progress-actions button{font-size:6px;padding:4px 1px}.home-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-mode-button{min-height:52px}}
 @media(max-height:700px){.home-mode-button{min-height:40px}.home-progress-actions button{font-size:6px;padding:3px 1px}}
 
@@ -974,8 +989,10 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 <div id="battleEmotes" class="battle-emotes" style="display:none"></div>
 <div id="hotseatControls" style="display:none"></div>
 <div id="hotseatBottomLabel" class="hotseat-hand-title" style="display:none">🔵 1. Oyuncu</div>
-<div id="hand" class="hand"></div><div class="next-card" id="nextPreview">Sonraki kart: —</div>
-<div class="hint" id="hint">8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.</div>
+<div id="hand" class="hand"></div>
+<div class="hero-ability-bar"><button type="button" id="heroAbilityButton" class="hero-ability-button" style="display:none" disabled>👑 KAHRAMAN YETENEĞİ</button></div>
+<div class="next-card" id="nextPreview">Sonraki kart: —</div>
+<div class="hint" id="hint">8 kartlık destenle oyna. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda ayarladığın kadar dokun.</div>
 <div class="actions"><button class="action" id="again">↻ Deste / yeniden başlat</button><button class="action" id="mode">YZ: Normal</button><button class="action" id="theme">🏟️ Orman</button><button class="action" id="soundToggle">🔊 Ses açık</button></div>
 <div id="msg">Deste seçip savaşa başla!</div>
 <div id="matchStatsPanel" class="match-stats-panel" style="display:none"><div class="match-stats-heading">📊 MAÇ İSTATİSTİKLERİ</div><div id="matchStatsGrid" class="match-stats-grid"></div></div>
@@ -1334,6 +1351,7 @@ const specs={
  musketeer:{name:'Silahşör',icon:'🎯',cost:4,hp:180,dmg:38,range:128,speed:27,rate:1.1,r:13,kind:'unit'},
  megaKnight:{name:'Mega Şövalye',icon:'🛡️',cost:7,hp:760,dmg:78,range:31,speed:23,rate:1.35,r:23,kind:'unit'},
  witch:{name:'Cadı',icon:'🧙',cost:5,hp:260,dmg:32,range:112,speed:25,rate:1.2,r:14,kind:'unit'},
+ wizard:{name:'Büyücü',icon:'🧙‍♂️',cost:5,hp:230,dmg:58,range:116,attackRange:116,speed:24,rate:1.45,r:15,kind:'unit',ranged:true,splashRadius:42,deploy:.7},
  skeleton:{name:'İskelet',icon:'💀',cost:1,hp:1,dmg:18,range:21,speed:66,rate:.7,r:8,kind:'unit'},
  fireSpirit:{name:'Ateş Ruhu',icon:'🔥',cost:1,hp:65,dmg:82,range:62,speed:78,rate:.7,r:9,kind:'unit',spirit:'fire',deploy:.18},
  iceSpirit:{name:'Buz Ruhu',icon:'🧊',cost:1,hp:70,dmg:24,range:62,speed:76,rate:.7,r:9,kind:'unit',spirit:'ice',deploy:.18},
@@ -1378,14 +1396,32 @@ const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','goblinB
 const sandboxCards=[...allCards];
 const cardRarityGroups={
  normal:['knight','archer','giant','fireball','arrows','skeleton','fireSpirit','iceSpirit','hogRider','cannon','zap','log','bowler','electroWizard'],
- anormal:['musketeer','witch','furnace','tesla','bananaTower','mortar','goblinCage','iceWizard','iceGolem','electroSpirit','fisherman','heal','poison','freeze','mirror','elixirPump','princess'],
+ anormal:['musketeer','witch','wizard','furnace','tesla','bananaTower','mortar','goblinCage','iceWizard','iceGolem','electroSpirit','fisherman','heal','poison','freeze','mirror','elixirPump','princess'],
  destansi:['miniPekka','megaKnight','pekka','magicArcher','royalGiant','golem','graveyard','lightning','skeletonArmy'],
  durum:['ertugrul','cafe','kahveci','coffeeSpell','coffeeSpirit','runner','rocket']
 };
 const cardRarityNames={normal:'NORMAL',anormal:'ANORMAL',destansi:'DESTANSI',durum:'DÜRÜM'};
+let wizardPlayCycles={p:0,e:0};
 function getCardRarity(cardKey){
  for(const rarity of Object.keys(cardRarityGroups))if(cardRarityGroups[rarity].includes(cardKey))return rarity;
  return 'normal';
+}
+function cardMetaHTML(cardKey,team='p',inBattle=false){
+ const rarity=getCardRarity(cardKey);
+ let role='';
+ if(cardKey==='wizard'){
+  const plays=Number(wizardPlayCycles[team==='e'?'e':'p'])||0;
+  const status=inBattle?(plays>=2?'EVRİM HAZIR':'EVRİM '+plays+'/2'):'EVRİM';
+  role='<span class="card-role-badge role-evolution">⚡ '+status+'</span>';
+ }else if(cardKey==='musketeer'){
+  role='<span class="card-role-badge role-hero">👑 KAHRAMAN</span>';
+ }
+ return '<span class="card-badge-row"><span class="card-rarity-label rarity-'+rarity+'">'+cardRarityNames[rarity]+'</span>'+role+'</span>';
+}
+function nextWizardIsEvolved(team){
+ const side=team==='e'?'e':'p',played=Number(wizardPlayCycles[side])||0;
+ if(played>=2){wizardPlayCycles[side]=0;return true;}
+ wizardPlayCycles[side]=played+1;return false;
 }
 const cardInfoNotes={
  knight:'Yakındaki düşman kara birliklerine kılıcıyla saldırır. Dengeli canı, hasarı ve hızı vardır.',
@@ -1399,7 +1435,8 @@ const cardInfoNotes={
  arrows:'Hedef bölgeye ok yağdırır; birliklere 95, kulelere 48 hasar verir.',
  miniPekka:'Çok güçlü yakın dövüş vuruşları yapar. 360 canı ve 105 temel hasarı vardır.',
  hogRider:'Çok hızlı ilerler ve öncelikle binalara saldırır. Köprülerden geçebilir.',
- musketeer:'Kara ve hava hedeflerine uzun menzilden tüfekle ateş eder.',
+ wizard:'Ateş toplarıyla hedefe ve yakınındaki düşmanlara alan hasarı verir. Her üçüncü Büyücü oynayışında güçlendirilmiş Evrim Büyücüsü çıkar.',
+ musketeer:'Kara ve hava hedeflerine uzaktan ateş eder. Kahraman yeteneği etkinleştirilince sonraki 3 atışı daha güçlü ve hızlı olur.',
  megaKnight:'Yakındaki düşman birliklerin üzerine sıçrayıp alan hasarı verir; ardından yakın dövüşür.',
  witch:'Uzaktan saldırır ve her 6 saniyede bir yanında iskeletler çağırır.',
  skeleton:'Tek vuruşta yok olabilen, düşük canlı ve ucuz bir yakın dövüş birliğidir.',
@@ -1692,8 +1729,9 @@ try{
  weeklyQuestProgress=saved.weeklyQuestProgress&&typeof saved.weeklyQuestProgress==='object'?saved.weeklyQuestProgress:{};
  weeklyQuestClaimed=saved.weeklyQuestClaimed&&typeof saved.weeklyQuestClaimed==='object'?saved.weeklyQuestClaimed:{};
  const previouslyUnlocked=Array.isArray(saved.unlockedCards)?saved.unlockedCards:[];
- unlockedCards=Array.from(new Set(previouslyUnlocked.filter(k=>allCards.includes(k)&&(starterCards.includes(k)||(Number(cardCopies[k])||0)>0))));
+ unlockedCards=Array.from(new Set(previouslyUnlocked.filter(k=>allCards.includes(k)&&(starterCards.includes(k)||k==='wizard'||(Number(cardCopies[k])||0)>0))));
  starterCards.forEach(k=>{if(!unlockedCards.includes(k))unlockedCards.push(k);});
+ if(!unlockedCards.includes('wizard'))unlockedCards.push('wizard');
  const storedDeck=Array.isArray(saved.playerDeck)?Array.from(new Set(saved.playerDeck.filter(k=>allCards.includes(k)&&unlockedCards.includes(k)))):[];
  const firstDeck=storedDeck.length===8?storedDeck:starterCards.slice();
  const storedDecks=Array.isArray(saved.playerDecks)?saved.playerDecks:[];
@@ -2099,6 +2137,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'🃏',title:'İlk Evrim ve ilk Kahraman eklendi',detail:'Büyücü artık Evrim kartı: her üçüncü Büyücü oynayışında güçlendirilmiş Evrim Büyücüsü çıkar. Silahşör artık Kahraman: arenadayken Nişancı Gücü düğmesiyle sonraki 3 atışını güçlendirebilirsin. Kartların enderlik etiketleri deste seçimi, profil koleksiyonu ve maç elinde daha belirgin görünür.'},
  {icon:'⚙️',title:'Ayarlar genişletildi',detail:'Ses seviyesi, grafik ayrıntısı, ekran sarsıntısı, hasar sayıları ve kart açıklaması için 2/3/4 dokunma tercihi eklendi. Güncelleme geçmişi ve ayarları sıfırlama da ayarlar ekranında.'},
  {icon:'⚙️',title:'Gerçek oyun ayarları eklendi',detail:'Ana ekrandaki dişli düğmesi artık ayarlar penceresini açar. Ses efektlerini buradan açıp kapatabilirsin; tercih bu cihazda saklanır.'},
  {icon:'📜',title:'Deste kart listesi kaydırma ve açıklama dokunuşu',detail:'Deste ekranındaki kart havuzu artık aşağı kaydırılabilir. Telefonda kart açıklaması basılı tutmak yerine aynı karta 3 kez dokununca açılır; bilgisayarda sağ tık kullanılabilir.'},
@@ -2394,7 +2433,7 @@ function renderPicker(){
   const isLocked=!isSandboxPick&&!unlockedCards.includes(k);
   b.className='pick-card'+(activeDeck.includes(k)?' chosen':'')+(isLocked?' locked-card':'');
   const cost=cardCost(k,team),rarity=getCardRarity(k);
-  b.innerHTML='<span class="locked-card-content">'+s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'')+'</span><span class="card-rarity-label rarity-'+rarity+'">'+cardRarityNames[rarity]+'</span>'+(isLocked?'<span class="pick-card-lock" aria-hidden="true">🔒</span>':'');
+  b.innerHTML='<span class="locked-card-content">'+s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'')+'</span>'+cardMetaHTML(k,team,false)+(isLocked?'<span class="pick-card-lock" aria-hidden="true">🔒</span>':'');
   b.classList.toggle('at-limit',!activeDeck.includes(k)&&activeDeck.length>=8);
   attachCardInfo(b,k);
   b.onclick=()=>{
@@ -2495,7 +2534,7 @@ function renderDeckProfile(){
   const spec=specs[k],owned=unlockedCards.includes(k),chosen=savedDeck.includes(k);
   const button=document.createElement('button');button.type='button';
   button.className='deck-profile-card'+(chosen?' chosen':'')+(!owned?' locked':'')+(!chosen&&savedDeck.length>=8?' at-limit':'');
-  button.innerHTML='<span class="deck-card-icon">'+spec.icon+'</span><strong>'+spec.name+'</strong><small>'+spec.cost+' iksir</small>'+(owned?'':'<span class="deck-profile-lock" aria-hidden="true">🔒</span>');
+  button.innerHTML='<span class="deck-card-icon">'+spec.icon+'</span><strong>'+spec.name+'</strong><small>'+spec.cost+' iksir</small>'+cardMetaHTML(k,'p',false)+(owned?'':'<span class="deck-profile-lock" aria-hidden="true">🔒</span>');
   button.title=spec.name+(owned?' · '+spec.cost+' iksir':' · Henüz açılmadı');
   attachCardInfo(button,k);
   button.onclick=()=>{
@@ -2525,7 +2564,27 @@ function openDeckProfile(){
  $('welcome').style.display='flex';renderDeckProfile();
 }
 
+function updateHeroAbilityUI(){
+ const button=$('heroAbilityButton');if(!button)return;
+ if(sandboxMode||hotseatMode||over||onlineRole==='guest'){button.style.display='none';return;}
+ const hero=units.find(u=>u.k==='musketeer'&&u.team==='p'&&u.hp>0);
+ if(!hero){button.style.display='none';return;}
+ button.style.display='inline-flex';
+ const cooldown=Math.max(0,hero.heroCooldown||0);
+ button.disabled=cooldown>0;
+ if((hero.heroShots||0)>0)button.textContent='🎯 KAHRAMAN ATIŞI · '+hero.heroShots+' KALDI';
+ else button.textContent=cooldown>0?'⏳ YETENEK · '+cooldown.toFixed(1)+' sn':'👑 NİŞANCI GÜCÜNÜ KULLAN';
+}
+function activateHeroMusketeerAbility(){
+ const hero=units.find(u=>u.k==='musketeer'&&u.team==='p'&&u.hp>0);
+ if(!hero||over||sandboxMode||hotseatMode||(hero.heroCooldown||0)>0)return;
+ hero.heroShots=3;hero.heroActiveTime=6;hero.heroCooldown=18;
+ effects.push({x:hero.x,y:hero.y,life:.7,spell:'heroPower'});
+ $('msg').textContent='👑 Kahraman Silahşör: sonraki 3 atışı güçlendi!';
+ updateHeroAbilityUI();
+}
 function updateHud(){
+ updateHeroAbilityUI();
  if(sandboxMode){
   $('mana').textContent='∞';$('aimana').textContent='∞';$('manaCap').textContent='';$('aiManaCap').textContent='';
   $('manaLabel').textContent=sandboxMode==='allEnemies'?'☕ Sınırsız:':'🔵 Dostlar:';
@@ -2645,7 +2704,7 @@ function renderHand(){
   aiHand.forEach(k=>{
    const spec=specs[k],b=document.createElement('button'),cost=cardCost(k,'e');
    b.type='button';b.className='card'+(hotseatSelectedE===k?' selected':'');
-   b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
+   b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'')+'<br>'+cardMetaHTML(k,'e',true);
    attachCardInfo(b,k);attachCardDrag(b,k,'e');
    b.onclick=()=>{$('msg').textContent=lastCardSelectionWasMouse?'Kart seçildi. Kendi sahana tıkla.':'Kartı sürükleyip kendi sahana bırak.';};
    top.appendChild(b);
@@ -2653,7 +2712,7 @@ function renderHand(){
   playerHand.forEach(k=>{
    const spec=specs[k],b=document.createElement('button'),cost=cardCost(k,'p');
    b.type='button';b.className='card'+(hotseatSelectedP===k?' selected':'');
-   b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
+   b.innerHTML=spec.icon+' '+spec.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'')+'<br>'+cardMetaHTML(k,'p',true);
    attachCardInfo(b,k);attachCardDrag(b,k,'p');
    b.onclick=()=>{$('msg').textContent=lastCardSelectionWasMouse?'Kart seçildi. Kendi sahana tıkla.':'Kartı sürükleyip kendi sahana bırak.';};
    host.appendChild(b);
@@ -2663,7 +2722,7 @@ function renderHand(){
  if((onlineRole==='guest'&&onlineStarted)||(hotseatMode&&hotseatTurn==='e')){
   $('nextPreview').innerHTML='Sonraki kart: <span>'+(aiQueue[0]?specs[aiQueue[0]].icon+' '+specs[aiQueue[0]].name:'—')+'</span>';
   host.innerHTML='';
-  aiHand.forEach(k=>{const s=specs[k],b=document.createElement('button');b.type='button';b.className='card'+(selected===k?' selected':'');const cost=cardCost(k,'e');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');attachCardInfo(b,k);attachCardDrag(b,k,'e');b.onclick=()=>{$('msg').textContent=lastCardSelectionWasMouse?'Kart seçildi. Arenaya tıkla.':'Kartı sürükleyip arenaya bırak.';};host.appendChild(b);});renderBattleEmotes();updateHud();return;
+  aiHand.forEach(k=>{const s=specs[k],b=document.createElement('button');b.type='button';b.className='card'+(selected===k?' selected':'');const cost=cardCost(k,'e');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'')+'<br>'+cardMetaHTML(k,'e',true);attachCardInfo(b,k);attachCardDrag(b,k,'e');b.onclick=()=>{$('msg').textContent=lastCardSelectionWasMouse?'Kart seçildi. Arenaya tıkla.':'Kartı sürükleyip arenaya bırak.';};host.appendChild(b);});renderBattleEmotes();updateHud();return;
  }
  $('nextPreview').innerHTML='Sonraki kart: <span>'+(playerQueue[0]?specs[playerQueue[0]].icon+' '+specs[playerQueue[0]].name:'—')+'</span>';
  host.innerHTML='';
@@ -2671,7 +2730,7 @@ function renderHand(){
   const s=specs[k],b=document.createElement('button');
   b.type='button';
   b.className='card'+(selected===k?' selected':'');
-  const cost=cardCost(k,'p');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir':'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'');
+  const cost=cardCost(k,'p');b.innerHTML=s.icon+' '+s.name+'<br><span class="cost">'+(Number.isFinite(cost)?cost+' iksir': 'Önce kart oyna')+'</span>'+(k==='log'?'<br><span class="cost">11 kare menzil</span>':'')+'<br>'+cardMetaHTML(k,'p',true);
   attachCardInfo(b,k);attachCardDrag(b,k,'p');
   b.onclick=()=>{$('msg').textContent=lastCardSelectionWasMouse?'Kart seçildi. Arenaya tıkla.':'Kartı sürükleyip arenaya bırak.';};
   host.appendChild(b);
@@ -2692,19 +2751,20 @@ function cycleAI(k){
 function spawn(k,team,x,y,forcedCount){
  const actualKey=k==='skeletonArmy'?'armySkeleton':k;
  const s=specs[actualKey],count=forcedCount??(k==='skeletonArmy'?4:k==='skeleton'?3:1),wait=s.deploy??.58;
+ const evolved=actualKey==='wizard'?nextWizardIsEvolved(team):false;
  if(sandboxMode){
   for(let i=0;i<count;i++){
    const offset=(i-(count-1)/2)*16;
    const boost=team==='p'?1+((cardLevels[actualKey]||1)-1)*.08:1;
    const hp=s.hp*boost;
-   units.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:0,flying:!!s.flying,cageTimer:actualKey==='goblinCage'?20:null,released:false});
+   units.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:0,flying:!!s.flying,cageTimer:actualKey==='goblinCage'?20:null,released:false,evolved,heroCooldown:0,heroShots:0,heroActiveTime:0});
   }
   effects.push({x,y,life:.35,spell:'deploy',color:team==='p'?'#bfdbfe':'#fecaca'});
   return;
  }
  for(let i=0;i<count;i++){
   const offset=(i-(count-1)/2)*16;
-  deployments.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,wait:wait+i*.08,total:wait+i*.08});
+  deployments.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,wait:wait+i*.08,total:wait+i*.08,evolved});
  }
  effects.push({x,y,life:.35,spell:'deploy',color:team==='p'?'#bfdbfe':'#fecaca'});
 }
@@ -2714,7 +2774,7 @@ function updateDeployments(dt){
   d.wait-=dt;
   if(d.wait<=0){
    const s=specs[d.k],boost=d.team==='p'?1+((cardLevels[d.k]||1)-1)*.08:1,hp=s.hp*boost;
-   units.push({k:d.k,team:d.team,x:d.x,y:d.y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:.28,flying:!!s.flying,cageTimer:d.k==='goblinCage'?20:null,released:false});
+   units.push({k:d.k,team:d.team,x:d.x,y:d.y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:.28,flying:!!s.flying,cageTimer:d.k==='goblinCage'?20:null,released:false,evolved:!!d.evolved,heroCooldown:0,heroShots:0,heroActiveTime:0});
    effects.push({x:d.x,y:d.y,life:.28,spell:'spawn'});playSound('spawn');
   }else keep.push(d);
  }
@@ -2976,6 +3036,7 @@ function attackCooldown(team,x,y,base,unit){
  let rate=base;
  for(const aura of units){if(aura.k!=='bananaTower'||aura.hp<=0)continue;if(Math.hypot(x-aura.x,y-aura.y)<=specs.bananaTower.range)rate*=team===aura.team?(1/1.5):1.15;}
  if(unit?.coffeeStatus?.time>0)rate/=unit.coffeeStatus.attackSpeed||1;
+ if(unit?.k==='musketeer'&&(unit.heroShots||0)>0)rate=Math.min(rate,.48);
  return rate;
 }
 function unitCrowdingFactor(unit){
@@ -3037,6 +3098,11 @@ function updateUnits(dt){
   if(u.coffeeStatus){u.coffeeStatus.time-=dt;if(u.coffeeStatus.time<=0)u.coffeeStatus=null;}
   if(u.runnerStatus){u.runnerStatus.time-=dt;if(u.runnerStatus.time<=0)u.runnerStatus=null;}
   if(u.iceSlow){u.iceSlow.time-=dt;if(u.iceSlow.time<=0)u.iceSlow=null;}
+  if(u.k==='musketeer'){
+   u.heroCooldown=Math.max(0,(u.heroCooldown||0)-dt);
+   u.heroActiveTime=Math.max(0,(u.heroActiveTime||0)-dt);
+   if(u.heroActiveTime<=0&&u.heroShots>0)u.heroShots=0;
+  }
   if(u.k==='goblinCage'){
    u.cageTimer-=dt;
    u.hp=Math.max(0,u.hp-u.max*.008*dt);
@@ -3178,7 +3244,13 @@ function updateUnits(dt){
      if(!info.isTower&&!specs[info.target.k]?.building){const d=Math.max(1,Math.hypot(dx,dy));info.target.x=u.x+dx/d*48;info.target.y=u.y+dy/d*48;}
      applyDamage(info.target,unitDamage(u),u);effects.push({x:u.x,y:u.y,tx:oldX,ty:oldY,life:.35,spell:'hook'});
     }else if(s.ranged||s.flying||s.range>65){
-     projectiles.push({x:u.x,y:u.y,target:info.target,team:u.team,damage:unitDamage(u),speed:s.flying?290:380,splash:s.flying?43:u.k==='princess'?32:0,kind:u.k});playSound('attack');
+     const heroPoweredShot=u.k==='musketeer'&&(u.heroShots||0)>0;
+     const evolvedWizard=u.k==='wizard'&&u.evolved;
+     const shotDamage=unitDamage(u)*(heroPoweredShot?1.65:evolvedWizard?1.35:1);
+     const splashRadius=evolvedWizard?64:u.k==='wizard'?s.splashRadius||42:s.flying?43:u.k==='princess'?32:0;
+     projectiles.push({x:u.x,y:u.y,target:info.target,team:u.team,damage:shotDamage,speed:s.flying?290:380,splash:splashRadius,splashFactor:evolvedWizard?.72:u.k==='wizard'?.62:.55,kind:u.k});
+     if(heroPoweredShot){u.heroShots=Math.max(0,u.heroShots-1);if(u.heroShots===0)u.heroActiveTime=0;}
+     playSound('attack');
     }else{
      const hitDamage=unitDamage(u);
      applyDamage(info.target,hitDamage,u);
@@ -3230,7 +3302,7 @@ function updateDeployAndProjectiles(dt){
     effects.push({x:p.target.x,y:p.target.y,life:.45,spell:'lightning'});
    }
    if(p.kind==='iceWizard'&&p.target.k)p.target.iceSlow={time:2,speedMult:.9};
-   if(p.splash)units.filter(u=>u.team!==p.team&&u.hp>0&&u!==p.target&&Math.hypot(u.x-tx,u.y-ty)<p.splash).forEach(u=>applyDamage(u,p.damage*.55));
+   if(p.splash)units.filter(u=>u.team!==p.team&&u.hp>0&&u!==p.target&&Math.hypot(u.x-tx,u.y-ty)<p.splash).forEach(u=>applyDamage(u,p.damage*(p.splashFactor??.55),{k:p.kind,team:p.team},p.team));
    if(p.kind==='iceWizard')p.target.frozen=Math.max(p.target.frozen||0,.35);
    effects.push({x:tx,y:ty,life:.24,spell:'hit'});
   }else{
@@ -3724,6 +3796,7 @@ function startMatch(){
  playerHand=playerDeck.slice(0,4);playerQueue=playerDeck.slice(4);selected='';playerCardCosts={};aiCardCosts={};if(playerDeck.includes('ertugrul'))cardCost('ertugrul','p');if(aiDeck.includes('ertugrul'))cardCost('ertugrul','e');rollingLogs=[];rocketStrikes=[];coffeeZones=[];runnerZones=[];
  aiHand=aiDeck.slice(0,4);aiQueue=aiDeck.slice(4);aiMana=5;graveyardZones=[];lastPlayedCard='';aiLastPlayedCard='';
  if(gameMode==='boss'){aiHand=[];aiQueue=[];}
+ wizardPlayCycles={p:0,e:0};
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];mana=5;aiMana=5;matchTime=gameMode==='boss'?180:120;suddenDeath=false;
  advanceArenaForMatch();makeTowers();over=false;matchResult='';matchUsedCards=new Set();resetMatchStats();
  if(gameMode==='boss'){const bs=specs.boss;units.push({k:'boss',team:'e',x:198,y:146,hp:bs.hp,max:bs.hp,dmg:bs.dmg,cd:.9,phase:0,frozen:0,attackAnim:0,attackDir:0,walk:0,deployFlash:.25,flying:false,bossSpecialCd:7});}
@@ -3983,6 +4056,8 @@ function drawUnit(u){
  if(u.coffeeStatus?.time>0||u.runnerStatus?.time>0){g.font='11px Arial';g.textAlign='center';g.fillText(u.coffeeStatus?.time>0?'☕':'💨',u.x+17,u.y-s.r-13);}
  g.fillStyle='#0f172a';g.fillRect(u.x-17,u.y-s.r-12,34,4);
  g.fillStyle=p?'#93c5fd':'#fca5a5';g.fillRect(u.x-17,u.y-s.r-12,34*Math.max(0,u.hp/u.max),4);
+ if(u.evolved){g.save();g.strokeStyle='#fb923c';g.lineWidth=3;g.beginPath();g.arc(u.x,u.y,s.r+10,0,Math.PI*2);g.stroke();g.fillStyle='#ffedd5';g.font='bold 9px Arial';g.textAlign='center';g.fillText('EVRİM',u.x,u.y-s.r-30);g.restore();}
+ if(u.k==='musketeer'){g.save();g.fillStyle='#fde68a';g.font='bold 9px Arial';g.textAlign='center';g.fillText('👑 KAHRAMAN',u.x,u.y-s.r-23);if((u.heroShots||0)>0){g.fillStyle='#fef08a';g.fillText('✨ '+u.heroShots+' GÜÇLÜ ATIŞ',u.x,u.y-s.r-34);}g.restore();}
 }
 
 function drawDeployments(){
@@ -4088,7 +4163,8 @@ function draw(){
   else if(e.spell==='pump'){g.fillStyle='#c4b5fd';g.font='bold 16px Arial';g.textAlign='center';g.fillText('+1 💧',e.x,e.y-12)}
   else if(e.spell==='freeze'){g.strokeStyle='#bae6fd';g.lineWidth=6;g.beginPath();g.arc(e.x,e.y,75*(1-e.life/1.1)+12,0,Math.PI*2);g.stroke()}
   else if(e.spell==='poison'||e.spell==='arrows'){g.fillStyle=e.spell==='poison'?'#a3e635':'#e2e8f0';g.globalAlpha=.4;g.beginPath();g.arc(e.x,e.y,82,0,Math.PI*2);g.fill();g.globalAlpha=1}
-  else if(e.spell==='towerfall'){const q=1-e.life/1.1;g.fillStyle='#94a3b8';for(let i=0;i<8;i++){const a=i*Math.PI/4,d=10+q*35;g.save();g.translate(e.x+Math.cos(a)*d,e.y+Math.sin(a)*d);g.rotate(a);g.fillRect(-5,-4,10,8);g.restore()}g.fillStyle='#cbd5e1';g.globalAlpha=.25*(1-q);g.beginPath();g.ellipse(e.x,e.y+8,20+q*48,8+q*12,0,0,Math.PI*2);g.fill()}else if(e.spell==='kingOpen'){g.strokeStyle='#fde68a';g.lineWidth=4;g.beginPath();g.arc(e.x,e.y,16+(1-e.life/.85)*50,0,Math.PI*2);g.stroke()}else if(e.spell==='jump'){g.fillStyle='#fef08a';g.beginPath();g.arc(e.x,e.y,48*(1-e.life/.85)+8,0,Math.PI*2);g.fill()}
+  else if(e.spell==='towerfall'){const q=1-e.life/1.1;g.fillStyle='#94a3b8';for(let i=0;i<8;i++){const a=i*Math.PI/4,d=10+q*35;g.save();g.translate(e.x+Math.cos(a)*d,e.y+Math.sin(a)*d);g.rotate(a);g.fillRect(-5,-4,10,8);g.restore()}g.fillStyle='#cbd5e1';g.globalAlpha=.25*(1-q);g.beginPath();g.ellipse(e.x,e.y+8,20+q*48,8+q*12,0,0,Math.PI*2);g.fill()}else if(e.spell==='heroPower'){g.strokeStyle='#fde68a';g.lineWidth=5;g.beginPath();g.arc(e.x,e.y,18+(1-e.life/.7)*34,0,Math.PI*2);g.stroke();g.fillStyle='#fff7ae';g.font='bold 14px Arial';g.textAlign='center';g.fillText('👑',e.x,e.y-28)}
+  else if(e.spell==='kingOpen'){g.strokeStyle='#fde68a';g.lineWidth=4;g.beginPath();g.arc(e.x,e.y,16+(1-e.life/.85)*50,0,Math.PI*2);g.stroke()}else if(e.spell==='jump'){g.fillStyle='#fef08a';g.beginPath();g.arc(e.x,e.y,48*(1-e.life/.85)+8,0,Math.PI*2);g.fill()}
   else{g.fillStyle=e.color||'#fde68a';g.fillRect(e.x,e.y,e.r||5,e.r||5)}
   g.globalAlpha=1;
  });
@@ -4230,6 +4306,7 @@ $('settingsReset').onclick=()=>{
  if(miniPekkaAudio)miniPekkaAudio.volume=effectsVolume/100;
 };
 $('settingsClose').onclick=closeSettingsPanel;
+$('heroAbilityButton').onclick=activateHeroMusketeerAbility;
 $('homeNewsOpen').onclick=()=>{$('newsToggle').click();};
 $('homeDeck').onclick=$('homeNavDeck').onclick=openDeckProfile;
 $('deckTabMarket').onclick=openBoxShopPanel;
