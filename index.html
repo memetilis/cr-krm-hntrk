@@ -1011,6 +1011,44 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
   .card-role-badge{font-size:6px;padding:2px 4px}
 }
 
+
+.home-feature-nav{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:5px 0 0}
+.home-feature-nav button{min-width:0;padding:6px 4px;border:1px solid #8b5cf6;border-radius:8px;background:linear-gradient(145deg,#4c1d95,#312e81);color:#fff;font-size:8px;font-weight:900;cursor:pointer}
+.home-feature-nav button:first-child{border-color:#67e8f9;background:linear-gradient(145deg,#155e75,#164e63)}
+.feature-panel{display:none;width:100%;max-height:86dvh;overflow-y:auto;overscroll-behavior:contain;padding:9px;text-align:left;color:#f8fafc}
+.feature-panel h2{margin:2px 0 7px;text-align:center;color:#facc15;font-size:16px}
+.feature-panel>p{margin:4px 0 8px;color:#cbd5e1;font-size:9px;line-height:1.4;text-align:center}
+.feature-panel-actions{display:flex;gap:6px;margin-top:9px}
+.feature-panel-actions button{flex:1;min-width:0}
+.trial-deck-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0}
+.trial-deck-slot{min-height:38px;display:flex;align-items:center;justify-content:center;border:1px dashed #64748b;border-radius:7px;background:#172554;color:#bfdbfe;font-size:7px;font-weight:800}
+.trial-deck-slot.filled{border-style:solid;border-color:#38bdf8;background:#123047;color:#e0f2fe}
+.trial-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-height:35dvh;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.trial-card-choice{min-width:0;min-height:48px;padding:4px 2px;border:1px solid #475569;border-radius:7px;background:#1e293b;color:#fff;font-size:7px;font-weight:800;cursor:pointer}
+.trial-card-choice strong,.trial-card-choice small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trial-card-choice small{margin-top:2px;color:#cbd5e1;font-size:6px}
+.trial-card-choice.selected{border:2px solid #22d3ee;background:#164e63}
+.trial-card-choice.locked{border-color:#a78bfa}
+.trial-status{min-height:17px;color:#fde68a!important;font-weight:900}
+.unlock-section-title{margin:11px 0 5px;padding-bottom:4px;border-bottom:1px solid #475569;color:#93c5fd;font-size:11px;font-weight:900}
+.unlock-quest-row{margin:5px 0;padding:7px;border:1px solid #475569;border-radius:8px;background:#172338}
+.unlock-quest-row strong{display:block;font-size:10px}
+.unlock-quest-row p{margin:4px 0;color:#cbd5e1;font-size:8px;line-height:1.35}
+.unlock-quest-row small{color:#fde68a;font-size:8px;font-weight:900}
+.unlock-progress-track{height:5px;margin-top:5px;overflow:hidden;border-radius:8px;background:#0f172a}
+.unlock-progress-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#38bdf8,#a78bfa)}
+.unlock-complete{border-color:#22c55e;background:#123329}
+.victory-celebration{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:18px;background:#020617d9;backdrop-filter:blur(5px)}
+.victory-celebration.show{display:flex}
+.victory-celebration-panel{width:min(100%,380px);padding:20px 14px 14px;overflow:hidden;border:2px solid #facc15;border-radius:19px;background:radial-gradient(circle at 50% 0,#854d0e,#172554 65%,#0f172a);box-shadow:0 0 38px #facc1566;text-align:center;animation:victoryPop .42s ease-out}
+.victory-celebration-symbol{font-size:56px;line-height:1.1;animation:victoryFloat 1.1s ease-in-out infinite alternate}
+.victory-celebration-panel h2{margin:7px 0 4px;color:#fde68a;font-size:22px}
+.victory-celebration-panel p{margin:0 0 11px;color:#e2e8f0;font-size:10px}
+.victory-celebration-sparks{min-height:30px;font-size:22px;letter-spacing:6px;animation:victoryFlash .65s ease-in-out infinite alternate}
+@keyframes victoryPop{from{transform:scale(.84) translateY(12px);opacity:.4}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes victoryFloat{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-7px) rotate(4deg)}}
+@keyframes victoryFlash{from{filter:brightness(.85);transform:scale(.97)}to{filter:brightness(1.4);transform:scale(1.03)}}
+@media(max-width:420px){.trial-card-grid{max-height:33dvh}.trial-card-choice{min-height:45px}.feature-panel{padding:7px}.home-feature-nav button{font-size:7px}}
 </style>
 </head>
 <body>
@@ -1052,6 +1090,9 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 <div class="actions"><button class="action" id="again">↻ Deste / yeniden başlat</button><button class="action" id="mode">YZ: Normal</button><button class="action" id="theme">🏟️ Orman</button><button class="action" id="soundToggle">🔊 Ses açık</button></div>
 <div id="msg">Deste seçip savaşa başla!</div>
 <div id="matchStatsPanel" class="match-stats-panel" style="display:none"><div class="match-stats-heading">📊 MAÇ İSTATİSTİKLERİ</div><div id="matchStatsGrid" class="match-stats-grid"></div></div>
+</div>
+<div id="victoryCelebration" class="victory-celebration" role="dialog" aria-modal="true" aria-label="Zafer kutlaması">
+ <div class="victory-celebration-panel"><div id="victoryCelebrationSymbol" class="victory-celebration-symbol">🏰</div><h2 id="victoryCelebrationTitle">ZAFER!</h2><p id="victoryCelebrationText">Kulelerin kutlama yapıyor!</p><div id="victoryCelebrationSparks" class="victory-celebration-sparks">🎆 ✨ 🎆</div><button type="button" class="start" id="victoryCelebrationClose">DEVAM ET</button></div>
 </div>
 <div class="replay-viewer" id="replayViewer" role="dialog" aria-modal="true" aria-label="Savaş tekrarı"><div class="replay-viewer-panel"><div class="replay-viewer-head"><span id="replayViewerTitle">📼 SAVAŞ TEKRARI</span><button type="button" class="card-info-close" id="closeReplayViewer">✕</button></div><img id="replayViewerImage" class="replay-viewer-image" alt="Savaş alanı tekrar karesi"><div class="replay-viewer-controls"><button type="button" class="action" id="replayPlayPause">▶ OYNAT</button><input type="range" id="replaySeek" min="0" max="0" value="0" step="1" aria-label="Tekrar konumu"></div><div id="replayViewerMeta" class="replay-viewer-meta"></div></div></div>
 <div class="card-info-overlay" id="cardInfoOverlay" role="dialog" aria-modal="true" aria-labelledby="cardInfoTitle"><div class="card-info-panel"><div class="card-info-head"><h2 id="cardInfoTitle">Kart bilgisi</h2><button class="card-info-close" id="closeCardInfo" aria-label="Kapat">✕</button></div><div id="cardInfoType" class="card-info-type"></div><div id="cardInfoGrid" class="card-info-grid"></div><div id="cardInfoNote" class="card-info-note"></div></div></div>
@@ -1120,11 +1161,26 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button type="button" id="homeActionMode" class="home-side-action"><span>⚔️</span><strong>MOD SEÇ</strong></button>
    </div>
    <div class="home-bottom-nav"><button id="homeNavMarket"><span>🛒</span>Market</button><button id="homeNavDeck"><span>🃏</span>Deste</button><button id="homeNavBattle"><span>⚔️</span>Savaş</button><button id="homeNavFriends"><span>👥</span>Arkadaşlar</button></div>
+   <div class="home-feature-nav" id="homeFeatureNav"><button type="button" id="homeNavTrial">🧪 KART DENEME ALANI</button><button type="button" id="homeNavUnlocks">🔒 GİZLİ KARTLAR & EVRİM</button></div>
    <button id="openBoxShop" style="display:none" aria-hidden="true"></button><div hidden aria-hidden="true"><button id="homeDeck"></button><button id="homeMarket"></button><button id="openFriends"></button><button id="openDaily"></button><button id="openAchievements"></button><button id="openEmojiCollection"></button></div>
    <button class="action home-code" id="openCode">🔐 Kod gir</button>
    <div id="codeEntry" style="display:none;margin-top:10px"><input id="secretCode" type="text" maxlength="32" placeholder="Kodu yaz" autocomplete="off" spellcheck="false"><button class="action" id="checkCode">Kodu onayla</button><p id="codeStatus" class="deck-status"></p></div><p id="onlineNote" class="deck-status">Online modu için bağlantı altyapısı geliştirme aşamasında.</p>
   </div>
   <div id="modeIntroPanel" class="mode-intro-panel"><div class="mode-intro-icon" id="modeIntroIcon">⚔️</div><h2 id="modeIntroTitle">MOD AÇIKLAMASI</h2><p id="modeIntroText"></p><p class="mode-intro-note" id="modeIntroNote"></p><div class="profile-panel-actions"><button type="button" class="start" id="modeIntroStart">DEVAM ET</button><button type="button" class="action" id="modeIntroBack" style="background:#64748b;color:white">← GERİ</button></div></div>
+  <div id="trialPanel" class="feature-panel">
+   <h2>🧪 KART DENEME ALANI</h2>
+   <p>Kilitli kartlar dahil 8 farklı kart seç. Deneme maçı kupa, altın, ustalık ve görev ilerlemesi vermez.</p>
+   <div id="trialDeckSlots" class="trial-deck-slots"></div><div id="trialCardGrid" class="trial-card-grid"></div>
+   <p id="trialStatus" class="trial-status">8 kart seçerek deneme maçını başlat.</p>
+   <div class="feature-panel-actions"><button type="button" class="start" id="trialLaunch" disabled>🧪 DENEME MAÇI BAŞLAT</button><button type="button" class="action" id="trialBack">← ANA MENÜ</button></div>
+  </div>
+  <div id="unlockProgressPanel" class="feature-panel">
+   <h2>🔒 GİZLİ KARTLAR & 🧬 EVRİM</h2>
+   <div class="unlock-section-title">🧬 EVRİM VE KAHRAMAN GÖREVLERİ</div><div id="evolutionQuestList"></div>
+   <div class="unlock-section-title">🔒 GİZLİ KARTLAR · İPUÇLARI</div>
+   <p>Gizli görevlerin tam şartı gösterilmez. İpuçlarını takip ederek kartları keşfet.</p><div id="secretQuestList"></div>
+   <div class="feature-panel-actions"><button type="button" class="action" id="unlockBack">← ANA MENÜ</button></div>
+  </div>
   <div id="playerProfilePanel" class="player-profile-panel"><h2>🎨 OYUNCU PROFİLİ</h2><p>Profil çerçeveni, arka planını ve unvanını seç.</p><div class="profile-look-preview" id="profileLookPreview"><strong id="profilePreviewName">Oyuncu</strong><small id="profilePreviewTitle">SAVAŞÇI</small></div>
    <div class="profile-settings-grid"><div class="profile-setting"><label for="profileFrameSelect">ÇERÇEVE</label><select id="profileFrameSelect"><option value="blue">Mavi</option><option value="gold">Altın</option><option value="purple">Mor</option><option value="red">Kızıl</option><option value="green">Zümrüt</option></select></div><div class="profile-setting"><label for="profileBackgroundSelect">ARKA PLAN</label><select id="profileBackgroundSelect"><option value="classic">Klasik</option><option value="forest">Orman</option><option value="ice">Buz</option><option value="volcano">Volkan</option><option value="night">Gece</option><option value="crystal">Kristal</option></select></div><div class="profile-setting"><label for="profileTitleSelect">UNVAN</label><select id="profileTitleSelect"><option value="Savaşçı">Savaşçı</option><option value="Kule Avcısı">Kule Avcısı</option><option value="Zafer Ustası">Zafer Ustası</option><option value="Efsane">Efsane</option><option value="Sessiz Güç">Sessiz Güç</option><option value="Arena Kralı">Arena Kralı</option></select></div><div class="profile-setting"><label for="profileTowerSkinSelect">🏰 KULE GÖRÜNÜMÜ</label><select id="profileTowerSkinSelect"><option value="classic">Klasik Taş</option><option value="ice">Buz Kristali</option><option value="lava">Lav Kayası</option><option value="crystal">Mavi Kristal</option><option value="gold">Altın Zırh</option></select></div><div class="profile-setting"><label for="profileArenaSelect">🏟️ ARENA SEÇİMİ</label><select id="profileArenaSelect"><option value="0">Orman</option><option value="1">Çöl</option><option value="2">Buz</option><option value="3">Volkan</option><option value="4">Kristal</option><option value="5">Gece</option></select></div></div><p id="profileTowerSkinNote" class="profile-tower-note">Kule görünümün tüm savaşlarda kullanılır.</p><p id="profileArenaNote" class="profile-arena-note">Açık arenalar arasından seçim yap.</p><details class="profile-card-skins"><summary>✨ KART GÖRÜNÜMLERİ</summary><p>Açılmış kartlarına altın, buz veya gölge görünümü ver. Değişiklikler otomatik kaydedilir.</p><div id="profileCardSkinList" class="profile-card-skin-list"></div></details>
    <p id="profileLookStatus" class="deck-status"></p><div class="profile-panel-actions"><button type="button" class="start" id="saveProfileLook">GÖRÜNÜMÜ KAYDET</button><button type="button" class="action" id="changeProfileNameFromPanel" style="background:#475569;color:white">İSMİ DEĞİŞTİR</button></div><button type="button" class="action panel-back" id="profilePanelBack">← ANA MENÜ</button></div>
@@ -1462,14 +1518,15 @@ function getCardRarity(cardKey){
  return 'normal';
 }
 function cardMetaHTML(cardKey,team='p',inBattle=false){
- const rarity=getCardRarity(cardKey);
- let role='';
+ const rarity=getCardRarity(cardKey);let role='';
  if(cardKey==='wizard'){
   const plays=Number(wizardPlayCycles[team==='e'?'e':'p'])||0;
-  const status=inBattle?(plays>=2?'EVRİM HAZIR':'EVRİM '+plays+'/2'):'EVRİM';
+  const unlocked=team==='e'||unlockProgress.wizardWins>=5;
+  const status=!unlocked?'EVRİM KİLİTLİ':(inBattle?(plays>=2?'EVRİM HAZIR':'EVRİM '+plays+'/2'):'EVRİM AÇIK');
   role='<span class="card-role-badge role-evolution">⚡ '+status+'</span>';
  }else if(cardKey==='musketeer'){
-  role='<span class="card-role-badge role-hero">👑 KAHRAMAN</span>';
+  const unlocked=team==='e'||unlockProgress.musketeerWins>=5;
+  role='<span class="card-role-badge role-hero">👑 '+(unlocked?'KAHRAMAN':'KAHRAMAN KİLİTLİ')+'</span>';
  }
  return '<span class="card-badge-row"><span class="card-rarity-label rarity-'+rarity+'">'+cardRarityNames[rarity]+'</span>'+role+'</span>';
 }
@@ -1668,6 +1725,41 @@ let hotseatMode=false,hotseatTurn='p',hotseatSelectedP='',hotseatSelectedE='',lo
 let emojiFlowCallback=null,emoteBubbleTimer=null;
 
 let unlockedCards=[],cardCopies={};
+let trialMode=false,trialDeckSelection=[];
+const unlockProgress={wizardWins:0,musketeerWins:0,chaosWins:0,bossWins:0,hardDefenseWins:0,towerKills:0,winStreak:0,deckWins:{},secretUnlocked:[]};
+try{
+ const storedUnlockProgress=JSON.parse(localStorage.getItem('royalAIUnlockProgress')||'{}');
+ if(storedUnlockProgress&&typeof storedUnlockProgress==='object'){
+  ['wizardWins','musketeerWins','chaosWins','bossWins','hardDefenseWins','towerKills','winStreak'].forEach(k=>unlockProgress[k]=Math.max(0,Number(storedUnlockProgress[k])||0));
+  if(storedUnlockProgress.deckWins&&typeof storedUnlockProgress.deckWins==='object')unlockProgress.deckWins=storedUnlockProgress.deckWins;
+  if(Array.isArray(storedUnlockProgress.secretUnlocked))unlockProgress.secretUnlocked=storedUnlockProgress.secretUnlocked.filter(k=>typeof k==='string');
+ }
+}catch(e){}
+const secretCardQuests=[
+ {id:'chaos',card:'ertugrul',hint:'Fırtınalı savaşlarda defalarca üstünlük kur.'},
+ {id:'boss',card:'golem',hint:'Kadim Boss karşısında gücünü tekrar tekrar kanıtla.'},
+ {id:'defense',card:'princess',hint:'En zor rakibe karşı kalelerini kusursuz koru.'},
+ {id:'decks',card:'magicArcher',hint:'Birden fazla farklı desteyle ustalığını kanıtla.'},
+ {id:'towers',card:'megaKnight',hint:'Rakip kulelerini yıkmaya devam et.'},
+ {id:'streak',card:'iceGolem',hint:'Galibiyet serini bozmadan sürdür.'}
+];
+function saveUnlockProgress(){try{localStorage.setItem('royalAIUnlockProgress',JSON.stringify(unlockProgress));}catch(e){}}
+function syncSecretCardOwnership(){
+ let changed=false;
+ unlockProgress.secretUnlocked.forEach(k=>{
+  if(!allCards.includes(k))return;
+  if(!unlockedCards.includes(k)){unlockedCards.push(k);changed=true;}
+  if((Number(cardCopies[k])||0)<1){cardCopies[k]=1;changed=true;}
+ });
+ if(changed)saveProfile();
+}
+function grantSecretCard(key){
+ if(!allCards.includes(key))return false;
+ const fresh=!unlockedCards.includes(key);
+ if(fresh){unlockedCards.push(key);cardCopies[key]=Math.max(1,Number(cardCopies[key])||0);}
+ if(!unlockProgress.secretUnlocked.includes(key))unlockProgress.secretUnlocked.push(key);
+ saveUnlockProgress();saveProfile();return fresh;
+}
 let playerCardCosts={},aiCardCosts={};
 function rollErtugrulCost(){return [5,6,7][Math.floor(Math.random()*3)];}
 function cardCost(k,team='p'){
@@ -1918,9 +2010,60 @@ function refreshProgressPanels(){
  if($('friendCount'))$('friendCount').textContent=playerFriends.length+' arkadaş';
 }
 function resetMatchStats(){matchStats={startedAt:Date.now(),cardsPlayed:0,cards:{},damage:0,unitDamage:0,towerDamage:0,bossDamage:0,unitsDefeated:0,towersDestroyed:0,damageByCard:{}};}
-function recordCardUse(cardKey){if(!specs[cardKey])return;matchUsedCards.add(cardKey);if(matchStats){matchStats.cardsPlayed++;matchStats.cards[cardKey]=(Number(matchStats.cards[cardKey])||0)+1;}const stat=cardMastery[cardKey]&&typeof cardMastery[cardKey]==='object'?cardMastery[cardKey]:{uses:0,wins:0};stat.uses=(Number(stat.uses)||0)+1;cardMastery[cardKey]=stat;saveProfile();}
+function recordCardUse(cardKey){if(!specs[cardKey])return;matchUsedCards.add(cardKey);if(trialMode)return;if(matchStats){matchStats.cardsPlayed++;matchStats.cards[cardKey]=(Number(matchStats.cards[cardKey])||0)+1;}const stat=cardMastery[cardKey]&&typeof cardMastery[cardKey]==='object'?cardMastery[cardKey]:{uses:0,wins:0};stat.uses=(Number(stat.uses)||0)+1;cardMastery[cardKey]=stat;saveProfile();}
 function renderMatchStats(){const panel=$('matchStatsPanel'),grid=$('matchStatsGrid');if(!panel||!grid||!matchStats)return;grid.innerHTML='';const entries=[['Oynanan kart',matchStats.cardsPlayed],['Verilen toplam hasar',Math.round(matchStats.damage)],['Birliklere hasar',Math.round(matchStats.unitDamage)],['Kulelere hasar',Math.round(matchStats.towerDamage)],['Yıkılan düşman birliği',matchStats.unitsDefeated],['Yıkılan düşman kulesi',matchStats.towersDestroyed]];if(gameMode==='boss')entries.splice(2,0,['Boss’a verilen hasar',Math.round(matchStats.bossDamage)]);const best=Object.entries(matchStats.damageByCard||{}).sort((a,b)=>b[1]-a[1])[0];if(best)entries.push(['En çok hasar veren',((specs[best[0]]&&specs[best[0]].name)||best[0])+' · '+Math.round(best[1])]);entries.forEach(([label,value])=>{const item=document.createElement('div');item.className='match-stat';const title=document.createElement('span');title.textContent=label;const amount=document.createElement('strong');amount.textContent=String(value);item.append(title,amount);grid.appendChild(item);});panel.style.display='block';}
 function addMasteryWins(){matchUsedCards.forEach(cardKey=>{const stat=cardMastery[cardKey]&&typeof cardMastery[cardKey]==='object'?cardMastery[cardKey]:{uses:0,wins:0};stat.wins=(Number(stat.wins)||0)+1;cardMastery[cardKey]=stat;});}
+function updateUnlockQuests(result){
+ if(trialMode||sandboxMode||hotseatMode||onlineRole)return;
+ if(matchStats)unlockProgress.towerKills+=Math.max(0,Number(matchStats.towersDestroyed)||0);
+ if(result==='win'){
+  if(matchUsedCards.has('wizard')&&unlockProgress.wizardWins<5)unlockProgress.wizardWins++;
+  if(matchUsedCards.has('musketeer')&&unlockProgress.musketeerWins<5)unlockProgress.musketeerWins++;
+  if(gameMode==='chaos')unlockProgress.chaosWins++;
+  if(gameMode==='boss')unlockProgress.bossWins++;
+  if(gameMode==='ai'&&level===2&&livingTowers('p').length===3)unlockProgress.hardDefenseWins++;
+  unlockProgress.winStreak++;
+  const deckSignature=(playerDeck.length?playerDeck:pickedDeck).slice().sort().join('|');
+  if(deckSignature)unlockProgress.deckWins[deckSignature]=(Number(unlockProgress.deckWins[deckSignature])||0)+1;
+ }else if(result==='loss'||result==='draw')unlockProgress.winStreak=0;
+ const differentDecks=Object.values(unlockProgress.deckWins).filter(n=>Number(n)>=5).length;
+ const ready={chaos:unlockProgress.chaosWins>=10,boss:unlockProgress.bossWins>=5,defense:unlockProgress.hardDefenseWins>=1,decks:differentDecks>=3,towers:unlockProgress.towerKills>=100,streak:unlockProgress.winStreak>=5};
+ const unlockedNow=[];
+ secretCardQuests.forEach(q=>{if(ready[q.id]&&!unlockProgress.secretUnlocked.includes(q.card)&&grantSecretCard(q.card))unlockedNow.push(specs[q.card].name);});
+ if(unlockedNow.length&&$('msg'))$('msg').textContent+=' · 🔓 Gizli kart açıldı: '+unlockedNow.join(', ');
+ if(unlockProgress.wizardWins===5&&$('msg'))$('msg').textContent+=' · 🧬 Evrimli Büyücü açıldı!';
+ if(unlockProgress.musketeerWins===5&&$('msg'))$('msg').textContent+=' · 👑 Kahraman Silahşör açıldı!';
+ saveUnlockProgress();
+ if($('unlockProgressPanel')&&$('unlockProgressPanel').style.display==='block')renderUnlockProgressPanel();
+}
+function renderUnlockProgressPanel(){
+ const evo=$('evolutionQuestList'),secret=$('secretQuestList');if(!evo||!secret)return;evo.innerHTML='';secret.innerHTML='';
+ [
+  {name:'🧙‍♂️ Evrimli Büyücü',detail:'Büyücü kartını her maçta en az bir kez oyna ve 5 maç kazan.',progress:unlockProgress.wizardWins},
+  {name:'🎯 Kahraman Silahşör',detail:'Silahşör kartını her maçta en az bir kez oyna ve 5 maç kazan.',progress:unlockProgress.musketeerWins}
+ ].forEach(q=>{
+  const row=document.createElement('div');row.className='unlock-quest-row'+(q.progress>=5?' unlock-complete':'');
+  const title=document.createElement('strong');title.textContent=q.name;
+  const detail=document.createElement('p');detail.textContent=q.detail;
+  const status=document.createElement('small');status.textContent=q.progress>=5?'✅ AÇILDI':'İLERLEME: '+q.progress+'/5';
+  const track=document.createElement('div');track.className='unlock-progress-track';
+  const fill=document.createElement('div');fill.className='unlock-progress-fill';fill.style.width=Math.min(100,q.progress/5*100)+'%';track.appendChild(fill);
+  row.append(title,detail,status,track);evo.appendChild(row);
+ });
+ secretCardQuests.forEach(q=>{
+  const done=unlockProgress.secretUnlocked.includes(q.card),row=document.createElement('div');row.className='unlock-quest-row'+(done?' unlock-complete':'');
+  const title=document.createElement('strong');title.textContent=done?(specs[q.card].icon+' '+specs[q.card].name):'🔒 GİZLİ KART';
+  const hint=document.createElement('p');hint.textContent=done?'Bu kart koleksiyonuna eklendi.':q.hint;
+  const status=document.createElement('small');status.textContent=done?'✅ AÇILDI':'GİZEMLİ GÖREV';
+  row.append(title,hint,status);secret.appendChild(row);
+ });
+}
+function openUnlockProgressPanel(){
+ ['modeIntroPanel','trialPanel','deckProfilePanel','playerProfilePanel','masteryPanel','replayPanel','dailyPanel','achievementPanel','friendPanel'].forEach(id=>{if($(id))$(id).style.display='none';});
+ $('modeChoice').style.display='none';$('modeSelectionPanel').style.display='none';$('homeHero').style.display='none';$('homeActionBar').style.display='none';
+ document.querySelector('.home-bottom-nav').style.display='none';$('homeFeatureNav').style.display='none';
+ $('unlockProgressPanel').style.display='block';$('welcome').style.display='flex';renderUnlockProgressPanel();
+}
 function renderMasteryPanel(){
  const list=$('masteryList');if(!list)return;list.innerHTML='';
  const owned=unlockedCards.filter(k=>specs[k]).sort((a,b)=>(Number(cardMastery[b]?.uses)||0)-(Number(cardMastery[a]?.uses)||0));
@@ -2191,6 +2334,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'🧪',title:'Kart Deneme Alanı, zafer kutlamaları ve görev kilitleri',detail:'Kilitli kartlar dahil 8 kartla ödülsüz deneme maçı açıldı. Zaferlerde 5 farklı kutlama rastgele çıkar. Gizli kart görevleri yalnızca ipuçlarıyla, Evrimli Büyücü ve Kahraman Silahşör görevleri ise ilerleme sayacıyla görünür.'},
  {icon:'🧙‍♂️',title:'Evrimli Büyücü ve Kahraman Silahşör yenilendi',detail:'Evrimli Büyücü mor-turuncu özel görünüm, kırılınca ilk saldırıyı tamamen engelleyen 1 canlık kalkan kazandı. Kahraman Silahşörün altın görünümü yenilendi; yeteneği 7 saniye sürer ve her 1 saniyede iki yana açılan V biçiminde mermi yollar. Kuduzlar kartı deste, koleksiyon ve yapay zekâ kart havuzundan kaldırıldı.'},
  {icon:'💎',title:'Kart enderlik görünümleri yenilendi',detail:'Normal kartlar gri, Anormal kartlar mavi, Destansı kartlar mor ve Dürüm kartları altın-turuncu çerçeve ve alt şerit kazandı. EVRİM ve KAHRAMAN rozetleri enderlikten ayrı gösterilir. Yeni görünüm deste seçimi, kart koleksiyonu ve maçtaki kartlarda aynıdır.'},
  {icon:'🃏',title:'İlk Evrim ve ilk Kahraman eklendi',detail:'Büyücü artık Evrim kartı: her üçüncü Büyücü oynayışında güçlendirilmiş Evrim Büyücüsü çıkar. Silahşör artık Kahraman: arenadayken Nişancı Gücü düğmesiyle sonraki 3 atışını güçlendirebilirsin. Kartların enderlik etiketleri deste seçimi, profil koleksiyonu ve maç elinde daha belirgin görünür.'},
@@ -2623,7 +2767,7 @@ function openDeckProfile(){
 function updateHeroAbilityUI(){
  const button=$('heroAbilityButton');if(!button)return;
  const bar=button.parentElement;
- if(sandboxMode||hotseatMode||over||onlineRole==='guest'){button.style.display='none';if(bar)bar.style.display='none';return;}
+ if(sandboxMode||hotseatMode||over||onlineRole==='guest'||unlockProgress.musketeerWins<5){button.style.display='none';if(bar)bar.style.display='none';return;}
  const heroes=units.filter(u=>u.k==='musketeer'&&u.team==='p'&&u.hp>0);
  const hero=heroes.find(u=>(u.heroCooldown||0)<=0)||heroes[0];
  if(!hero){button.style.display='none';if(bar)bar.style.display='none';return;}
@@ -2636,7 +2780,7 @@ function updateHeroAbilityUI(){
 }
 function activateHeroMusketeerAbility(){
  const hero=units.find(u=>u.k==='musketeer'&&u.team==='p'&&u.hp>0&&(u.heroCooldown||0)<=0);
- if(!hero||over||sandboxMode||hotseatMode)return;
+ if(!hero||over||sandboxMode||hotseatMode||unlockProgress.musketeerWins<5)return;
  hero.heroShots=0;hero.heroActiveTime=7;hero.heroVolleyCd=0;hero.heroCooldown=18;
  effects.push({x:hero.x,y:hero.y,life:.7,spell:'heroPower'});
  $('msg').textContent='👑 Kahraman Silahşör 7 saniyeliğine V şeklinde ateş ediyor!';
@@ -2811,7 +2955,7 @@ function spawn(k,team,x,y,forcedCount){
  const actualKey=k;
  const s=specs[actualKey];if(!s)return;
  const count=forcedCount??(k==='skeleton'?3:1),wait=s.deploy??.58;
- const evolved=actualKey==='wizard'?nextWizardIsEvolved(team):false;
+ const evolved=actualKey==='wizard'?(team==='e'||unlockProgress.wizardWins>=5?nextWizardIsEvolved(team):false):false;
  if(sandboxMode){
   for(let i=0;i<count;i++){
    const offset=(i-(count-1)/2)*16;
@@ -3873,7 +4017,7 @@ function advanceArenaForMatch(){
 }
 function arenaDescription(){if(themeIndex===2)return '❄️ Buz Arenası: Nehir çevresinde kara birlikleri yavaşlar.';if(themeIndex===3)return '🌋 Volkan Arenası: Lav nehrinden geçen kara birlikleri hasar alır.';return '🏟️ '+arenaThemes[themeIndex].name+' Arenası';}
 function captureReplayFrame(){if(!activeReplay)return;try{const source=$('arena');if(!source)return;const thumb=document.createElement('canvas');thumb.width=220;thumb.height=391;const ctx=thumb.getContext('2d');if(!ctx)return;ctx.drawImage(source,0,0,thumb.width,thumb.height);activeReplay.frames.push(thumb.toDataURL('image/jpeg',.38));if(activeReplay.frames.length>105)activeReplay.frames.shift();}catch(e){}}
-function startReplayRecording(){if(hotseatMode||sandboxMode)return;activeReplay={id:Date.now(),mode:modeDisplayName(gameMode),arena:arenaThemes[themeIndex].name,startedAt:Date.now(),frames:[],usedCards:[]};replayCaptureClock=0;draw();captureReplayFrame();}
+function startReplayRecording(){if(hotseatMode||sandboxMode||trialMode)return;activeReplay={id:Date.now(),mode:modeDisplayName(gameMode),arena:arenaThemes[themeIndex].name,startedAt:Date.now(),frames:[],usedCards:[]};replayCaptureClock=0;draw();captureReplayFrame();}
 function tickReplayRecording(dt){if(!activeReplay||over)return;replayCaptureClock+=dt;if(replayCaptureClock>=1.8){replayCaptureClock%=1.8;captureReplayFrame();}}
 function persistReplayHistory(){try{localStorage.setItem('royalAIReplays',JSON.stringify(replayHistory));}catch(e){replayHistory=replayHistory.slice(-1);if(replayHistory[0]&&replayHistory[0].frames.length>40)replayHistory[0].frames=replayHistory[0].frames.filter((_,i)=>i%2===0);try{localStorage.setItem('royalAIReplays',JSON.stringify(replayHistory));}catch(e2){replayHistory=[];try{localStorage.removeItem('royalAIReplays');}catch(e3){}}}}
 function finishReplayRecording(result,reason){if(!activeReplay)return;captureReplayFrame();activeReplay.result=result;activeReplay.reason=String(reason||'');activeReplay.finishedAt=Date.now();activeReplay.usedCards=Array.from(matchUsedCards);if(activeReplay.frames.length>1){replayHistory.push(activeReplay);replayHistory=replayHistory.slice(-3);persistReplayHistory();}activeReplay=null;replayCaptureClock=0;}
@@ -3885,7 +4029,7 @@ function openReplaysPanel(){['nameChoice','deckSetup','emojiChoice','deckProfile
 function startMatch(){
  hotseatMode=false;localDuelFlow=false;$('hotseatControls').style.display='none';
  sandboxMode=null;sandboxRunning=false;$('app').classList.remove('sandbox-active');$('sandboxControls').style.display='none';$('nextPreview').style.display='';
- if(!customOpponentUnlocked)pickedDeck=savedDeck.slice();
+ if(!customOpponentUnlocked&&!trialMode)pickedDeck=savedDeck.slice();
  if(pickedDeck.length!==8)return;
  if(!customOpponentUnlocked&&gameMode!=='boss')aiDeck=generateFreshAiDeck();
  if(gameMode==='boss')aiDeck=[];
@@ -3906,8 +4050,26 @@ function startMatch(){
  $('hint').textContent=(gameMode==='boss'?'🐉 Boss %50 ve %20 canında güçlenir; özel saldırısı da hızlanır. ':'')+arenaDescription()+' · Kartları elinden arenaya sürükleyip bırak. Elinde 4 kart bulunur. '+(gameMode==='boss'?'Boss’u yenerek maçı kazan.':'Kuleleri yıkınca her biri 1 taç kazandırır.');
  $('again').textContent='↩ Menüye dön';$('matchStatsPanel').style.display='none';playSound('drop');renderHand();renderBattleEmotes();updateHud();startReplayRecording();
 }
+let victoryTimer=0;
+const victoryStyles=[
+ {symbol:'🎆',title:'HAVAİ FİŞEK ZAFERİ',text:'Arenada gökyüzü ışıklarla doldu!',sparks:'🎆 ✨ 🎇 ✨ 🎆'},
+ {symbol:'👑',title:'ALTIN TAÇ ZAFERİ',text:'Kulelerin altın ışıklarla parlıyor!',sparks:'👑 💛 ✨ 💛 👑'},
+ {symbol:'⚡',title:'ELEKTRİK ŞOVU',text:'Zaferin arenayı yıldırımlarla aydınlattı!',sparks:'⚡ ✨ ⚡ ✨ ⚡'},
+ {symbol:'❄️',title:'BUZ KRİSTALİ ZAFERİ',text:'Arenada buz kristalleri dönüyor!',sparks:'❄️ 💎 ❄️ 💎 ❄️'},
+ {symbol:'🔥',title:'ALEVLİ ZAFER',text:'Kulelerin çevresinde alevler yükseliyor!',sparks:'🔥 ✨ 🔥 ✨ 🔥'}
+];
+function showVictoryCelebration(){
+ const style=victoryStyles[Math.floor(Math.random()*victoryStyles.length)];
+ $('victoryCelebrationSymbol').textContent=style.symbol;$('victoryCelebrationTitle').textContent=style.title;
+ $('victoryCelebrationText').textContent=style.text;$('victoryCelebrationSparks').textContent=style.sparks;
+ $('victoryCelebration').classList.add('show');clearTimeout(victoryTimer);
+ victoryTimer=setTimeout(()=>$('victoryCelebration').classList.remove('show'),4200);
+}
 function finishMatch(result,reason){
- if(over)return;finishReplayRecording(result,reason);if(result==='win')addMasteryWins();over=true;matchResult=result;
+ if(over)return;finishReplayRecording(result,reason);if(result==='win'&&!trialMode)addMasteryWins();over=true;matchResult=result;
+ if(result==='win')showVictoryCelebration();
+ if(trialMode){$('msg').textContent=(result==='win'?'🧪 Deneme maçı kazanıldı! ':'🧪 Deneme maçı tamamlandı. ')+'Bu maçta ödül ve görev ilerlemesi verilmedi. '+reason;renderMatchStats();updateHud();return;}
+ updateUnlockQuests(result);
  if(hotseatMode){
   const winner=result==='win'?localPlayerOneName:result==='loss'?localPlayerTwoName:'';
   $('msg').textContent=result==='draw'?'🤝 Yerel maç berabere!':'🏆 '+winner+' kazandı! Yerel maç ödülleri profil kupalarını ve altınını değiştirmez.';
@@ -4317,6 +4479,39 @@ function draw(){
  }
  g.restore();
 }
+function renderTrialPanel(){
+ const slots=$('trialDeckSlots'),grid=$('trialCardGrid');if(!slots||!grid)return;slots.innerHTML='';
+ for(let i=0;i<8;i++){
+  const key=trialDeckSelection[i],slot=document.createElement('button');slot.type='button';slot.className='trial-deck-slot'+(key?' filled':'');
+  slot.textContent=key?(specs[key].icon+' '+specs[key].name):('＋ '+(i+1));
+  if(key)slot.onclick=()=>{trialDeckSelection=trialDeckSelection.filter(x=>x!==key);renderTrialPanel();};
+  slots.appendChild(slot);
+ }
+ grid.innerHTML='';
+ allCards.forEach(key=>{
+  const spec=specs[key],button=document.createElement('button');button.type='button';
+  button.className='trial-card-choice'+(trialDeckSelection.includes(key)?' selected':'')+(!unlockedCards.includes(key)?' locked':'');
+  button.innerHTML='<strong>'+spec.icon+' '+spec.name+'</strong><small>'+spec.cost+' iksir'+(!unlockedCards.includes(key)?' · KİLİTLİ':'')+'</small>';
+  button.title=spec.name+(unlockedCards.includes(key)?'':' · Kilitli kart denemede kullanılabilir');
+  button.onclick=()=>{if(trialDeckSelection.includes(key))trialDeckSelection=trialDeckSelection.filter(x=>x!==key);else if(trialDeckSelection.length<8)trialDeckSelection.push(key);renderTrialPanel();};
+  grid.appendChild(button);
+ });
+ $('trialStatus').textContent=trialDeckSelection.length+'/8 kart seçildi. Kilitli kartlar da denenebilir.';
+ $('trialLaunch').disabled=trialDeckSelection.length!==8;
+}
+function openTrialPanel(){
+ ['modeIntroPanel','unlockProgressPanel','deckProfilePanel','playerProfilePanel','masteryPanel','replayPanel','dailyPanel','achievementPanel','friendPanel'].forEach(id=>{if($(id))$(id).style.display='none';});
+ $('modeChoice').style.display='none';$('modeSelectionPanel').style.display='none';$('homeHero').style.display='none';$('homeActionBar').style.display='none';
+ document.querySelector('.home-bottom-nav').style.display='none';$('homeFeatureNav').style.display='none';
+ if(!trialDeckSelection.length)trialDeckSelection=savedDeck.slice(0,8);
+ $('trialPanel').style.display='block';$('welcome').style.display='flex';renderTrialPanel();
+}
+function startTrialMatch(){
+ if(trialDeckSelection.length!==8)return;
+ trialMode=true;gameMode='ai';noTrophyMatch=true;customOpponentUnlocked=false;
+ pickedDeck=trialDeckSelection.slice();aiDeck=generateFreshAiDeck();
+ $('trialPanel').style.display='none';openCardInputChoice('trial');
+}
 function loop(t){
  const dt=Math.min(.04,(t-last)/1000||0);
  last=t;update(dt);draw();tickReplayRecording(dt);requestAnimationFrame(loop);
@@ -4417,7 +4612,21 @@ $('openDailyInline').onclick=()=>openProgressPanel('daily');
 $('openAchievementsInline').onclick=()=>openProgressPanel('achievements');
 $('openMasteryInline').onclick=openMasteryPanel;$('openReplaysInline').onclick=openReplaysPanel;
 $('openFriends').onclick=()=>openProgressPanel('friends');
-$('homeMarket').onclick=$('homeNavMarket').onclick=openBoxShopPanel;
+$('homeMarket').onclick=$('homeNavTrial').onclick=openTrialPanel;
+$('homeNavUnlocks').onclick=openUnlockProgressPanel;
+$('trialLaunch').onclick=startTrialMatch;
+$('trialBack').onclick=()=>{
+ $('trialPanel').style.display='none';$('homeHero').style.display='grid';$('homeActionBar').style.display='grid';
+ document.querySelector('.home-bottom-nav').style.display='grid';$('homeFeatureNav').style.display='grid';
+ $('modeChoice').style.display='block';$('welcome').style.display='flex';
+};
+$('unlockBack').onclick=()=>{
+ $('unlockProgressPanel').style.display='none';$('homeHero').style.display='grid';$('homeActionBar').style.display='grid';
+ document.querySelector('.home-bottom-nav').style.display='grid';$('homeFeatureNav').style.display='grid';
+ $('modeChoice').style.display='block';$('welcome').style.display='flex';
+};
+$('victoryCelebrationClose').onclick=()=>{$('victoryCelebration').classList.remove('show');clearTimeout(victoryTimer);};
+$('homeNavMarket').onclick=openBoxShopPanel;
 $('openCode').onclick=()=>{$('codeEntry').style.display=$('codeEntry').style.display==='block'?'none':'block';if($('codeEntry').style.display==='block')$('secretCode').focus();};
 
 $('homeNavFriends').onclick=()=>openProgressPanel('friends');
@@ -4573,7 +4782,7 @@ $('modeIntroStart').onclick=()=>{const action=pendingModeStartAction;pendingMode
 $('modeIntroBack').onclick=()=>{pendingModeStartAction=null;$('modeIntroStart').style.display='';$('modeIntroBack').textContent='← GERİ';$('modeIntroPanel').style.display='none';$('modeChoice').style.display='block';$('welcome').style.display='flex';};
 $('chooseDragInput').onclick=()=>chooseCardInputMode('drag');
 $('chooseSelectInput').onclick=()=>chooseCardInputMode('select');
-$('cardInputBack').onclick=()=>{$('cardInputChoice').style.display='none';$('deckSetup').style.display='none';$('modeChoice').style.display='block';$('welcome').style.display='flex';};
+$('cardInputBack').onclick=()=>{const action=pendingInputAction;pendingInputAction='';$('cardInputChoice').style.display='none';$('deckSetup').style.display='none';if(action==='trial'){trialMode=false;customOpponentUnlocked=false;noTrophyMatch=false;openTrialPanel();return;}$('modeChoice').style.display='block';$('welcome').style.display='flex';};
 function prepareAiMode(mode){closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;$('hotseatControls').style.display='none';gameMode=mode;elixir20DifficultyChosen=false;sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];$('playerName').value=profilePlayerName;openCardInputChoice('match');}
 function chooseCustomAiMode(mode){showModeDescription(mode==='singleBridge'?'singleBridge':'threeTowers',()=>prepareAiMode(mode));}
 function currentManaCap(){return gameMode==='elixir20'&&!hotseatMode&&!onlineRole?20:10;}
@@ -4615,7 +4824,7 @@ function refreshHomeModeChoice(){
 }
 function openHomeModeSelect(){
  $('homeHero').style.display='none';$('homeActionBar').style.display='none';
- document.querySelector('.home-bottom-nav').style.display='none';
+ document.querySelector('.home-bottom-nav').style.display='none';$('homeFeatureNav').style.display='none';
  $('openCode').style.display='none';$('onlineNote').style.display='none';
  $('codeEntry').style.display='none';
  $('modeSelectionPanel').style.display='block';
@@ -4624,7 +4833,7 @@ function openHomeModeSelect(){
 function closeHomeModeSelect(){
  $('modeSelectionPanel').style.display='none';$('homeHero').style.display='grid';
  $('homeActionBar').style.display='grid';
- document.querySelector('.home-bottom-nav').style.display='grid';
+ document.querySelector('.home-bottom-nav').style.display='grid';$('homeFeatureNav').style.display='grid';
  $('openCode').style.display='block';$('onlineNote').style.display='block';
  $('modeChoice').style.display='block';$('welcome').style.display='flex';
 }
@@ -4846,6 +5055,7 @@ $('playerName').addEventListener('keydown',e=>{if(e.key==='Enter'&&pickedDeck.le
 $('onlinePlayerName').addEventListener('input',()=>{if(onlineFlow&&onlineNameStep&&!onlineQueueSearching)$('begin').disabled=!$('onlinePlayerName').value.trim();});
 $('onlinePlayerName').addEventListener('keydown',e=>{if(e.key==='Enter'&&onlineFlow&&onlineNameStep&&$('onlinePlayerName').value.trim())continueDeckSelection();});
 $('again').onclick=()=>{
+ if(trialMode){trialMode=false;customOpponentUnlocked=false;noTrophyMatch=false;$('trialPanel').style.display='none';$('homeHero').style.display='grid';$('homeActionBar').style.display='grid';document.querySelector('.home-bottom-nav').style.display='grid';$('homeFeatureNav').style.display='grid';}
  if(hotseatMode){
   hotseatMode=false;localDuelFlow=false;localDeckOne=[];localDeckTwo=[];$('app').classList.remove('hotseat-active','match-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';
   $('welcome').style.display='flex';$('nameChoice').style.display='none';$('modeChoice').style.display='block';$('deckSetup').style.display='none';$('emojiChoice').style.display='none';
@@ -4862,7 +5072,7 @@ $('mode').onclick=()=>{
  level=(level+1)%3;
  $('mode').textContent='YZ: '+['Kolay','Normal','Zor'][level];
 };
-saveProfile();profileText();refreshBoxShop();updateProfileMenuButton();refreshProgressPanels();renderFriendList();
+syncSecretCardOwnership();saveProfile();profileText();refreshBoxShop();updateProfileMenuButton();refreshProgressPanels();renderFriendList();
 $('playerName').value=profilePlayerName;$('onlinePlayerName').value=profilePlayerName;
 renderPicker();
 updateHud();
