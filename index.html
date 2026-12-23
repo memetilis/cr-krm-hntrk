@@ -1152,6 +1152,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
      <button class="home-mode-button home-mode-20" id="choose20Elixir" type="button"><span>💧</span><strong>20 İksir</strong><small>Maksimum 20 iksir</small></button>
      <button class="home-mode-button home-mode-lava" id="chooseSingleBridge" type="button"><span>🌋</span><strong>Tek Köprü</strong><small>Lav ve tek orta köprü</small></button>
      <button class="home-mode-button home-mode-three" id="chooseThreeTowers" type="button"><span>🏰</span><strong>3 Normal Kule</strong><small>Ana Kule yok</small></button>
+     <button class="home-mode-button chaos-mode-button" id="chooseChaos" type="button"><span>🌪️</span><strong>KAOS</strong><small>20 olaylı sürpriz savaş</small></button>
     </div>
     <button type="button" class="action home-mode-select-back" id="homeModeSelectBack">← ANA EKRANA DÖN</button>
    </section>
@@ -1762,11 +1763,19 @@ function grantSecretCard(key){
 }
 let playerCardCosts={},aiCardCosts={};
 function rollErtugrulCost(){return [5,6,7][Math.floor(Math.random()*3)];}
-function cardCost(k,team='p'){
+function baseCardCost(k,team='p'){
  if(k==='ertugrul'){const prices=team==='e'?aiCardCosts:playerCardCosts;if(!prices[k])prices[k]=rollErtugrulCost();return prices[k];}
  if(k!=='mirror')return specs[k].cost;
  const previous=team==='e'?aiLastPlayedCard:lastPlayedCard;
- return previous?cardCost(previous,team)+1:Infinity;
+ return previous?baseCardCost(previous,team)+1:Infinity;
+}
+function cardCost(k,team='p'){
+ let cost=baseCardCost(k,team);
+ if(gameMode==='chaos'&&Number.isFinite(cost)){
+  if(chaosHas('cheapCards'))cost=Math.max(1,cost-1);
+  else if(chaosHas('elixirTax'))cost+=1;
+ }
+ return cost;
 }
 let aiLastPlayedCard='';
 let audioCtx=null,soundsEnabled=true,lastSoundAt=0,miniPekkaAudio=null;
@@ -2334,6 +2343,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'🌪️',title:'KAOS modu: 20 olaylık sürpriz savaş',detail:'İksir Çılgınlığı, Ağır Çekim, Süper Hız, Ucuzluk, Kart Karmaşası, Güç Patlaması, Buz Çağı, Tam Kaos, Kalkan Fırtınası, Şifa Yağmuru, Yerçekimi Karmaşası, Yoğun Sis, İkiz Birlikler, Alev Arenası, Donmuş Zaman, Kule Aşırı Yüklemesi, İksir Vergisi, Zıplayan Birlikler, Şerit Değişimi ve Meteor Yağmuru. Olaylar tekrarsız keseden gelir; geçici olaylar arasında 2 saniye ara vardır.'},
  {icon:'🧪',title:'Kart Deneme Alanı, zafer kutlamaları ve görev kilitleri',detail:'Kilitli kartlar dahil 8 kartla ödülsüz deneme maçı açıldı. Zaferlerde 5 farklı kutlama rastgele çıkar. Gizli kart görevleri yalnızca ipuçlarıyla, Evrimli Büyücü ve Kahraman Silahşör görevleri ise ilerleme sayacıyla görünür.'},
  {icon:'🧙‍♂️',title:'Evrimli Büyücü ve Kahraman Silahşör yenilendi',detail:'Evrimli Büyücü mor-turuncu özel görünüm, kırılınca ilk saldırıyı tamamen engelleyen 1 canlık kalkan kazandı. Kahraman Silahşörün altın görünümü yenilendi; yeteneği 7 saniye sürer ve her 1 saniyede iki yana açılan V biçiminde mermi yollar. Kuduzlar kartı deste, koleksiyon ve yapay zekâ kart havuzundan kaldırıldı.'},
  {icon:'💎',title:'Kart enderlik görünümleri yenilendi',detail:'Normal kartlar gri, Anormal kartlar mavi, Destansı kartlar mor ve Dürüm kartları altın-turuncu çerçeve ve alt şerit kazandı. EVRİM ve KAHRAMAN rozetleri enderlikten ayrı gösterilir. Yeni görünüm deste seçimi, kart koleksiyonu ve maçtaki kartlarda aynıdır.'},
@@ -2954,14 +2964,14 @@ function cycleAI(k){
 function spawn(k,team,x,y,forcedCount){
  const actualKey=k;
  const s=specs[actualKey];if(!s)return;
- const count=forcedCount??(k==='skeleton'?3:1),wait=s.deploy??.58;
+ let count=forcedCount??(k==='skeleton'?3:1);if(chaosHas('twinUnits'))count*=2;const wait=s.deploy??.58;
  const evolved=actualKey==='wizard'?(team==='e'||unlockProgress.wizardWins>=5?nextWizardIsEvolved(team):false):false;
  if(sandboxMode){
   for(let i=0;i<count;i++){
    const offset=(i-(count-1)/2)*16;
    const boost=team==='p'?1+((cardLevels[actualKey]||1)-1)*.08:1;
    const hp=s.hp*boost;
-   units.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:0,flying:!!s.flying,cageTimer:actualKey==='goblinCage'?20:null,released:false,evolved,evolutionShield:!!evolved,heroCooldown:0,heroShots:0,heroActiveTime:0,heroVolleyCd:0});
+   units.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:0,flying:!!s.flying,cageTimer:actualKey==='goblinCage'?20:null,released:false,evolved,evolutionShield:!!evolved,chaosShield:chaosHas('shieldStorm')?1:0,heroCooldown:0,heroShots:0,heroActiveTime:0,heroVolleyCd:0});
   }
   effects.push({x,y,life:.35,spell:'deploy',color:team==='p'?'#bfdbfe':'#fecaca'});
   return;
@@ -2978,7 +2988,7 @@ function updateDeployments(dt){
   d.wait-=dt;
   if(d.wait<=0){
    const s=specs[d.k],boost=d.team==='p'?1+((cardLevels[d.k]||1)-1)*.08:1,hp=s.hp*boost;
-   units.push({k:d.k,team:d.team,x:d.x,y:d.y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:.28,flying:!!s.flying,cageTimer:d.k==='goblinCage'?20:null,released:false,evolved:!!d.evolved,evolutionShield:!!d.evolved,heroCooldown:0,heroShots:0,heroActiveTime:0,heroVolleyCd:0});
+   units.push({k:d.k,team:d.team,x:d.x,y:d.y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:.28,flying:!!s.flying,cageTimer:d.k==='goblinCage'?20:null,released:false,evolved:!!d.evolved,evolutionShield:!!d.evolved,chaosShield:chaosHas('shieldStorm')?1:0,heroCooldown:0,heroShots:0,heroActiveTime:0,heroVolleyCd:0});
    effects.push({x:d.x,y:d.y,life:.28,spell:'spawn'});playSound('spawn');
   }else keep.push(d);
  }
@@ -3013,6 +3023,7 @@ function releaseGoblinCage(cage){
 }
 function applyDamage(target,amount,source=null,sourceTeam=null){
  if(!target||amount<=0)return;
+ if(target.chaosShield){target.chaosShield=0;effects.push({x:target.x,y:target.y,life:.55,spell:'wizardShieldBreak'});return;}
  if(target.k==='wizard'&&target.evolved&&target.evolutionShield){
   target.evolutionShield=false;
   effects.push({x:target.x,y:target.y,life:.72,spell:'wizardShieldBreak'});
@@ -3210,7 +3221,8 @@ function applyCoffeeEffect(target,ownerTeam,duration=5){
  target.coffeeStatus={time:duration,speedMult:friendly?2:.1,attackSpeed:friendly?2.5:.6,damageDealt:friendly?.9:1.55,damageTaken:1};
 }
 function unitDamage(unit){
- const s=specs[unit.k];return (unit.dmg??s.dmg??0)*(unit.coffeeStatus?.time>0?(unit.coffeeStatus.damageDealt||1):1);
+ const s=specs[unit.k],coffee=unit.coffeeStatus?.time>0?(unit.coffeeStatus.damageDealt||1):1;
+ return (unit.dmg??s.dmg??0)*coffee*(chaosHas('powerBurst')?1.4:1);
 }
 function ertugrulChainStrike(attacker,primary,damage){
  if(attacker.k!=='ertugrul'||!primary||primary.kind)return;
@@ -3290,9 +3302,10 @@ function moveUnit(u,targetInfo,dt){
    if(u.team==='p'&&u.y>310)dest={x:bridgeFor(u,target),y:300};
    if(u.team==='e'&&u.y<390)dest={x:bridgeFor(u,target),y:400};
   }
+  if(chaosHas('gravity'))dest.x=198+(dest.x-198)*.35;
   const dx=dest.x-u.x,dy=dest.y-u.y,d=Math.max(1,Math.hypot(dx,dy));
   const spec=specs[u.k];
-  const speedMultiplier=(u.coffeeStatus?.time>0?(u.coffeeStatus.speedMult||1):1)*(u.runnerStatus?.time>0?(u.runnerStatus.speedMult||1):1)*(u.iceSlow?.time>0?(u.iceSlow.speedMult||1):1);
+  const speedMultiplier=(u.coffeeStatus?.time>0?(u.coffeeStatus.speedMult||1):1)*(u.runnerStatus?.time>0?(u.runnerStatus.speedMult||1):1)*(u.iceSlow?.time>0?(u.iceSlow.speedMult||1):1)*(chaosHas('heavySlow')?.62:1)*(chaosHas('superSpeed')?1.42:1)*(chaosHas('bouncyTroops')?1.16:1);
   const crowdFactor=unitCrowdingFactor(u);
   u.x+=dx/d*spec.speed*speedMultiplier*crowdFactor*dt;
   u.y+=dy/d*spec.speed*speedMultiplier*crowdFactor*dt;
@@ -4009,7 +4022,7 @@ function updateOpponentDeckReveal(dt){
  if(opponentDeckRevealLeft<=0){$('opponentDeckReveal').style.display='none';return false;}
  return true;
 }
-function modeDisplayName(mode){return ({ai:'YZ’ye Karşı',elixir20:'20 İksir',singleBridge:'Tek Köprü',threeTowers:'3 Normal Kule',online:'Online',boss:'Boss Savaşı'})[mode]||mode;}
+function modeDisplayName(mode){return ({ai:'YZ’ye Karşı',elixir20:'20 İksir',singleBridge:'Tek Köprü',threeTowers:'3 Normal Kule',online:'Online',boss:'Boss Savaşı',chaos:'KAOS'})[mode]||mode;}
 function advanceArenaForMatch(){
  if(!arenaThemes[savedArenaIndex]||arenaThemes[savedArenaIndex].level>currentPlayerLevel())savedArenaIndex=0;
  themeIndex=savedArenaIndex;
@@ -4040,13 +4053,13 @@ function startMatch(){
  if(gameMode==='boss'){aiHand=[];aiQueue=[];}
  wizardPlayCycles={p:0,e:0};
  units=[];arrows=[];projectiles=[];deployments=[];effects=[];poisonZones=[];mana=5;aiMana=5;matchTime=gameMode==='boss'?180:120;suddenDeath=false;
- advanceArenaForMatch();makeTowers();over=false;matchResult='';matchUsedCards=new Set();resetMatchStats();
+ advanceArenaForMatch();makeTowers();over=false;matchResult='';matchUsedCards=new Set();resetMatchStats();initChaosForMatch();
  if(gameMode==='boss'){const bs=specs.boss;units.push({k:'boss',team:'e',x:198,y:146,hp:bs.hp,max:bs.hp,dmg:bs.dmg,cd:.9,phase:0,frozen:0,attackAnim:0,attackDir:0,walk:0,deployFlash:.25,flying:false,bossSpecialCd:7});}
  aiTimer=gameMode==='boss'?999999:gameMode==='elixir20'?(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1:2.7;last=0;
  if(gameMode==='boss'){$('opponentDeckReveal').style.display='none';opponentDeckRevealLeft=0;$('bossHud').style.display='flex';$('matchStatsPanel').style.display='none';}else showOpponentDeckReveal(aiDeck);
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
  $('welcome').style.display='none';$('hint').textContent=(gameMode==='elixir20'?'💧 20 İKSİR MODU · Maksimum 20 iksir, dolum 2 kat hızlı. YZ: '+['Kolay','Normal','Zor'][level]+'. ':'')+'Kartları elinden arenaya sürükleyip bırak. Elinde 4 kart bulunur. Kuleleri yıkınca her biri 1 taç kazandırır. Kart bilgisi: bilgisayarda sağ tık, telefonda/tablette basılı tut.';
- $('msg').textContent=gameMode==='boss'?'🐉 Kadim Boss arenaya çıktı! Onu 3 dakika içinde yen.':'Savaş başladı! Üç kuleyi koru.';
+ $('msg').textContent=gameMode==='boss'?'🐉 Kadim Boss arenaya çıktı! Onu 3 dakika içinde yen.':gameMode==='chaos'?'🌪️ KAOS başladı! 20 olaylık keseden olaylar çekiliyor.':'Savaş başladı! Üç kuleyi koru.';
  $('hint').textContent=(gameMode==='boss'?'🐉 Boss %50 ve %20 canında güçlenir; özel saldırısı da hızlanır. ':'')+arenaDescription()+' · Kartları elinden arenaya sürükleyip bırak. Elinde 4 kart bulunur. '+(gameMode==='boss'?'Boss’u yenerek maçı kazan.':'Kuleleri yıkınca her biri 1 taç kazandırır.');
  $('again').textContent='↩ Menüye dön';$('matchStatsPanel').style.display='none';playSound('drop');renderHand();renderBattleEmotes();updateHud();startReplayRecording();
 }
@@ -4129,7 +4142,7 @@ function sandboxHasEnemies(){
 function updateSandbox(dt){
  if(!sandboxRunning||!sandboxHasEnemies())return;
  mana=10;aiMana=10;
- updateUnits(dt);updateDeployAndProjectiles(dt);updateCoffeeZones(dt);updateSpecialSpells(dt);updateTowers(dt);updateArrows(dt);
+ updateUnits(dt);updateDeployAndProjectiles(dt);updateCoffeeZones(dt);updateSpecialSpells(dt);updateTowers(dt*(chaosHas('towerOvercharge')?1.6:1));updateArrows(dt);
  poisonZones.forEach(z=>{z.life-=dt;z.tick-=dt;if(z.tick<=0){units.filter(u=>u.team!==z.team&&u.hp>0&&Math.hypot(u.x-z.x,u.y-z.y)<82).forEach(u=>applyDamage(u,18));z.tick=.7;}});
  poisonZones=poisonZones.filter(z=>z.life>0);
  graveyardZones.forEach(z=>{z.life-=dt;z.tick-=dt;if(z.tick<=0&&z.spawned<9){const a=Math.random()*Math.PI*2,r=12+Math.random()*48;spawn('skeleton',z.team,Math.max(12,Math.min(W-12,z.x+Math.cos(a)*r)),Math.max(30,Math.min(H-30,z.y+Math.sin(a)*r)),1);z.spawned++;z.tick=.56;}});
@@ -4137,6 +4150,116 @@ function updateSandbox(dt){
  effects.forEach(e=>{e.life-=dt;if(e.vx){e.x+=e.vx*dt;e.y+=e.vy*dt;}});
  effects=effects.filter(e=>e.life>0);
  updateHud();
+}
+const chaosEventDefs=[
+ {id:'elixirSurge',name:'İksir Çılgınlığı',icon:'⚡',description:'İki tarafın iksiri 2 kat hızlı dolar.',duration:17.5},
+ {id:'heavySlow',name:'Ağır Çekim',icon:'🐢',description:'Bütün birlikler yavaşlar.',duration:17.5},
+ {id:'superSpeed',name:'Süper Hız',icon:'🚀',description:'Bütün birlikler hızlanır.',duration:17.5},
+ {id:'cheapCards',name:'Ucuzluk',icon:'💰',description:'Kartların maliyeti 1 iksir azalır.',duration:17.5},
+ {id:'cardShuffle',name:'Kart Karmaşası',icon:'🔄',description:'İki tarafın elindeki kartlar yeniden karıştırılır.',duration:20},
+ {id:'powerBurst',name:'Güç Patlaması',icon:'💥',description:'Birliklerin verdiği hasar artar.',duration:20},
+ {id:'iceAge',name:'Buz Çağı',icon:'🧊',description:'Birlikler düzenli olarak yavaşlar.',duration:20},
+ {id:'totalChaos',name:'Tam Kaos',icon:'🎲',description:'Rastgele seçilen birkaç etki maç bitene kadar sürer.',duration:Infinity},
+ {id:'shieldStorm',name:'Kalkan Fırtınası',icon:'🛡️',description:'Her birlik ilk saldırıyı engelleyen kalkan kazanır.',duration:20},
+ {id:'healingRain',name:'Şifa Yağmuru',icon:'🌧️',description:'İki tarafın birlikleri düzenli olarak can kazanır.',duration:17.5},
+ {id:'gravity',name:'Yerçekimi Karmaşası',icon:'🌀',description:'Birlikler arenanın merkezine doğru çekilir.',duration:20},
+ {id:'denseFog',name:'Yoğun Sis',icon:'🌫️',description:'Arenanın üstüne yoğun sis çöker.',duration:20},
+ {id:'twinUnits',name:'İkiz Birlikler',icon:'👯',description:'Oynanan birlikler ikiz olarak çıkar.',duration:20},
+ {id:'flameArena',name:'Alev Arenası',icon:'🔥',description:'Arenada rastgele alev patlamaları olur.',duration:20},
+ {id:'frozenTime',name:'Donmuş Zaman',icon:'❄️',description:'İki tarafın birlikleri aralıklarla kısa süre donar.',duration:17.5},
+ {id:'towerOvercharge',name:'Kule Aşırı Yüklemesi',icon:'🏰',description:'İki tarafın kuleleri daha hızlı saldırır.',duration:20},
+ {id:'elixirTax',name:'İksir Vergisi',icon:'💸',description:'Kartların maliyeti 1 iksir artar.',duration:20},
+ {id:'bouncyTroops',name:'Zıplayan Birlikler',icon:'🎈',description:'Birlikler kısa sıçramalarla hareket eder.',duration:17.5},
+ {id:'laneShift',name:'Şerit Değişimi',icon:'🔀',description:'Birlikler aralıklarla başka koridora savrulur.',duration:20},
+ {id:'meteorShower',name:'Meteor Yağmuru',icon:'☄️',description:'Arenaya büyük meteorlar düşer.',duration:20}
+];
+let chaosBag=[],chaosActiveEvent=null,chaosEventRemaining=0,chaosRestRemaining=0,chaosPulseRemaining=2,chaosPermanentEffects=[],chaosAnnouncementTimer=0;
+function chaosHas(id){return gameMode==='chaos'&&(chaosActiveEvent===id||chaosPermanentEffects.includes(id));}
+function shuffleChaosArray(list){
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+ return list;
+}
+function showChaosAnnouncement(event,title,description){
+ const box=$('chaosAnnouncement');if(!box)return;
+ $('chaosAnnouncementTitle').textContent=title||((event.icon||'🌪️')+' '+event.name);
+ $('chaosAnnouncementText').textContent=description||event.description;
+ box.classList.add('show');clearTimeout(chaosAnnouncementTimer);
+ chaosAnnouncementTimer=setTimeout(()=>box.classList.remove('show'),2600);
+}
+function grantChaosShields(){
+ units.filter(u=>u.hp>0&&!specs[u.k]?.building).forEach(u=>u.chaosShield=1);
+}
+function startChaosEvent(id){
+ const event=chaosEventDefs.find(e=>e.id===id);if(!event)return;
+ chaosActiveEvent=id;chaosEventRemaining=event.duration;chaosPulseRemaining=2;
+ if(id==='cardShuffle'){
+  const player=shuffleChaosArray(playerDeck.slice()),enemy=shuffleChaosArray(aiDeck.slice());
+  playerHand=player.slice(0,4);playerQueue=player.slice(4);
+  aiHand=enemy.slice(0,4);aiQueue=enemy.slice(4);
+ }
+ if(id==='shieldStorm')grantChaosShields();
+ if(id==='totalChaos'){
+  const options=['elixirSurge','superSpeed','powerBurst','shieldStorm','healingRain','towerOvercharge','twinUnits','meteorShower'];
+  chaosPermanentEffects=shuffleChaosArray(options.slice()).slice(0,4);
+  grantChaosShields();
+  const names=chaosPermanentEffects.map(k=>chaosEventDefs.find(e=>e.id===k).name).join(' · ');
+  showChaosAnnouncement(event,'🎲 TAM KAOS','Maç bitene kadar: '+names);
+ }else showChaosAnnouncement(event);
+ $('msg').textContent='🌪️ KAOS OLAYI: '+event.name+' — '+event.description;
+ renderHand();
+}
+function initChaosForMatch(){
+ chaosBag=shuffleChaosArray(chaosEventDefs.map(e=>e.id));
+ chaosActiveEvent=null;chaosEventRemaining=0;chaosRestRemaining=0;chaosPulseRemaining=2;chaosPermanentEffects=[];
+ if(gameMode==='chaos')startChaosEvent(chaosBag.pop());
+}
+function applyChaosPulse(){
+ if(chaosHas('healingRain')){
+  units.filter(u=>u.hp>0&&!specs[u.k]?.building).forEach(u=>{u.hp=Math.min(u.max,u.hp+u.max*.035);effects.push({x:u.x,y:u.y,life:.25,spell:'heal'});});
+ }
+ if(chaosHas('iceAge')){
+  units.filter(u=>u.hp>0&&!u.flying&&!specs[u.k]?.building).forEach(u=>{u.iceSlow={time:2.7,speedMult:.68};});
+ }
+ if(chaosHas('frozenTime')){
+  units.filter(u=>u.hp>0&&!specs[u.k]?.building).forEach(u=>{u.frozen=Math.max(u.frozen||0,.8);});
+ }
+ if(chaosHas('flameArena')||chaosHas('meteorShower')){
+  const x=25+Math.random()*(W-50),y=75+Math.random()*(H-150),meteor=chaosHas('meteorShower');
+  const radius=meteor?58:43,unitHit=meteor?120:64,towerHit=meteor?95:42;
+  units.filter(u=>u.hp>0&&Math.hypot(u.x-x,u.y-y)<=radius).forEach(u=>applyDamage(u,unitHit,{k:meteor?'meteor':'flame',team:null},null));
+  towers.filter(t=>t.hp>0&&Math.hypot(t.x-x,t.y-y)<=radius*.8).forEach(t=>applyDamage(t,towerHit,{k:meteor?'meteor':'flame',team:null},null));
+  effects.push({x,y,life:meteor?.95:.7,spell:meteor?'rocketExplosion':'fire'});
+ }
+ if(chaosHas('laneShift')||chaosHas('bouncyTroops')){
+  units.filter(u=>u.hp>0&&!specs[u.k]?.building).forEach(u=>{
+   const oldX=u.x,side=Math.random()<.5?-1:1,shift=chaosHas('laneShift')?52:22;
+   u.x=Math.max(18,Math.min(W-18,u.x+side*shift));
+   if(chaosHas('laneShift'))u.y=Math.max(80,Math.min(H-80,u.y+(u.team==='p'?-18:18)));
+   effects.push({x:oldX,y:u.y,tx:u.x,ty:u.y-7,life:.3,spell:'jump'});
+  });
+ }
+}
+function updateChaosMode(dt){
+ if(gameMode!=='chaos'||over)return;
+ if(chaosActiveEvent==='totalChaos'){
+  chaosPulseRemaining-=dt;
+  if(chaosPulseRemaining<=0){applyChaosPulse();chaosPulseRemaining=3.2;}
+  return;
+ }
+ if(chaosActiveEvent){
+  chaosEventRemaining-=dt;chaosPulseRemaining-=dt;
+  if(chaosPulseRemaining<=0){applyChaosPulse();chaosPulseRemaining=3.2;}
+  if(chaosEventRemaining<=0){
+   const ended=chaosEventDefs.find(e=>e.id===chaosActiveEvent);
+   if(chaosActiveEvent==='shieldStorm')units.forEach(u=>{u.chaosShield=0;});
+   chaosActiveEvent=null;chaosRestRemaining=2;renderHand();
+   $('msg').textContent='😮‍💨 '+ended.name+' bitti. 2 saniye rahatlama!';
+  }
+  return;
+ }
+ if(chaosRestRemaining>0){chaosRestRemaining=Math.max(0,chaosRestRemaining-dt);return;}
+ if(chaosBag.length)startChaosEvent(chaosBag.pop());
+ else $('msg').textContent='🎲 20 olaylık kese bitti. Bu maçta yeni olay gelmeyecek.';
 }
 function update(dt){
  if(over)return;
@@ -4153,12 +4276,13 @@ function update(dt){
    else{finishMatch(winner,'Süre bitti.');return;}
   }else{finishMatch('draw','Uzatma da bitti.');return;}
  }
+ updateChaosMode(dt);
  const manaCapNow=currentManaCap(),elixirSpeed=currentElixirSpeedMultiplier();
  mana=Math.min(manaCapNow,mana+dt*(suddenDeath?.63:.42)*elixirSpeed);
  aiMana=Math.min(manaCapNow,aiMana+dt*(suddenDeath?.63:.42)*elixirSpeed);
  if(!onlineRole&&!hotseatMode&&gameMode!=='boss'){aiTimer-=dt;if(aiTimer<=0){aiPlay();aiTimer=(level===0?5.1:level===2?2.6:3.8)+Math.random()*1.1;}}
  const beforeP=livingTowers('p').length,beforeE=livingTowers('e').length;
- updateUnits(dt);updateDeployAndProjectiles(dt);updateCoffeeZones(dt);updateSpecialSpells(dt);updateTowers(dt);updateArrows(dt);
+ updateUnits(dt);updateDeployAndProjectiles(dt);updateCoffeeZones(dt);updateSpecialSpells(dt);updateTowers(dt*(chaosHas('towerOvercharge')?1.6:1));updateArrows(dt);
  poisonZones.forEach(z=>{
   z.life-=dt;z.tick-=dt;
   if(z.tick<=0){
@@ -4377,6 +4501,7 @@ function draw(){
  g.fillStyle=fieldLight;g.fillRect(0,0,W,H);
  for(let band=0;band<GRID_ROWS;band+=2){const yy=band*CELL;g.fillStyle=band%4===0?'rgba(255,255,255,.035)':'rgba(4,20,15,.025)';g.fillRect(0,yy,W,CELL*2);}
  g.restore();
+ if(gameMode==='chaos'&&chaosHas('denseFog')){g.save();g.fillStyle='rgba(226,232,240,.16)';g.fillRect(0,0,W,H);g.restore();}
  if(gameMode==='singleBridge'||themeIndex===3){
    const lavaLayer=g.createLinearGradient(0,310,0,390);
    lavaLayer.addColorStop(0,'#7f1d1d');lavaLayer.addColorStop(.25,'#ea580c');lavaLayer.addColorStop(.55,'#facc15');lavaLayer.addColorStop(.78,'#dc2626');lavaLayer.addColorStop(1,'#7f1d1d');
@@ -4769,7 +4894,7 @@ function updateHomeHeader(){const n=$('homePlayerName');if(n)n.textContent=profi
 updateHomeHeader();
 
 let gameMode='ai',elixir20DifficultyChosen=false,pendingModeStartAction=null;
-const modeDescriptions={ai:{icon:'🤖',title:'YZ’YE KARŞI',text:'Kayıtlı 8 kartlık destenle yapay zekâya karşı savaşırsın. Rakibin destesi her maçta yeniden oluşturulur.',note:'Normal iksir düzeni · 2 dakika + uzatma.'},online:{icon:'🌐',title:'ONLINE',text:'Kayıtlı destenle başka bir oyuncu aranır. Eşleşme bulununca mavi ve kırmızı takımlar karşılaşır.',note:'Online eşleşme için bağlantının açık olması gerekir.'},local:{icon:'👥',title:'2 KİŞİLİK',text:'Aynı cihazda iki kişi sırayla oynar. İki taraf da kayıtlı desteyi kullanır; ikinci oyuncunun adını girebilirsin.',note:'Bu modda kupa ve altın ödülleri verilmez.'},elixir20:{icon:'💧',title:'20 İKSİR',text:'İksir en fazla 20 olur ve normalden 2 kat hızlı dolar. Maçtan önce yapay zekâ zorluğunu seçersin.',note:'Galibiyet ödülü: Kolay +10 kupa/20 altın · Normal +30/100 · Zor +60/200.'},singleBridge:{icon:'🌋',title:'TEK KÖPRÜ',text:'Arenanın ortasında tek bir köprü bulunur. Nehir lavla kaplıdır; birlikler karşıya geçmek için orta köprüyü kullanır.',note:'Kayıtlı desten otomatik kullanılır.'},threeTowers:{icon:'🏰',title:'3 NORMAL KULE',text:'Ana Kule bulunmaz. Her iki takımın da sol, orta ve sağ tarafında üç normal kule vardır.',note:'Bu modda Küçük Prenses kule birliği devre dışıdır.'},boss:{icon:'🐉',title:'BOSS SAVAŞI',text:'5200 canlı Kadim Boss tek başına arenaya çıkar. Canı %50 olunca öfkelenir, %20 olunca ölümcül öfke aşamasına geçer; saldırıları güçlenir ve sıklaşır.',note:'3 dakika süre · YZ destesi yok · Kupa değişmez; galibiyet altın kazandırır.'}};
+const modeDescriptions={ai:{icon:'🤖',title:'YZ’YE KARŞI',text:'Kayıtlı 8 kartlık destenle yapay zekâya karşı savaşırsın. Rakibin destesi her maçta yeniden oluşturulur.',note:'Normal iksir düzeni · 2 dakika + uzatma.'},online:{icon:'🌐',title:'ONLINE',text:'Kayıtlı destenle başka bir oyuncu aranır. Eşleşme bulununca mavi ve kırmızı takımlar karşılaşır.',note:'Online eşleşme için bağlantının açık olması gerekir.'},local:{icon:'👥',title:'2 KİŞİLİK',text:'Aynı cihazda iki kişi sırayla oynar. İki taraf da kayıtlı desteyi kullanır; ikinci oyuncunun adını girebilirsin.',note:'Bu modda kupa ve altın ödülleri verilmez.'},elixir20:{icon:'💧',title:'20 İKSİR',text:'İksir en fazla 20 olur ve normalden 2 kat hızlı dolar. Maçtan önce yapay zekâ zorluğunu seçersin.',note:'Galibiyet ödülü: Kolay +10 kupa/20 altın · Normal +30/100 · Zor +60/200.'},singleBridge:{icon:'🌋',title:'TEK KÖPRÜ',text:'Arenanın ortasında tek bir köprü bulunur. Nehir lavla kaplıdır; birlikler karşıya geçmek için orta köprüyü kullanır.',note:'Kayıtlı desten otomatik kullanılır.'},threeTowers:{icon:'🏰',title:'3 NORMAL KULE',text:'Ana Kule bulunmaz. Her iki takımın da sol, orta ve sağ tarafında üç normal kule vardır.',note:'Bu modda Küçük Prenses kule birliği devre dışıdır.'},boss:{icon:'🐉',title:'BOSS SAVAŞI',text:'5200 canlı Kadim Boss tek başına arenaya çıkar. Canı %50 olunca öfkelenir, %20 olunca ölümcül öfke aşamasına geçer; saldırıları güçlenir ve sıklaşır.',note:'3 dakika süre · YZ destesi yok · Kupa değişmez; galibiyet altın kazandırır.'},chaos:{icon:'🌪️',title:'KAOS MODU',text:'20 farklı sürpriz olaylık bir keseden olaylar çekilir. Aynı olay bu maçta ikinci kez gelmez ve her olay iki tarafı da etkiler.',note:'İlk olay hemen başlar. Geçici olaylar 17,5 veya 20 saniye sürer; aralarında 2 saniye rahatlama olur. Tam Kaos seçilirse etkileri maç bitene kadar sürer.'}};
 function showModeDescription(mode,action){const info=modeDescriptions[mode];if(!info)return;pendingModeStartAction=action;$('modeIntroIcon').textContent=info.icon;$('modeIntroTitle').textContent=info.title;$('modeIntroText').textContent=info.text;$('modeIntroNote').textContent=info.note;$('modeChoice').style.display='none';$('modeIntroPanel').style.display='block';$('welcome').style.display='flex';}
 let cardInputMode='drag',pendingInputAction='';
 function openCardInputChoice(action){
@@ -4786,7 +4911,7 @@ $('cardInputBack').onclick=()=>{const action=pendingInputAction;pendingInputActi
 function prepareAiMode(mode){closeOnlineSession();hotseatMode=false;$('app').classList.remove('hotseat-active');$('hotseatTopPanel').style.display='none';$('hotseatBottomLabel').style.display='none';localDuelFlow=false;$('hotseatControls').style.display='none';gameMode=mode;elixir20DifficultyChosen=false;sandboxMode=null;noTrophyMatch=false;customOpponentUnlocked=false;aiDeck=defaultAiDeck.slice();deckPickerTarget='player';pickedDeck=savedDeck.slice();opponentPickedDeck=[];$('playerName').value=profilePlayerName;openCardInputChoice('match');}
 function chooseCustomAiMode(mode){showModeDescription(mode==='singleBridge'?'singleBridge':'threeTowers',()=>prepareAiMode(mode));}
 function currentManaCap(){return gameMode==='elixir20'&&!hotseatMode&&!onlineRole?20:10;}
-function currentElixirSpeedMultiplier(){return gameMode==='elixir20'&&!hotseatMode&&!onlineRole?2:1;}
+function currentElixirSpeedMultiplier(){return (gameMode==='elixir20'&&!hotseatMode&&!onlineRole?2:1)*(chaosHas('elixirSurge')?2:1);}
 function chooseElixir20Difficulty(value){
  if(gameMode!=='elixir20'||!['easy','normal','hard'].includes(value))return;
  level=value==='easy'?0:value==='normal'?1:2;
@@ -4800,7 +4925,7 @@ const homeModeOptions={
  ai:{icon:'🤖',label:'YZ’ye Karşı'},boss:{icon:'🐉',label:'Boss Savaşı'},
  online:{icon:'🌐',label:'Online'},local:{icon:'👥',label:'2 Kişilik'},
  elixir20:{icon:'💧',label:'20 İksir'},singleBridge:{icon:'🌋',label:'Tek Köprü'},
- threeTowers:{icon:'🏰',label:'3 Normal Kule'}
+ threeTowers:{icon:'🏰',label:'3 Normal Kule'},chaos:{icon:'🌪️',label:'KAOS'}
 };
 try{const storedMode=localStorage.getItem('royalAISelectedMode');if(homeModeOptions[storedMode]){selectedHomeMode=storedMode;hasChosenHomeMode=true;}if(localStorage.getItem('royalAIHasChosenMode')==='1')hasChosenHomeMode=true;}catch(e){}
 function refreshHomeModeChoice(){
@@ -4816,7 +4941,7 @@ function refreshHomeModeChoice(){
  }
  $('homeSelectedModeIcon').textContent=option.icon;
  $('homeSelectedModeLabel').textContent=option.label;
- Object.entries({chooseAI:'ai',chooseBoss:'boss',chooseOnline:'online',chooseLocalDuel:'local',choose20Elixir:'elixir20',chooseSingleBridge:'singleBridge',chooseThreeTowers:'threeTowers'}).forEach(([id,mode])=>{
+ Object.entries({chooseAI:'ai',chooseBoss:'boss',chooseOnline:'online',chooseLocalDuel:'local',choose20Elixir:'elixir20',chooseSingleBridge:'singleBridge',chooseThreeTowers:'threeTowers',chooseChaos:'chaos'}).forEach(([id,mode])=>{
   const button=$(id);if(!button)return;
   button.classList.toggle('selected',mode===selectedHomeMode);
   button.setAttribute('aria-pressed',String(mode===selectedHomeMode));
@@ -4854,6 +4979,7 @@ function playSelectedHomeMode(){
  const mode=selectedHomeMode;
  if(mode==='ai'){showModeDescription('ai',()=>prepareAiMode('ai'));return;}
  if(mode==='boss'){showModeDescription('boss',()=>{prepareAiMode('boss');noTrophyMatch=true;});return;}
+ if(mode==='chaos'){showModeDescription('chaos',()=>prepareAiMode('chaos'));return;}
  if(mode==='singleBridge'||mode==='threeTowers'){showModeDescription(mode,()=>prepareAiMode(mode));return;}
  if(mode==='elixir20'){
   showModeDescription('elixir20',()=>{
@@ -4898,6 +5024,7 @@ $('chooseAI').onclick=()=>chooseHomeMode('ai');
 $('choose20Elixir').onclick=()=>chooseHomeMode('elixir20');
 $('chooseSingleBridge').onclick=()=>chooseHomeMode('singleBridge');
 $('chooseThreeTowers').onclick=()=>chooseHomeMode('threeTowers');
+$('chooseChaos').onclick=()=>chooseHomeMode('chaos');
 $('chooseBoss').onclick=()=>chooseHomeMode('boss');
 $('chooseLocalDuel').onclick=()=>chooseHomeMode('local');
 $('chooseOnline').onclick=()=>chooseHomeMode('online');
