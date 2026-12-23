@@ -1502,8 +1502,8 @@ const specs={
  ertugrul:{name:'ERTUĞRUL',icon:'🖕',cost:6,hp:316,dmg:270,range:26,speed:35,rate:.7,r:19,kind:'unit',deploy:3},
  boss:{name:'KADİM BOSS',icon:'🐉',cost:0,hp:5200,dmg:125,range:42,speed:18,rate:1.55,r:34,kind:'unit',deploy:.1},
  runner:{name:'Koşturucu',icon:'💨',cost:3,kind:'spell',range:33,duration:3,buffDuration:5},
- crystalTurtle:{name:'Kristal Kaplumbağa',icon:'🐢',cost:5,hp:900,dmg:58,range:27,speed:13,rate:1.7,r:24,kind:'unit',deploy:1.0},
- shadowTwins:{name:'Gölge İkizleri',icon:'🌑',cost:3,hp:135,dmg:34,range:23,speed:47,rate:.85,r:11,kind:'unit',count:2,deploy:.35},
+ crystalTurtle:{name:'Kristal Kaplumbağa',icon:'🐢',cost:5,hp:900,dmg:58,range:58,speed:13,rate:1.7,r:24,kind:'unit',deploy:1.0},
+ shadowTwins:{name:'Gölge İkizleri',icon:'🌑',cost:3,hp:135,dmg:34,range:46,speed:47,rate:.85,r:11,kind:'unit',count:2,deploy:.35},
  magnetSpell:{name:'Mıknatıs Büyüsü',icon:'🧲',cost:4,kind:'spell'},
  timeSpell:{name:'Zaman Büyüsü',icon:'⏳',cost:5,kind:'spell'},
  darkMirror:{name:'Karanlık Ayna',icon:'🌑🪞',cost:2,kind:'spell'},
@@ -1592,8 +1592,8 @@ const cardInfoNotes={
  runner:'3 iksirlik büyüdür. Yerde 3 saniye kalan ve çapı 3 kare olan alandaki dost birliklerin hareket hızını 5 saniyeliğine +%180 artırır.',
  crystalTurtle:'5 iksirlik dayanıklı birliktir. İlk menzilli saldırıyı kristal kabuğuyla tamamen engeller.',
  shadowTwins:'3 iksir karşılığında iki gölge savaşçı çıkar. Biri yok edilirse hayatta kalan ikiz 6 saniye boyunca daha hızlı hareket eder ve saldırır.',
- magnetSpell:'4 iksirlik büyüdür. Seçilen alandaki düşman birliklerini merkeze doğru çeker.',
- timeSpell:'5 iksirlik büyüdür. Seçilen alandaki düşman birliklerini 3,5 saniye boyunca %45 yavaşlatır.',
+ magnetSpell:'4 iksirlik destek büyüsüdür; doğrudan hasar vermez. Seçilen alandaki düşman birliklerini merkeze doğru çeker.',
+ timeSpell:'5 iksirlik destek büyüsüdür; doğrudan hasar vermez. Seçilen alandaki düşman birliklerini 3,5 saniye boyunca %45 yavaşlatır.',
  darkMirror:'2 iksirlik büyüdür. Rakibin oynadığı son kartı seçtiğin noktada kopyalar.'
 };
 function formatCardInfoNumber(value){return Number.isInteger(value)?String(value):String(Number(value.toFixed(1))).replace('.',',');}
@@ -1669,6 +1669,7 @@ let onlineRole=null,onlinePeer=null,onlineConn=null,onlineConnected=false,online
 let onlineFlow=false,onlineNameStep=false,onlineLocalDeck=[],onlineLocalName='',onlineQueueSearching=false,onlineQueueMatched=false,onlineQueueRetrying=false,onlineQueueSlot=0,onlineQueueTicket=0;
 let sandboxMode=null,sandboxRunning=false,sandboxSide='p',sandboxPlacementId=0,noTrophyMatch=false;
 let sandboxSoloDeck=[],sandboxFriendDeck=[],sandboxEnemyDeck=[];
+let sandboxLastCardByTeam={},sandboxLastCardSequence=0;
 let playerDeck=[],playerHand=[],playerQueue=[],selected='',lastPlayedCard='';
 const defaultAiDeck=['knight','archer','giant','miniPekka','fireball','arrows','skeleton','cannon'];
 let aiDeck=defaultAiDeck.slice();
@@ -2378,6 +2379,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'🛠️',title:'Deneme alanı yeni kart saldırı düzeltmesi',detail:'Kristal Kaplumbağa ve Gölge İkizleri artık birliklerin çarpışma mesafesine uygun menzilden saldırır. Kodla açılan Düzenleme alanında Karanlık Ayna rakip tarafın son kartını kopyalar. Mıknatıs ve Zaman büyüleri hasar değil, kontrol etkisi uygular.'},
  {icon:'🆕',title:'5 yeni kart ve açık açılma görevleri',detail:'Kristal Kaplumbağa (5 maç kazan), Gölge İkizleri (50 düşman birliği yok et), Mıknatıs Büyüsü (3 maçı üç kulen de ayaktayken kazan), Zaman Büyüsü (Zor yapay zekâyı 5 kez yen) ve Karanlık Ayna (10 maç kazan) eklendi. Karanlık Ayna rakibin son oynadığı kartı 2 iksirle kopyalar.'},
  {icon:'🌪️',title:'KAOS modu: 20 olaylık sürpriz savaş',detail:'İksir Çılgınlığı, Ağır Çekim, Süper Hız, Ucuzluk, Kart Karmaşası, Güç Patlaması, Buz Çağı, Tam Kaos, Kalkan Fırtınası, Şifa Yağmuru, Yerçekimi Karmaşası, Yoğun Sis, İkiz Birlikler, Alev Arenası, Donmuş Zaman, Kule Aşırı Yüklemesi, İksir Vergisi, Zıplayan Birlikler, Şerit Değişimi ve Meteor Yağmuru. Olaylar tekrarsız keseden gelir; geçici olaylar arasında 2 saniye ara vardır.'},
  {icon:'🧪',title:'Kart Deneme Alanı, zafer kutlamaları ve görev kilitleri',detail:'Kilitli kartlar dahil 8 kartla ödülsüz deneme maçı açıldı. Zaferlerde 5 farklı kutlama rastgele çıkar. Gizli kart görevleri yalnızca ipuçlarıyla, Evrimli Büyücü ve Kahraman Silahşör görevleri ise ilerleme sayacıyla görünür.'},
@@ -3120,6 +3122,15 @@ function applyDamage(target,amount,source=null,sourceTeam=null){
  if(target.kind&&before>0&&target.hp<=0){if(screenShakeEnabled)screenShakeUntil=performance.now()+320;playSound('tower');effects.push({x:target.x,y:target.y,life:1.1,spell:'towerfall',team:target.team});}
 }
 function getOpponentLastCard(team){
+ if(sandboxMode){
+  if(sandboxMode==='teams'){
+   const opponentTeam=team==='p'?'e':'p';
+   const entry=sandboxLastCardByTeam[opponentTeam];
+   return entry&&entry.card&&specs[entry.card]?entry.card:'';
+  }
+  const recent=Object.entries(sandboxLastCardByTeam).filter(([side,entry])=>side!==team&&entry&&entry.card&&specs[entry.card]).sort((a,b)=>b[1].sequence-a[1].sequence)[0];
+  return recent?recent[1].card:'';
+ }
  const key=team==='p'?aiLastPlayedCard:lastPlayedCard;
  return key&&key!=='mirror'&&key!=='darkMirror'&&specs[key]?key:'';
 }
@@ -3179,7 +3190,7 @@ function cast(k,x,y,team){
   if(!copiedKey){if(team==='p'&&$('msg'))$('msg').textContent='Kopyalanacak bir rakip kartı henüz yok.';return;}
   const copiedSpec=specs[copiedKey];effects.push({x,y,life:.85,spell:'darkMirror'});
   if(copiedSpec.kind==='spell')cast(copiedKey,x,y,team);
-  else{const deployY=team==='p'?Math.max(415,Math.min(670,y)):Math.max(34,Math.min(305,y));spawn(copiedKey,team,x,deployY);}
+  else{const deployY=sandboxMode?Math.max(24,Math.min(H-24,y)):team==='p'?Math.max(415,Math.min(670,y)):Math.max(34,Math.min(305,y));spawn(copiedKey,team,x,deployY);}
  }
 }
 
@@ -3226,7 +3237,10 @@ function placePlayerCard(x,y){
   x=Math.floor(x/CELL)*CELL+CELL/2;y=Math.floor(y/CELL)*CELL+CELL/2;
   if(s.kind==='spell')cast(sourceCard,x,y,team);
   else {if(sourceCard==='miniPekka')playMiniPekka();spawn(sourceCard,team,x,Math.max(24,Math.min(H-24,y)));}
-  if(chosen!=='mirror'&&chosen!=='darkMirror')lastPlayedCard=chosen;
+  if(chosen!=='mirror'&&chosen!=='darkMirror'){
+   lastPlayedCard=chosen;
+   sandboxLastCardByTeam[team]={card:chosen,sequence:++sandboxLastCardSequence};
+  }
   playSound('drop');renderSandboxHand();updateHud();return;
  }
  const cost=cardCost(chosen,'p');
@@ -3730,7 +3744,7 @@ function aiPlay(){
 
 function startSandbox(mode){
  hotseatMode=false;localDuelFlow=false;$('hotseatControls').style.display='none';
- sandboxMode=mode;sandboxRunning=false;sandboxSide='p';sandboxPlacementId=0;
+ sandboxMode=mode;sandboxRunning=false;sandboxSide='p';sandboxPlacementId=0;sandboxLastCardByTeam={};sandboxLastCardSequence=0;
  $('app').classList.add('match-active');$('seasonNews').style.display='none';
  playerDeck=(mode==='allEnemies'?sandboxSoloDeck:sandboxFriendDeck).slice();
  aiDeck=(mode==='teams'?sandboxEnemyDeck:[]).slice();
