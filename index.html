@@ -1502,14 +1502,19 @@ const specs={
  ertugrul:{name:'ERTUĞRUL',icon:'🖕',cost:6,hp:316,dmg:270,range:26,speed:35,rate:.7,r:19,kind:'unit',deploy:3},
  boss:{name:'KADİM BOSS',icon:'🐉',cost:0,hp:5200,dmg:125,range:42,speed:18,rate:1.55,r:34,kind:'unit',deploy:.1},
  runner:{name:'Koşturucu',icon:'💨',cost:3,kind:'spell',range:33,duration:3,buffDuration:5},
+ crystalTurtle:{name:'Kristal Kaplumbağa',icon:'🐢',cost:5,hp:900,dmg:58,range:27,speed:13,rate:1.7,r:24,kind:'unit',deploy:1.0},
+ shadowTwins:{name:'Gölge İkizleri',icon:'🌑',cost:3,hp:135,dmg:34,range:23,speed:47,rate:.85,r:11,kind:'unit',count:2,deploy:.35},
+ magnetSpell:{name:'Mıknatıs Büyüsü',icon:'🧲',cost:4,kind:'spell'},
+ timeSpell:{name:'Zaman Büyüsü',icon:'⏳',cost:5,kind:'spell'},
+ darkMirror:{name:'Karanlık Ayna',icon:'🌑🪞',cost:2,kind:'spell'},
 
 };
 const allCards=Object.keys(specs).filter(k=>!['armySkeleton','golemite','goblinBrawler','goblinBaby','boss'].includes(k));
 const sandboxCards=[...allCards];
 const cardRarityGroups={
  normal:['knight','archer','giant','fireball','arrows','skeleton','fireSpirit','iceSpirit','hogRider','cannon','zap','log','bowler','electroWizard'],
- anormal:['musketeer','witch','wizard','furnace','tesla','bananaTower','mortar','goblinCage','iceWizard','iceGolem','electroSpirit','fisherman','heal','poison','freeze','mirror','elixirPump','princess'],
- destansi:['miniPekka','megaKnight','pekka','magicArcher','royalGiant','golem','graveyard','lightning'],
+ anormal:['musketeer','witch','wizard','furnace','tesla','bananaTower','mortar','goblinCage','iceWizard','iceGolem','electroSpirit','fisherman','heal','poison','freeze','mirror','elixirPump','princess','crystalTurtle','shadowTwins','magnetSpell'],
+ destansi:['miniPekka','megaKnight','pekka','magicArcher','royalGiant','golem','graveyard','lightning','timeSpell','darkMirror'],
  durum:['ertugrul','cafe','kahveci','coffeeSpell','coffeeSpirit','runner','rocket']
 };
 const cardRarityNames={normal:'NORMAL',anormal:'ANORMAL',destansi:'DESTANSI',durum:'DÜRÜM'};
@@ -1584,7 +1589,12 @@ const cardInfoNotes={
  coffeeSpell:'5 iksirlik büyüdür. Yere bırakıldığı noktada 2 saniye boyunca Kafe ile aynı kahve etkisini 6 karelik alanda uygular; kahve etkisi birliklerde 5 saniye sürer.',
  coffeeSpirit:'1 iksirlik ruhtur. En yakın birliğe sıçrar; dostsa hız ve saldırı desteği verir, düşmansa yavaşlatır ve verdiği hasarı artırır. Dost birliğe sıçrayabilen ilk ruhtur.',
  ertugrul:'İksir bedeli her maçta 5, 6 veya 7 olarak eşit olasılıkla belirlenir. 316 canı vardır; Mini P.E.K.K.A’nın 105 hasarlı 3 vuruşunda 1 canı kalır, 4. vuruşunda yok olur. 270 hasarı Mini P.E.K.K.A’nın 360 canını tek vuruşta %75 azaltır. Hareket hızı düşürülmüştür; 0,7 saniyede bir vurur ve sahaya çıkması 3 saniye sürer. Düşman birliğine vurduğunda kendisi 2 kare geriye çekilir; düşman yerinden oynamaz. Kahve etkilerinden muaftır.',
- runner:'3 iksirlik büyüdür. Yerde 3 saniye kalan ve çapı 3 kare olan alandaki dost birliklerin hareket hızını 5 saniyeliğine +%180 artırır.'
+ runner:'3 iksirlik büyüdür. Yerde 3 saniye kalan ve çapı 3 kare olan alandaki dost birliklerin hareket hızını 5 saniyeliğine +%180 artırır.',
+ crystalTurtle:'5 iksirlik dayanıklı birliktir. İlk menzilli saldırıyı kristal kabuğuyla tamamen engeller.',
+ shadowTwins:'3 iksir karşılığında iki gölge savaşçı çıkar. Biri yok edilirse hayatta kalan ikiz 6 saniye boyunca daha hızlı hareket eder ve saldırır.',
+ magnetSpell:'4 iksirlik büyüdür. Seçilen alandaki düşman birliklerini merkeze doğru çeker.',
+ timeSpell:'5 iksirlik büyüdür. Seçilen alandaki düşman birliklerini 3,5 saniye boyunca %45 yavaşlatır.',
+ darkMirror:'2 iksirlik büyüdür. Rakibin oynadığı son kartı seçtiğin noktada kopyalar.'
 };
 function formatCardInfoNumber(value){return Number.isInteger(value)?String(value):String(Number(value.toFixed(1))).replace('.',',');}
 function showCardInfo(k){
@@ -1727,11 +1737,11 @@ let emojiFlowCallback=null,emoteBubbleTimer=null;
 
 let unlockedCards=[],cardCopies={};
 let trialMode=false,trialDeckSelection=[];
-const unlockProgress={wizardWins:0,musketeerWins:0,chaosWins:0,bossWins:0,hardDefenseWins:0,towerKills:0,winStreak:0,deckWins:{},secretUnlocked:[]};
+const unlockProgress={wizardWins:0,musketeerWins:0,chaosWins:0,bossWins:0,hardDefenseWins:0,towerKills:0,winStreak:0,deckWins:{},secretUnlocked:[],crystalWins:0,shadowKills:0,magnetSafeWins:0,timeHardWins:0,darkMirrorWins:0};
 try{
  const storedUnlockProgress=JSON.parse(localStorage.getItem('royalAIUnlockProgress')||'{}');
  if(storedUnlockProgress&&typeof storedUnlockProgress==='object'){
-  ['wizardWins','musketeerWins','chaosWins','bossWins','hardDefenseWins','towerKills','winStreak'].forEach(k=>unlockProgress[k]=Math.max(0,Number(storedUnlockProgress[k])||0));
+  ['wizardWins','musketeerWins','chaosWins','bossWins','hardDefenseWins','towerKills','winStreak','crystalWins','shadowKills','magnetSafeWins','timeHardWins','darkMirrorWins'].forEach(k=>unlockProgress[k]=Math.max(0,Number(storedUnlockProgress[k])||0));
   if(storedUnlockProgress.deckWins&&typeof storedUnlockProgress.deckWins==='object')unlockProgress.deckWins=storedUnlockProgress.deckWins;
   if(Array.isArray(storedUnlockProgress.secretUnlocked))unlockProgress.secretUnlocked=storedUnlockProgress.secretUnlocked.filter(k=>typeof k==='string');
  }
@@ -1743,6 +1753,13 @@ const secretCardQuests=[
  {id:'decks',card:'magicArcher',hint:'Birden fazla farklı desteyle ustalığını kanıtla.'},
  {id:'towers',card:'megaKnight',hint:'Rakip kulelerini yıkmaya devam et.'},
  {id:'streak',card:'iceGolem',hint:'Galibiyet serini bozmadan sürdür.'}
+];
+const newCardUnlockQuests=[
+ {card:'crystalTurtle',progressKey:'crystalWins',goal:5,detail:'5 maç kazan.'},
+ {card:'shadowTwins',progressKey:'shadowKills',goal:50,detail:'50 düşman birliği yok et.'},
+ {card:'magnetSpell',progressKey:'magnetSafeWins',goal:3,detail:'3 maçı kendi üç kulen de ayaktayken kazan.'},
+ {card:'timeSpell',progressKey:'timeHardWins',goal:5,detail:'Zor yapay zekâyı 5 kez yen.'},
+ {card:'darkMirror',progressKey:'darkMirrorWins',goal:10,detail:'10 maç kazan.'}
 ];
 function saveUnlockProgress(){try{localStorage.setItem('royalAIUnlockProgress',JSON.stringify(unlockProgress));}catch(e){}}
 function syncSecretCardOwnership(){
@@ -2024,8 +2041,12 @@ function renderMatchStats(){const panel=$('matchStatsPanel'),grid=$('matchStatsG
 function addMasteryWins(){matchUsedCards.forEach(cardKey=>{const stat=cardMastery[cardKey]&&typeof cardMastery[cardKey]==='object'?cardMastery[cardKey]:{uses:0,wins:0};stat.wins=(Number(stat.wins)||0)+1;cardMastery[cardKey]=stat;});}
 function updateUnlockQuests(result){
  if(trialMode||sandboxMode||hotseatMode||onlineRole)return;
- if(matchStats)unlockProgress.towerKills+=Math.max(0,Number(matchStats.towersDestroyed)||0);
+ if(matchStats){unlockProgress.towerKills+=Math.max(0,Number(matchStats.towersDestroyed)||0);unlockProgress.shadowKills+=Math.max(0,Number(matchStats.unitsDefeated)||0);}
  if(result==='win'){
+  unlockProgress.crystalWins++;
+  unlockProgress.darkMirrorWins++;
+  if(livingTowers('p').length===3)unlockProgress.magnetSafeWins++;
+  if(gameMode==='ai'&&level===2)unlockProgress.timeHardWins++;
   if(matchUsedCards.has('wizard')&&unlockProgress.wizardWins<5)unlockProgress.wizardWins++;
   if(matchUsedCards.has('musketeer')&&unlockProgress.musketeerWins<5)unlockProgress.musketeerWins++;
   if(gameMode==='chaos')unlockProgress.chaosWins++;
@@ -2039,7 +2060,10 @@ function updateUnlockQuests(result){
  const ready={chaos:unlockProgress.chaosWins>=10,boss:unlockProgress.bossWins>=5,defense:unlockProgress.hardDefenseWins>=1,decks:differentDecks>=3,towers:unlockProgress.towerKills>=100,streak:unlockProgress.winStreak>=5};
  const unlockedNow=[];
  secretCardQuests.forEach(q=>{if(ready[q.id]&&!unlockProgress.secretUnlocked.includes(q.card)&&grantSecretCard(q.card))unlockedNow.push(specs[q.card].name);});
+ const newUnlockedNow=[];
+ newCardUnlockQuests.forEach(q=>{const progress=Number(unlockProgress[q.progressKey])||0;if(progress>=q.goal&&!unlockProgress.secretUnlocked.includes(q.card)){if(grantSecretCard(q.card))newUnlockedNow.push(specs[q.card].name);}});
  if(unlockedNow.length&&$('msg'))$('msg').textContent+=' · 🔓 Gizli kart açıldı: '+unlockedNow.join(', ');
+ if(newUnlockedNow.length&&$('msg'))$('msg').textContent+=' · 🆕 Yeni kart açıldı: '+newUnlockedNow.join(', ');
  if(unlockProgress.wizardWins===5&&$('msg'))$('msg').textContent+=' · 🧬 Evrimli Büyücü açıldı!';
  if(unlockProgress.musketeerWins===5&&$('msg'))$('msg').textContent+=' · 👑 Kahraman Silahşör açıldı!';
  saveUnlockProgress();
@@ -2065,6 +2089,17 @@ function renderUnlockProgressPanel(){
   const hint=document.createElement('p');hint.textContent=done?'Bu kart koleksiyonuna eklendi.':q.hint;
   const status=document.createElement('small');status.textContent=done?'✅ AÇILDI':'GİZEMLİ GÖREV';
   row.append(title,hint,status);secret.appendChild(row);
+ });
+ newCardUnlockQuests.forEach(q=>{
+  const done=unlockProgress.secretUnlocked.includes(q.card)||unlockedCards.includes(q.card);
+  const progress=Math.min(q.goal,Math.max(0,Number(unlockProgress[q.progressKey])||0));
+  const row=document.createElement('div');row.className='unlock-quest-row'+(done?' unlock-complete':'');
+  const title=document.createElement('strong');title.textContent=specs[q.card].icon+' '+specs[q.card].name;
+  const detail=document.createElement('p');detail.textContent=q.detail;
+  const status=document.createElement('small');status.textContent=done?'✅ AÇILDI':'İLERLEME: '+progress+'/'+q.goal;
+  const track=document.createElement('div');track.className='unlock-progress-track';
+  const fill=document.createElement('div');fill.className='unlock-progress-fill';fill.style.width=(done?100:progress/q.goal*100)+'%';track.appendChild(fill);
+  row.append(title,detail,status,track);secret.appendChild(row);
  });
 }
 function openUnlockProgressPanel(){
@@ -2343,6 +2378,7 @@ function sendFriendChatMessage(){
 
 const ROYAL_NEWS_LIMIT=10;
 const royalNewsUpdates=[
+ {icon:'🆕',title:'5 yeni kart ve açık açılma görevleri',detail:'Kristal Kaplumbağa (5 maç kazan), Gölge İkizleri (50 düşman birliği yok et), Mıknatıs Büyüsü (3 maçı üç kulen de ayaktayken kazan), Zaman Büyüsü (Zor yapay zekâyı 5 kez yen) ve Karanlık Ayna (10 maç kazan) eklendi. Karanlık Ayna rakibin son oynadığı kartı 2 iksirle kopyalar.'},
  {icon:'🌪️',title:'KAOS modu: 20 olaylık sürpriz savaş',detail:'İksir Çılgınlığı, Ağır Çekim, Süper Hız, Ucuzluk, Kart Karmaşası, Güç Patlaması, Buz Çağı, Tam Kaos, Kalkan Fırtınası, Şifa Yağmuru, Yerçekimi Karmaşası, Yoğun Sis, İkiz Birlikler, Alev Arenası, Donmuş Zaman, Kule Aşırı Yüklemesi, İksir Vergisi, Zıplayan Birlikler, Şerit Değişimi ve Meteor Yağmuru. Olaylar tekrarsız keseden gelir; geçici olaylar arasında 2 saniye ara vardır.'},
  {icon:'🧪',title:'Kart Deneme Alanı, zafer kutlamaları ve görev kilitleri',detail:'Kilitli kartlar dahil 8 kartla ödülsüz deneme maçı açıldı. Zaferlerde 5 farklı kutlama rastgele çıkar. Gizli kart görevleri yalnızca ipuçlarıyla, Evrimli Büyücü ve Kahraman Silahşör görevleri ise ilerleme sayacıyla görünür.'},
  {icon:'🧙‍♂️',title:'Evrimli Büyücü ve Kahraman Silahşör yenilendi',detail:'Evrimli Büyücü mor-turuncu özel görünüm, kırılınca ilk saldırıyı tamamen engelleyen 1 canlık kalkan kazandı. Kahraman Silahşörün altın görünümü yenilendi; yeteneği 7 saniye sürer ve her 1 saniyede iki yana açılan V biçiminde mermi yollar. Kuduzlar kartı deste, koleksiyon ve yapay zekâ kart havuzundan kaldırıldı.'},
@@ -2964,21 +3000,22 @@ function cycleAI(k){
 function spawn(k,team,x,y,forcedCount){
  const actualKey=k;
  const s=specs[actualKey];if(!s)return;
- let count=forcedCount??(k==='skeleton'?3:1);if(chaosHas('twinUnits'))count*=2;const wait=s.deploy??.58;
+ let count=forcedCount??(s.count||(k==='skeleton'?3:1));if(chaosHas('twinUnits'))count*=2;const wait=s.deploy??.58;
+ const shadowTwinGroup=actualKey==='shadowTwins'?(Date.now()+Math.random()):null;
  const evolved=actualKey==='wizard'?(team==='e'||unlockProgress.wizardWins>=5?nextWizardIsEvolved(team):false):false;
  if(sandboxMode){
   for(let i=0;i<count;i++){
    const offset=(i-(count-1)/2)*16;
    const boost=team==='p'?1+((cardLevels[actualKey]||1)-1)*.08:1;
    const hp=s.hp*boost;
-   units.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:0,flying:!!s.flying,cageTimer:actualKey==='goblinCage'?20:null,released:false,evolved,evolutionShield:!!evolved,chaosShield:chaosHas('shieldStorm')?1:0,heroCooldown:0,heroShots:0,heroActiveTime:0,heroVolleyCd:0});
+   units.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,crystalShield:actualKey==='crystalTurtle',twinGroup:shadowTwinGroup,twinFrenzyTime:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:0,flying:!!s.flying,cageTimer:actualKey==='goblinCage'?20:null,released:false,evolved,evolutionShield:!!evolved,chaosShield:chaosHas('shieldStorm')?1:0,heroCooldown:0,heroShots:0,heroActiveTime:0,heroVolleyCd:0});
   }
   effects.push({x,y,life:.35,spell:'deploy',color:team==='p'?'#bfdbfe':'#fecaca'});
   return;
  }
  for(let i=0;i<count;i++){
   const offset=(i-(count-1)/2)*16;
-  deployments.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,wait:wait+i*.08,total:wait+i*.08,evolved});
+  deployments.push({k:actualKey,team,x:Math.max(12,Math.min(W-12,x+offset)),y,wait:wait+i*.08,total:wait+i*.08,evolved,crystalShield:actualKey==='crystalTurtle',twinGroup:shadowTwinGroup});
  }
  effects.push({x,y,life:.35,spell:'deploy',color:team==='p'?'#bfdbfe':'#fecaca'});
 }
@@ -2988,7 +3025,7 @@ function updateDeployments(dt){
   d.wait-=dt;
   if(d.wait<=0){
    const s=specs[d.k],boost=d.team==='p'?1+((cardLevels[d.k]||1)-1)*.08:1,hp=s.hp*boost;
-   units.push({k:d.k,team:d.team,x:d.x,y:d.y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:.28,flying:!!s.flying,cageTimer:d.k==='goblinCage'?20:null,released:false,evolved:!!d.evolved,evolutionShield:!!d.evolved,chaosShield:chaosHas('shieldStorm')?1:0,heroCooldown:0,heroShots:0,heroActiveTime:0,heroVolleyCd:0});
+   units.push({k:d.k,team:d.team,x:d.x,y:d.y,hp,max:hp,dmg:s.dmg*boost,cd:.12,phase:Math.random()*6,summonCd:5.5,furnaceCd:1.8,frozen:0,crystalShield:d.crystalShield,twinGroup:d.twinGroup,twinFrenzyTime:0,jumpCd:1.2,jump:null,jumpArc:0,dashCd:.7,dash:null,dashArc:0,attackAnim:0,attackDir:0,walk:0,deployFlash:.28,flying:!!s.flying,cageTimer:d.k==='goblinCage'?20:null,released:false,evolved:!!d.evolved,evolutionShield:!!d.evolved,chaosShield:chaosHas('shieldStorm')?1:0,heroCooldown:0,heroShots:0,heroActiveTime:0,heroVolleyCd:0});
    effects.push({x:d.x,y:d.y,life:.28,spell:'spawn'});playSound('spawn');
   }else keep.push(d);
  }
@@ -3024,6 +3061,8 @@ function releaseGoblinCage(cage){
 function applyDamage(target,amount,source=null,sourceTeam=null){
  if(!target||amount<=0)return;
  if(target.chaosShield){target.chaosShield=0;effects.push({x:target.x,y:target.y,life:.55,spell:'wizardShieldBreak'});return;}
+ const attackerKey=source?.k||source?.kind||null;
+ if(target.k==='crystalTurtle'&&target.crystalShield&&attackerKey&&specs[attackerKey]?.ranged){target.crystalShield=false;effects.push({x:target.x,y:target.y,life:.65,spell:'crystalShieldBreak'});return;}
  if(target.k==='wizard'&&target.evolved&&target.evolutionShield){
   target.evolutionShield=false;
   effects.push({x:target.x,y:target.y,life:.72,spell:'wizardShieldBreak'});
@@ -3067,6 +3106,10 @@ function applyDamage(target,amount,source=null,sourceTeam=null){
   if(before>0&&target.hp<=0){if(target.kind)matchStats.towersDestroyed++;else matchStats.unitsDefeated++;}
  }
  if(before>0&&target.hp<=0){
+  if(target.k==='shadowTwins'&&target.twinGroup){
+   const survivingTwin=units.find(u=>u!==target&&u.k==='shadowTwins'&&u.twinGroup===target.twinGroup&&u.hp>0);
+   if(survivingTwin){survivingTwin.twinFrenzyTime=6;effects.push({x:survivingTwin.x,y:survivingTwin.y,life:.65,spell:'twinFrenzy'});}
+  }
   if(target.k==='iceGolem'){
    units.filter(u=>u.team!==target.team&&u.hp>0&&!specs[u.k].building&&Math.hypot(u.x-target.x,u.y-target.y)<=78).forEach(u=>{u.iceSlow={time:2,speedMult:.9};});
    effects.push({x:target.x,y:target.y,life:.8,spell:'iceGolemBurst'});
@@ -3075,6 +3118,10 @@ function applyDamage(target,amount,source=null,sourceTeam=null){
   if(target.k==='goblinCage')releaseGoblinCage(target);
  }
  if(target.kind&&before>0&&target.hp<=0){if(screenShakeEnabled)screenShakeUntil=performance.now()+320;playSound('tower');effects.push({x:target.x,y:target.y,life:1.1,spell:'towerfall',team:target.team});}
+}
+function getOpponentLastCard(team){
+ const key=team==='p'?aiLastPlayedCard:lastPlayedCard;
+ return key&&key!=='mirror'&&key!=='darkMirror'&&specs[key]?key:'';
 }
 function cast(k,x,y,team){
  playSound('spell');
@@ -3118,6 +3165,21 @@ function cast(k,x,y,team){
  }else if(k==='runner'){
   runnerZones.push({x,y,team,life:specs.runner.duration,tick:0});
   effects.push({x,y,life:.7,spell:'runnerBurst'});
+ }else if(k==='magnetSpell'){
+  effects.push({x,y,life:.85,spell:'magnet'});
+  units.filter(u=>u.team!==team&&u.hp>0&&!specs[u.k].building&&Math.hypot(u.x-x,u.y-y)<=145).forEach(u=>{
+   const dx=x-u.x,dy=y-u.y,d=Math.max(1,Math.hypot(dx,dy)),pull=Math.min(58,Math.max(0,d-18));
+   u.x=Math.max(12,Math.min(W-12,u.x+dx/d*pull));u.y=Math.max(24,Math.min(H-24,u.y+dy/d*pull));
+  });
+ }else if(k==='timeSpell'){
+  effects.push({x,y,life:1.1,spell:'time'});
+  units.filter(u=>u.team!==team&&u.hp>0&&!specs[u.k].building&&Math.hypot(u.x-x,u.y-y)<=120).forEach(u=>{u.iceSlow={time:3.5,speedMult:.55};});
+ }else if(k==='darkMirror'){
+  const copiedKey=getOpponentLastCard(team);
+  if(!copiedKey){if(team==='p'&&$('msg'))$('msg').textContent='Kopyalanacak bir rakip kartı henüz yok.';return;}
+  const copiedSpec=specs[copiedKey];effects.push({x,y,life:.85,spell:'darkMirror'});
+  if(copiedSpec.kind==='spell')cast(copiedKey,x,y,team);
+  else{const deployY=team==='p'?Math.max(415,Math.min(670,y)):Math.max(34,Math.min(305,y));spawn(copiedKey,team,x,deployY);}
  }
 }
 
@@ -3132,6 +3194,7 @@ function placePlayerCard(x,y){
   const localChosen=team==='p'?hotseatSelectedP:hotseatSelectedE;
   const hand=team==='p'?playerHand:aiHand;
   const previous=team==='p'?lastPlayedCard:aiLastPlayedCard;
+  if(localChosen==='darkMirror'&&!getOpponentLastCard(team)){$('msg').textContent='Karanlık Ayna için rakibin önce bir kart oynamalı.';return;}
   const sourceCard=localChosen==='mirror'?previous:localChosen;
   if(!localChosen||!hand.includes(localChosen)||!sourceCard){$('msg').textContent='Önce kendi tarafındaki elinden bir kart seç.';return;}
   const spec=specs[sourceCard],cost=cardCost(localChosen,team),available=team==='p'?mana:aiMana;
@@ -3140,7 +3203,7 @@ function placePlayerCard(x,y){
   if(team==='p')mana-=cost;else aiMana-=cost;
   if(spec.kind==='spell')cast(sourceCard,x,y,team);
   else{if(sourceCard==='miniPekka')playMiniPekka();spawn(sourceCard,team,x,y);}
-  if(localChosen!=='mirror'){if(team==='p')lastPlayedCard=localChosen;else aiLastPlayedCard=localChosen;}
+  if(localChosen!=='mirror'&&localChosen!=='darkMirror'){if(team==='p')lastPlayedCard=localChosen;else aiLastPlayedCard=localChosen;}
   playSound('drop');
   if(team==='p'){cyclePlayer(localChosen);hotseatSelectedP='';}
   else{cycleAI(localChosen);hotseatSelectedE='';}
@@ -3149,6 +3212,7 @@ function placePlayerCard(x,y){
  const sourceCard=chosen==='mirror'?(onlineRole==='guest'?aiLastPlayedCard:lastPlayedCard):chosen;
  if(!sourceCard){$('msg').textContent='Aynayı kullanmak için önce başka bir kart oyna.';return}
  const s=specs[sourceCard];
+ if(chosen==='darkMirror'&&!onlineRole&&!getOpponentLastCard('p')){$('msg').textContent='Karanlık Ayna için rakibin önce bir kart oynamalı.';return;}
  if(onlineRole==='guest'&&onlineStarted){
   if(!aiHand.includes(chosen)||!onlineConnected)return;
   const cost=cardCost(chosen,'e');if(!Number.isFinite(cost)||aiMana<cost)return;
@@ -3162,7 +3226,7 @@ function placePlayerCard(x,y){
   x=Math.floor(x/CELL)*CELL+CELL/2;y=Math.floor(y/CELL)*CELL+CELL/2;
   if(s.kind==='spell')cast(sourceCard,x,y,team);
   else {if(sourceCard==='miniPekka')playMiniPekka();spawn(sourceCard,team,x,Math.max(24,Math.min(H-24,y)));}
-  if(chosen!=='mirror')lastPlayedCard=chosen;
+  if(chosen!=='mirror'&&chosen!=='darkMirror')lastPlayedCard=chosen;
   playSound('drop');renderSandboxHand();updateHud();return;
  }
  const cost=cardCost(chosen,'p');
@@ -3180,7 +3244,7 @@ function placePlayerCard(x,y){
  if(s.kind==='spell')cast(sourceCard,x,y,'p');
  else {if(sourceCard==='miniPekka')playMiniPekka();spawn(sourceCard,'p',x,inEnemyTerritory?Math.max(30,Math.min(305,y)):Math.max(415,Math.min(670,y)));}
  const used=chosen;
- if(chosen!=='mirror')lastPlayedCard=chosen;
+ if(chosen!=='mirror'&&chosen!=='darkMirror')lastPlayedCard=chosen;
  playSound('drop');
  cyclePlayer(used);
  recordProgress('cards',1);recordCardUse(used);
@@ -3257,6 +3321,7 @@ function attackCooldown(team,x,y,base,unit){
  let rate=base;
  for(const aura of units){if(aura.k!=='bananaTower'||aura.hp<=0)continue;if(Math.hypot(x-aura.x,y-aura.y)<=specs.bananaTower.range)rate*=team===aura.team?(1/1.5):1.15;}
  if(unit?.coffeeStatus?.time>0)rate/=unit.coffeeStatus.attackSpeed||1;
+ if(unit?.twinFrenzyTime>0)rate/=1.25;
  return rate;
 }
 function unitCrowdingFactor(unit){
@@ -3305,7 +3370,7 @@ function moveUnit(u,targetInfo,dt){
   if(chaosHas('gravity'))dest.x=198+(dest.x-198)*.35;
   const dx=dest.x-u.x,dy=dest.y-u.y,d=Math.max(1,Math.hypot(dx,dy));
   const spec=specs[u.k];
-  const speedMultiplier=(u.coffeeStatus?.time>0?(u.coffeeStatus.speedMult||1):1)*(u.runnerStatus?.time>0?(u.runnerStatus.speedMult||1):1)*(u.iceSlow?.time>0?(u.iceSlow.speedMult||1):1)*(chaosHas('heavySlow')?.62:1)*(chaosHas('superSpeed')?1.42:1)*(chaosHas('bouncyTroops')?1.16:1);
+  const speedMultiplier=(u.coffeeStatus?.time>0?(u.coffeeStatus.speedMult||1):1)*(u.runnerStatus?.time>0?(u.runnerStatus.speedMult||1):1)*(u.iceSlow?.time>0?(u.iceSlow.speedMult||1):1)*(u.twinFrenzyTime>0?1.5:1)*(chaosHas('heavySlow')?.62:1)*(chaosHas('superSpeed')?1.42:1)*(chaosHas('bouncyTroops')?1.16:1);
   const crowdFactor=unitCrowdingFactor(u);
   u.x+=dx/d*spec.speed*speedMultiplier*crowdFactor*dt;
   u.y+=dy/d*spec.speed*speedMultiplier*crowdFactor*dt;
@@ -3330,6 +3395,7 @@ function updateUnits(dt){
   if(themeIndex===3&&!u.flying&&u.y>310&&u.y<395){u.arenaHeatCd=(u.arenaHeatCd||0)-dt;if(u.arenaHeatCd<=0){applyDamage(u,6);effects.push({x:u.x,y:u.y,life:.28,spell:'fire'});u.arenaHeatCd=.9;}}
   if(u.coffeeStatus){u.coffeeStatus.time-=dt;if(u.coffeeStatus.time<=0)u.coffeeStatus=null;}
   if(u.runnerStatus){u.runnerStatus.time-=dt;if(u.runnerStatus.time<=0)u.runnerStatus=null;}
+  if(u.twinFrenzyTime>0)u.twinFrenzyTime=Math.max(0,u.twinFrenzyTime-dt);
   if(u.iceSlow){u.iceSlow.time-=dt;if(u.iceSlow.time<=0)u.iceSlow=null;}
   if(u.k==='musketeer'){
    u.heroCooldown=Math.max(0,(u.heroCooldown||0)-dt);
@@ -3615,7 +3681,7 @@ function updateArrows(dt){
  arrows=keep;
 }
 function aiPlay(){
- const choices=aiHand.filter(k=>cardCost(k,'e')<=aiMana);if(!choices.length)return;
+ const choices=aiHand.filter(k=>cardCost(k,'e')<=aiMana&&(k!=='darkMirror'||!!lastPlayedCard));if(!choices.length)return;
  const playerUnits=units.filter(u=>u.team==='p'&&u.hp>0);
  const aiUnits=units.filter(u=>u.team==='e'&&u.hp>0);
  const hurtAlly=aiUnits.filter(u=>u.hp/u.max<.72).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
@@ -3635,6 +3701,9 @@ function aiPlay(){
   if(k==='freeze'&&threatened.length)score+=2.7;
   if(k==='megaKnight'&&threatened.length>=2)score+=2.3;
   if(k==='coffeeSpell'&&playerUnits.length)score+=2.6;
+  if(k==='magnetSpell'&&playerUnits.length>=2)score+=3.0;
+  if(k==='timeSpell'&&threatened.length>=2)score+=3.0;
+  if(k==='darkMirror'&&lastPlayedCard)score+=2.6;
   if(k==='runner'&&aiUnits.length)score+=2.4;
   if(k==='cafe'&&aiUnits.length>=1)score+=1.8;
   if(k==='kahveci'&&playerUnits.length)score+=1.4;
@@ -3646,7 +3715,7 @@ function aiPlay(){
  const k=level===0?choices[Math.floor(Math.random()*choices.length)]:scores[0].k;
  aiMana=Math.max(0,aiMana-cardCost(k,'e'));
  if(specs[k].kind==='spell'){
-  if(['fireball','lightning','poison','freeze','arrows','graveyard','log','zap','rocket','coffeeSpell'].includes(k))cast(k,center.x,center.y,'e');
+  if(['fireball','lightning','poison','freeze','arrows','graveyard','log','zap','rocket','coffeeSpell','magnetSpell','timeSpell','darkMirror'].includes(k))cast(k,center.x,center.y,'e');
   else if(k==='runner'){const ally=aiUnits[0];cast(k,ally?ally.x:laneXs[1],ally?ally.y:520,'e');}
   else if(k==='heal'&&hurtAlly)cast(k,hurtAlly.x,hurtAlly.y,'e');
  }else{
@@ -3655,7 +3724,7 @@ function aiPlay(){
   else{const weak=livingTowers('p').slice().sort((a,b)=>a.hp-b.hp)[0];if(weak)lane=weak.lane;}
   spawn(k,'e',laneXs[lane],Math.random()*75+130);
  }
- aiLastPlayedCard=k;
+ if(k!=='mirror'&&k!=='darkMirror')aiLastPlayedCard=k;
  cycleAI(k);
 }
 
@@ -4471,6 +4540,8 @@ function drawUnit(u){
  if(u.coffeeStatus?.time>0||u.runnerStatus?.time>0){g.font='11px Arial';g.textAlign='center';g.fillText(u.coffeeStatus?.time>0?'☕':'💨',u.x+17,u.y-s.r-13);}
  g.fillStyle='#0f172a';g.fillRect(u.x-17,u.y-s.r-12,34,4);
  g.fillStyle=p?'#93c5fd':'#fca5a5';g.fillRect(u.x-17,u.y-s.r-12,34*Math.max(0,u.hp/u.max),4);
+ if(u.k==='crystalTurtle'&&u.crystalShield){g.save();g.strokeStyle='#a5f3fc';g.lineWidth=4;g.shadowColor='#67e8f9';g.shadowBlur=13;g.beginPath();g.arc(u.x,u.y,s.r+13,0,Math.PI*2);g.stroke();g.fillStyle='#cffafe';g.font='bold 12px Arial';g.textAlign='center';g.fillText('💎',u.x+s.r+8,u.y-s.r-10);g.restore();}
+ if(u.k==='shadowTwins'&&u.twinFrenzyTime>0){g.save();g.strokeStyle='#c084fc';g.lineWidth=3;g.shadowColor='#a855f7';g.shadowBlur=10;g.beginPath();g.arc(u.x,u.y,s.r+10,0,Math.PI*2);g.stroke();g.restore();}
  if(u.evolved){g.save();g.strokeStyle='#fb923c';g.lineWidth=3;g.shadowColor='#c084fc';g.shadowBlur=12;g.beginPath();g.arc(u.x,u.y,s.r+10,0,Math.PI*2);g.stroke();g.strokeStyle='#c084fc';g.lineWidth=2;g.beginPath();g.arc(u.x,u.y,s.r+14,0,Math.PI*2);g.stroke();g.fillStyle='#ffedd5';g.font='bold 9px Arial';g.textAlign='center';g.fillText('EVRİM',u.x,u.y-s.r-30);g.restore();}
  if(u.k==='wizard'&&u.evolved&&u.evolutionShield){g.save();g.globalAlpha=.2;g.fillStyle='#67e8f9';g.beginPath();g.arc(u.x,u.y,s.r+15,0,Math.PI*2);g.fill();g.globalAlpha=1;g.strokeStyle='#a5f3fc';g.lineWidth=3;g.shadowColor='#67e8f9';g.shadowBlur=13;g.beginPath();g.arc(u.x,u.y,s.r+15,0,Math.PI*2);g.stroke();g.fillStyle='#e0f2fe';g.font='bold 15px Arial';g.textAlign='center';g.fillText('🛡️',u.x+17,u.y-s.r-17);g.fillStyle='#cffafe';g.font='bold 8px Arial';g.fillText('1 CAN KALKAN',u.x,u.y+s.r+23);g.restore();}
  if(u.k==='musketeer'){g.save();g.fillStyle='#fde68a';g.font='bold 9px Arial';g.textAlign='center';g.fillText('👑 KAHRAMAN',u.x,u.y-s.r-23);if((u.heroActiveTime||0)>0){g.fillStyle='#fef08a';g.fillText('✨ V ATIŞI '+u.heroActiveTime.toFixed(1)+' sn',u.x,u.y-s.r-34);}g.restore();}
@@ -4567,6 +4638,11 @@ function draw(){
   g.globalAlpha=Math.max(0,e.life/.75);
   if(e.spell==='fire'){g.fillStyle='#fb923c';g.beginPath();g.arc(e.x,e.y,76*(1-e.life/.75)+10,0,Math.PI*2);g.fill()}
   else if(e.spell==='heal'){g.strokeStyle='#4ade80';g.lineWidth=7;g.beginPath();g.arc(e.x,e.y,58*(1-e.life/.75)+8,0,Math.PI*2);g.stroke()}
+  else if(e.spell==='magnet'){const q=1-e.life/.85;g.strokeStyle='#c084fc';g.lineWidth=5;g.beginPath();g.arc(e.x,e.y,18+q*112,0,Math.PI*2);g.stroke();g.fillStyle='#e9d5ff';g.font='bold 25px Arial';g.textAlign='center';g.fillText('🧲',e.x,e.y-6)}
+  else if(e.spell==='time'){const q=1-e.life/1.1;g.strokeStyle='#67e8f9';g.lineWidth=5;g.beginPath();g.arc(e.x,e.y,28+q*92,0,Math.PI*2);g.stroke();g.fillStyle='#cffafe';g.font='bold 23px Arial';g.textAlign='center';g.fillText('⏳',e.x,e.y-5)}
+  else if(e.spell==='darkMirror'){g.strokeStyle='#c4b5fd';g.lineWidth=5;g.beginPath();g.arc(e.x,e.y,18+(1-e.life/.85)*35,0,Math.PI*2);g.stroke();g.fillStyle='#f5d0fe';g.font='bold 24px Arial';g.textAlign='center';g.fillText('🪞',e.x,e.y)}
+  else if(e.spell==='crystalShieldBreak'){g.strokeStyle='#a5f3fc';g.lineWidth=5;g.beginPath();g.arc(e.x,e.y,12+(1-e.life/.65)*34,0,Math.PI*2);g.stroke();g.fillStyle='#cffafe';g.font='22px Arial';g.textAlign='center';g.fillText('💎',e.x,e.y)}
+  else if(e.spell==='twinFrenzy'){g.strokeStyle='#c084fc';g.lineWidth=4;g.beginPath();g.arc(e.x,e.y,18+(1-e.life/.65)*22,0,Math.PI*2);g.stroke();g.fillStyle='#e9d5ff';g.font='18px Arial';g.textAlign='center';g.fillText('⚡',e.x,e.y-18)}
   else if(e.spell==='lightning'){g.strokeStyle='#fef08a';g.lineWidth=5;g.beginPath();g.moveTo(e.x-18,e.y-34);g.lineTo(e.x+4,e.y-8);g.lineTo(e.x-8,e.y+5);g.lineTo(e.x+17,e.y+34);g.stroke()}
   else if(e.spell==='zap'){const q=1-e.life/.55;g.strokeStyle='#a5f3fc';g.lineWidth=4;for(let i=0;i<8;i++){const a=i*Math.PI/4,r=18+q*48;g.beginPath();g.moveTo(e.x+Math.cos(a)*8,e.y+Math.sin(a)*8);g.lineTo(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r);g.stroke();}g.fillStyle='#e0f2fe';g.beginPath();g.arc(e.x,e.y,10+q*18,0,Math.PI*2);g.fill()}
   else if(e.spell==='rocketIncoming'){const q=1-e.life/.9;g.strokeStyle='#fb923c';g.lineWidth=4;g.beginPath();g.arc(e.x,e.y,18+q*34,0,Math.PI*2);g.stroke();g.fillStyle='#fef3c7';g.font='30px Arial';g.textAlign='center';g.fillText('🚀',e.x,e.y-40-q*32)}
