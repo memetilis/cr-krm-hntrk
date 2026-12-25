@@ -455,7 +455,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .market-balance span{font-size:17px}
 .market-box-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:0 0 auto}
 .market-box-choice{grid-column:span 2;display:flex;min-width:0;min-height:54px;flex-direction:row;align-items:center;justify-content:center;gap:5px;padding:6px 4px;background:linear-gradient(145deg,#273d5a,#172337);border:1px solid #64748b;border-radius:12px;color:#fff;box-shadow:0 3px 0 #0b1220;cursor:pointer}
-.market-box-choice:nth-child(4),.market-box-choice:nth-child(5){grid-column:span 3}
+.market-box-choice:nth-child(4),.market-box-choice:nth-child(5),.market-box-choice:nth-child(6){grid-column:span 2}
 .market-box-choice>span{font-size:23px;line-height:1}
 .market-box-choice strong{font-size:10px;line-height:1.15}
 .market-box-choice b{font-size:10px;white-space:nowrap;color:#fde68a}
@@ -465,10 +465,11 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
 .market-gold{border-color:#facc15;background:linear-gradient(145deg,#854d0e,#35250d)}
 .market-diamond{border-color:#67e8f9;background:linear-gradient(145deg,#155e75,#172554)}
 .market-legendary{border-color:#c084fc;background:linear-gradient(115deg,#581c87,#312e81,#172554)}
+.market-coffee{border-color:#a78bfa;background:linear-gradient(115deg,#713f12,#422006,#1e1b4b)}
 .market-details-title{flex:0 0 auto;padding:5px 8px;border:1px solid #4776aa;border-radius:7px;background:linear-gradient(90deg,#174b9b,#10284b);color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px}
 .market-details-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;flex:1 1 0;min-height:0}
 .market-detail-card{grid-column:span 2;min-width:0;min-height:0;overflow:hidden;padding:7px 6px;background:#172337;border:1px solid #536b88;border-radius:9px;text-align:left}
-.market-detail-card:nth-child(4),.market-detail-card:nth-child(5){grid-column:span 3}
+.market-detail-card:nth-child(4),.market-detail-card:nth-child(5),.market-detail-card:nth-child(6){grid-column:span 2}
 .market-detail-card strong{display:block;color:#fde68a;font-size:10px;line-height:1.15;margin-bottom:4px}
 .market-detail-card p{margin:0;color:#dbeafe;font-size:9px;line-height:1.3;overflow-wrap:anywhere}
 .market-detail-card p b{color:#fff;font-size:10px}
@@ -1356,6 +1357,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <button class="market-box-choice market-gold" id="goldBox" type="button"><span>🥇</span><strong>Altın Kutu</strong><b>200 🪙</b></button>
     <button class="market-box-choice market-diamond" id="diamondBox" type="button"><span>💎</span><strong>Elmas Kutu</strong><b>275 🪙</b></button>
     <button class="market-box-choice market-legendary" id="legendaryBox" type="button"><span>🌟</span><strong>Efsanevi Kutu</strong><b>350 🪙</b></button>
+    <button class="market-box-choice market-coffee" id="coffeePackBox" type="button"><span>☕</span><strong>Kahve Paketi</strong><b>500 🪙</b></button>
    </div>
    <div class="tower-troop-offer">
     <div class="tower-troop-offer-info"><span>👸</span><div><strong>KÜÇÜK PRENSES</strong><small>Sağ/sol kulelerde · 500 can · Normal ok atışı</small></div></div>
@@ -1372,6 +1374,7 @@ input{width:100%;padding:10px;border-radius:9px;border:1px solid #94a3b8;backgro
     <article class="market-detail-card market-gold-detail"><strong>🥇 ALTIN KUTU</strong><p><b>Fiyat:</b> 200 altın<br><b>İçerik:</b> 3 kart<br>Yeni kart veya tekrar kart çıkabilir.</p></article>
     <article class="market-detail-card market-diamond-detail"><strong>💎 ELMAS KUTU</strong><p><b>Fiyat:</b> 275 altın<br><b>İçerik:</b> 4 kart<br>Yeni kart veya tekrar kart çıkabilir.</p></article>
     <article class="market-detail-card market-legendary-detail"><strong>🌟 EFSANEVİ KUTU</strong><p><b>Fiyat:</b> 350 altın<br><b>İçerik:</b> 4 kart<br>Yalnızca açılmamış kartlar çıkar.</p></article>
+    <article class="market-detail-card"><strong>☕ KAHVE PAKETİ</strong><p><b>Fiyat:</b> 500 altın<br><b>Süre:</b> 24 saat<br>4 kahve kartı ve üç kulenin Kule Birliği açılır. Dost hasarı aldığı hasarı 3'e böler; düşman verdiği hasarı 2,3 katına çıkarır.</p></article>
    </div>
    <div id="boxAnimation" class="box-animation" aria-live="polite">
     <div class="box-animation-card">
@@ -1704,8 +1707,33 @@ const arenaThemes=[
 ];
 let trophies=0,coins=100,wins=0,losses=0,cardLevels={},upgradeTarget='';
 let cardMastery={},profileFrame='blue',profileBackground='classic',profileTitle='Savaşçı',towerSkin='classic',matchStats=null,replayHistory=[],matchUsedCards=new Set(),activeReplay=null,replayCaptureClock=0,replayPlaybackTimer=null,currentReplayView=null;
-let towerTroopOwned=false,goblinQueenOwned=false;
+let towerTroopOwned=false,goblinQueenOwned=false,coffeePackExpiresAt=0;
+const coffeePackCardKeys=['cafe','kahveci','coffeeSpell','coffeeSpirit'];
 const starterCards=['knight','archer','giant','miniPekka','fireball','arrows','skeleton','cannon'];
+function isCoffeePackActive(){return Number(coffeePackExpiresAt)>Date.now();}
+function coffeePackTimeLabel(){
+ const left=Math.max(0,Number(coffeePackExpiresAt)-Date.now());
+ const hours=Math.floor(left/3600000),minutes=Math.ceil((left%3600000)/60000);
+ return hours+' sa '+minutes+' dk kaldı';
+}
+function removeCoffeeCardsFromDeck(deck){
+ const clean=Array.from(new Set((Array.isArray(deck)?deck:[]).filter(k=>allCards.includes(k)&&unlockedCards.includes(k)&&!coffeePackCardKeys.includes(k)))).slice(0,8);
+ starterCards.forEach(k=>{if(clean.length<8&&!clean.includes(k))clean.push(k);});
+ return clean.slice(0,8);
+}
+function expireCoffeePackIfNeeded(){
+ if(!coffeePackExpiresAt||coffeePackExpiresAt>Date.now())return false;
+ coffeePackExpiresAt=0;
+ unlockedCards=unlockedCards.filter(k=>!coffeePackCardKeys.includes(k));
+ coffeePackCardKeys.forEach(k=>{delete cardCopies[k];});
+ savedDeck=removeCoffeeCardsFromDeck(savedDeck);
+ savedDecks=savedDecks.map(removeCoffeeCardsFromDeck);
+ if(Array.isArray(pickedDeck))pickedDeck=removeCoffeeCardsFromDeck(pickedDeck);
+ saveProfile();
+ if($('boxShop')&&$('boxShop').style.display!=='none')refreshBoxShop();
+ if($('boxResult')&&$('boxShop')&&$('boxShop').style.display!=='none')$('boxResult').textContent='☕ Kahve Paketi süresi doldu. Kahve kartları ve Kule Birliği kilitlendi; kahve kartları destelerden çıkarıldı.';
+ return true;
+}
 let savedDeck=starterCards.slice(),savedDecks=[starterCards.slice(),starterCards.slice(),starterCards.slice()],activeDeckSlot=0;
 const emojiCatalog=[
  {id:'luck',label:'Bol Şans',icon:'🍀',free:true},
@@ -1878,6 +1906,7 @@ try{
  cardCopies=saved.cardCopies&&typeof saved.cardCopies==='object'?saved.cardCopies:{};
  towerTroopOwned=saved.towerTroopOwned===true;
  goblinQueenOwned=saved.goblinQueenOwned===true;
+ coffeePackExpiresAt=Math.max(0,Number(saved.coffeePackExpiresAt)||0);
  cardMastery=saved.cardMastery&&typeof saved.cardMastery==='object'?saved.cardMastery:{};
  profileFrame=['blue','gold','purple','red','green'].includes(saved.profileFrame)?saved.profileFrame:'blue';
  profileBackground=['classic','forest','ice','volcano','night','crystal'].includes(saved.profileBackground)?saved.profileBackground:'classic';
@@ -1902,15 +1931,17 @@ try{
  weeklyQuestProgress=saved.weeklyQuestProgress&&typeof saved.weeklyQuestProgress==='object'?saved.weeklyQuestProgress:{};
  weeklyQuestClaimed=saved.weeklyQuestClaimed&&typeof saved.weeklyQuestClaimed==='object'?saved.weeklyQuestClaimed:{};
  const previouslyUnlocked=Array.isArray(saved.unlockedCards)?saved.unlockedCards:[];
- unlockedCards=Array.from(new Set(previouslyUnlocked.filter(k=>allCards.includes(k)&&(starterCards.includes(k)||k==='wizard'||(Number(cardCopies[k])||0)>0))));
+ unlockedCards=Array.from(new Set(previouslyUnlocked.filter(k=>allCards.includes(k)&&(!coffeePackCardKeys.includes(k)||isCoffeePackActive())&&(starterCards.includes(k)||k==='wizard'||(Number(cardCopies[k])||0)>0))));
  starterCards.forEach(k=>{if(!unlockedCards.includes(k))unlockedCards.push(k);});
  if(!unlockedCards.includes('wizard'))unlockedCards.push('wizard');
+ if(isCoffeePackActive())coffeePackCardKeys.forEach(k=>{if(!unlockedCards.includes(k))unlockedCards.push(k);cardCopies[k]=Math.max(1,Number(cardCopies[k])||0);cardLevels[k]=cardLevels[k]||1;});
  const storedDeck=Array.isArray(saved.playerDeck)?Array.from(new Set(saved.playerDeck.filter(k=>allCards.includes(k)&&unlockedCards.includes(k)))):[];
  const firstDeck=storedDeck.length===8?storedDeck:starterCards.slice();
  const storedDecks=Array.isArray(saved.playerDecks)?saved.playerDecks:[];
  savedDecks=Array.from({length:3},(_,i)=>{
   const source=Array.isArray(storedDecks[i])?storedDecks[i]:(i===0?firstDeck:starterCards);
   const clean=Array.from(new Set(source.filter(k=>allCards.includes(k)&&unlockedCards.includes(k)))).slice(0,8);
+  starterCards.forEach(k=>{if(clean.length<8&&!clean.includes(k))clean.push(k);});
   return clean.length?clean:starterCards.slice();
  });
  activeDeckSlot=Number.isInteger(saved.activeDeckSlot)&&saved.activeDeckSlot>=0&&saved.activeDeckSlot<3?saved.activeDeckSlot:0;
@@ -1934,7 +1965,7 @@ function saveProfile(){
   while(savedDecks.length<3)savedDecks.push(starterCards.slice());
   savedDecks=savedDecks.slice(0,3);
   if(Number.isInteger(activeDeckSlot)&&activeDeckSlot>=0&&activeDeckSlot<3)savedDecks[activeDeckSlot]=savedDeck.slice(0,8);
-  localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerDeck:savedDeck,playerDecks:savedDecks,activeDeckSlot,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestIds,dailyQuestProgress,dailyQuestClaimed,weeklyQuestDate,weeklyQuestIds,weeklyQuestProgress,weeklyQuestClaimed,towerTroopOwned,goblinQueenOwned,cardMastery,profileFrame,profileBackground,profileTitle,towerSkin,arenaIndex:savedArenaIndex,cardSkins}));
+  localStorage.setItem('royalAIProfile',JSON.stringify({trophies,coins,wins,losses,cardLevels,unlockedCards,cardCopies,playerDeck:savedDeck,playerDecks:savedDecks,activeDeckSlot,playerName:profilePlayerName,nameChangeUsed,unlockedEmotes,selectedEmotes,playerId,playerXp,playerFriends,achievementStats,claimedAchievements,dailyQuestDate,dailyQuestIds,dailyQuestProgress,dailyQuestClaimed,weeklyQuestDate,weeklyQuestIds,weeklyQuestProgress,weeklyQuestClaimed,towerTroopOwned,goblinQueenOwned,coffeePackExpiresAt,cardMastery,profileFrame,profileBackground,profileTitle,towerSkin,arenaIndex:savedArenaIndex,cardSkins}));
  }catch(e){}
 }
 function localDayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -2570,8 +2601,10 @@ function updateUpgradeUI(){if(!$('upgradeTarget'))return;const lv=cardLevels[upg
 function refreshBoxShop(){
  $('boxGoldStatus').textContent='🪙 Altın: '+coins;
  const balance=$('marketGoldCount');if(balance)balance.textContent=String(coins);
- const prices={woodBox:100,silverBox:150,goldBox:200,diamondBox:275,legendaryBox:350};
+ const prices={woodBox:100,silverBox:150,goldBox:200,diamondBox:275,legendaryBox:350,coffeePackBox:500};
  Object.entries(prices).forEach(([id,price])=>{const button=$(id);if(button)button.disabled=coins<price;});
+ const coffeeButton=$('coffeePackBox');
+ if(coffeeButton){coffeeButton.disabled=isCoffeePackActive()||coins<500;const label=coffeeButton.querySelector('b');if(label)label.textContent=isCoffeePackActive()?coffeePackTimeLabel():'500 🪙';}
  const troopButton=$('buyTowerTroop');
  if(troopButton){troopButton.disabled=towerTroopOwned||coins<100;troopButton.textContent=towerTroopOwned?'✅ KULLANIMDA':'100 🪙 SATIN AL';}
  const queenButton=$('buyGoblinQueen');
@@ -2604,14 +2637,15 @@ function showBoxOpeningAnimation(boxType,rewards){
 function openCardBox(boxType){
  const boxes={wood:{price:100,count:1,name:'Tahta Kutu'},silver:{price:150,count:2,name:'Gümüş Kutu'},gold:{price:200,count:3,name:'Altın Kutu'},diamond:{price:275,count:4,name:'Elmas Kutu'},legendary:{price:350,count:4,name:'Efsanevi Kutu'}};
  const box=boxes[boxType];if(!box)return;
- const lockedBefore=allCards.filter(k=>!unlockedCards.includes(k));
+ const boxCards=allCards.filter(k=>!coffeePackCardKeys.includes(k));
+ const lockedBefore=boxCards.filter(k=>!unlockedCards.includes(k));
  if(boxType==='legendary'&&lockedBefore.length<4){$('boxResult').textContent='Efsanevi Kutu için en az 4 açılmamış kart kalmalı.';return;}
  if(coins<box.price){$('boxResult').textContent='Yeterli altının yok! '+box.price+' altın gerekiyor.';return;}
  coins-=box.price;
  const rewards=[];
  for(let i=0;i<box.count;i++){
-  const locked=allCards.filter(k=>!unlockedCards.includes(k));
-  const pool=boxType==='legendary'?locked:allCards;
+  const locked=boxCards.filter(k=>!unlockedCards.includes(k));
+  const pool=boxType==='legendary'?locked:boxCards;
   if(!pool.length)break;
   const card=pool[Math.floor(Math.random()*pool.length)];
   const isNew=!unlockedCards.includes(card);
@@ -2649,6 +2683,7 @@ function makeTowers(){
   if(towerTroopOwned&&!threeNormalTowers){
    towers.filter(t=>t.team==='p'&&t.kind==='side').forEach(t=>Object.assign(t,{troopHp:38,troopMaxHp:38,troopHits:0,troopIdle:0,troopCooldown:1.3}));
   }
+  if(isCoffeePackActive())towers.filter(t=>t.team==='p').forEach(t=>Object.assign(t,{coffeeTower:true,coffeePrep:20}));
 }
 function towerTroopInterval(hits){
  if(hits<=4)return 1.3;
@@ -3298,6 +3333,15 @@ function applyCoffeeEffect(target,ownerTeam,duration=5){
  const friendly=target.team===ownerTeam;
  target.coffeeStatus={time:duration,speedMult:friendly?2:.1,attackSpeed:friendly?2.5:.6,damageDealt:friendly?.9:1.55,damageTaken:1};
 }
+function serveTowerCoffee(tower,friendlyTargets,enemyTargets){
+ const friends=friendlyTargets.slice().sort((a,b)=>(a.coffeeStatus?.towerDose?1:0)-(b.coffeeStatus?.towerDose?1:0));
+ const recipient=friends[0];
+ if(!recipient)return false;
+ recipient.coffeeStatus={time:5,speedMult:1,attackSpeed:1,damageDealt:1,damageTaken:1/3,towerDose:true};
+ enemyTargets.forEach(enemy=>{enemy.coffeeStatus={time:5,speedMult:1,attackSpeed:1,damageDealt:2.3,damageTaken:1,towerDose:true};});
+ effects.push({x:recipient.x,y:recipient.y,life:.6,spell:'coffeeBurst'});
+ return true;
+}
 function unitDamage(unit){
  const s=specs[unit.k],coffee=unit.coffeeStatus?.time>0?(unit.coffeeStatus.damageDealt||1):1;
  return (unit.dmg??s.dmg??0)*coffee*(chaosHas('powerBurst')?1.4:1);
@@ -3650,6 +3694,14 @@ function updateDeployAndProjectiles(dt){
 function updateTowers(dt){
  for(const t of towers){
   if(t.hp<=0)continue;
+  if(t.coffeeTower&&isCoffeePackActive()){
+   const nearbyEnemies=units.filter(u=>u.team!==t.team&&u.hp>0&&!specs[u.k].building&&Math.hypot(u.x-t.x,u.y-t.y)<=t.range);
+   t.coffeePrep=Math.max(0,(t.coffeePrep??20)-dt/(nearbyEnemies.length?1.25:1));
+   if(t.coffeePrep<=0){
+    const nearbyFriends=units.filter(u=>u.team===t.team&&u.hp>0&&!specs[u.k].building&&Math.hypot(u.x-t.x,u.y-t.y)<=t.range);
+    if(serveTowerCoffee(t,nearbyFriends,nearbyEnemies))t.coffeePrep=20;
+   }
+  }
   if(t.kind==='king'&&!t.active)continue;
   t.openAnim=Math.max(0,(t.openAnim||0)-dt);
   if(t.kind==='king'&&t.goblinQueen){
@@ -4345,6 +4397,7 @@ function updateChaosMode(dt){
  else $('msg').textContent='🎲 20 olaylık kese bitti. Bu maçta yeni olay gelmeyecek.';
 }
 function update(dt){
+ expireCoffeePackIfNeeded();
  if(over)return;
  if(opponentDeckRevealLeft>0){updateOpponentDeckReveal(dt);return;}
  if(onlineRole==='guest')return;
@@ -4752,11 +4805,21 @@ function purchaseGoblinQueen(){
  saveProfile();profileText();updateHomeHeader();refreshBoxShop();
  $('boxResult').textContent='👑 Goblin Kraliçe satın alındı! Sıradaki YZ maçında Ana Kulen 1500 can + 50 Kraliçe zırhıyla başlayacak. Ana Kule açılınca 10 Goblin Bebek çıkarır ve kule yıkılana kadar her 20 saniyede tekrar çıkarır.';
 }
+function purchaseCoffeePack(){
+ expireCoffeePackIfNeeded();
+ if(isCoffeePackActive()){$('boxResult').textContent='☕ Kahve Paketi zaten açık! '+coffeePackTimeLabel()+'.';return;}
+ if(coins<500){$('boxResult').textContent='Kahve Paketi için 500 altın gerekiyor.';return;}
+ coins-=500;coffeePackExpiresAt=Date.now()+24*60*60*1000;
+ coffeePackCardKeys.forEach(k=>{if(!unlockedCards.includes(k))unlockedCards.push(k);cardCopies[k]=Math.max(1,Number(cardCopies[k])||0);cardLevels[k]=cardLevels[k]||1;});
+ saveProfile();profileText();updateHomeHeader();refreshBoxShop();
+ $('boxResult').textContent='☕ Kahve Paketi açıldı! 4 kahve kartı ve üç kulenin Kule Birliği 24 saat boyunca açık. Süre dolunca kartlar destelerden çıkarılır.';
+}
 $('woodBox').onclick=()=>openCardBox('wood');
 $('silverBox').onclick=()=>openCardBox('silver');
 $('goldBox').onclick=()=>openCardBox('gold');
 $('diamondBox').onclick=()=>openCardBox('diamond');
 $('legendaryBox').onclick=()=>openCardBox('legendary');
+$('coffeePackBox').onclick=purchaseCoffeePack;
 $('buyTowerTroop').onclick=purchaseTowerTroop;
 $('buyGoblinQueen').onclick=purchaseGoblinQueen;
 const CREATOR_COMMENTS_KEY='royalAI_creator_comments_v1';
