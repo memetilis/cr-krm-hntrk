@@ -1731,6 +1731,8 @@ function expireCoffeePackIfNeeded(){
  if(Array.isArray(pickedDeck))pickedDeck=removeCoffeeCardsFromDeck(pickedDeck);
  saveProfile();
  if($('boxShop')&&$('boxShop').style.display!=='none')refreshBoxShop();
+ if($('deckSetup')&&$('deckSetup').style.display!=='none')renderPicker();
+ if($('deckProfilePanel')&&$('deckProfilePanel').style.display!=='none')renderDeckProfile();
  if($('boxResult')&&$('boxShop')&&$('boxShop').style.display!=='none')$('boxResult').textContent='☕ Kahve Paketi süresi doldu. Kahve kartları ve Kule Birliği kilitlendi; kahve kartları destelerden çıkarıldı.';
  return true;
 }
